@@ -4323,6 +4323,46 @@ window.UserActivityTracker = UserActivityTracker;
             }
         }
 
+        function pushUserTradeAlert(entry) {
+            try {
+                const key = `cpr_user_trade_alerts_${currentUser || 'guest'}`;
+                const list = JSON.parse(localStorage.getItem(key) || '[]') || [];
+                list.unshift(entry);
+                localStorage.setItem(key, JSON.stringify(list.slice(0, 12)));
+            } catch (_) {}
+        }
+
+        function getUserTradeAlerts() {
+            try {
+                const key = `cpr_user_trade_alerts_${currentUser || 'guest'}`;
+                return JSON.parse(localStorage.getItem(key) || '[]') || [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function buildUserTradeAlertsHtml() {
+            const trades = getUserTradeAlerts();
+            if (trades.length === 0) return '';
+            return `
+                <div style="margin-top:10px; border-top:1px dashed rgba(148,163,184,0.2); padding-top:10px;">
+                    <div style="font-size:12px; font-weight:800; color:#00e5a3; margin-bottom:6px;">📩 최근 주문 체결 알림 (${trades.length}건)</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:7px;">
+                        ${trades.map(t => `
+                            <div style="background:#101826; border:1px solid rgba(0,229,163,0.3); border-radius:8px; padding:8px 10px; font-size:11.5px; display:flex; flex-direction:column; gap:3px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <strong style="color:#00e5a3;">${t.side === 'BUY' ? '📈 매수 체결' : '📉 매도 체결'} · ${t.name}</strong>
+                                    <span style="font-size:10px; color:#64748b;">${t.time}</span>
+                                </div>
+                                <div style="color:#f8fafc;">${t.qty}주 · ${Number(t.price || 0).toLocaleString()}원 (총 ${Number(t.total || 0).toLocaleString()}원)</div>
+                                <div style="font-size:10.5px; color:#94a3b8;">구분: ${t.modeLabel || '모의투자'}${t.orderNo ? ` · 주문번호 ${t.orderNo}` : ''}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
         async function refreshLocalAlertsBox() {
             const box = document.getElementById('local-alerts-section');
             if (!box) return;
@@ -4352,7 +4392,8 @@ window.UserActivityTracker = UserActivityTracker;
                         });
                     }
                 });
-                box.innerHTML = crashItems.length === 0
+                const tradeHtml = buildUserTradeAlertsHtml();
+                const crashHtml = crashItems.length === 0
                     ? `<div class="sub-box" style="padding:12px 14px; font-size:12.5px; color:#94a3b8;">🔔 현재 보유·관심 종목 중 <strong>-5% 이상 급락</strong>이 감지된 항목이 없습니다. (로컬 8808 우편함 연동은 PC <code>localhost:8808</code> 에서 동작합니다.)</div>`
                     : `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:8px;">
                         ${crashItems.map(it => `
@@ -4366,6 +4407,7 @@ window.UserActivityTracker = UserActivityTracker;
                             </div>
                         `).join('')}
                     </div>`;
+                box.innerHTML = crashHtml + tradeHtml;
                 return;
             }
 
@@ -4439,6 +4481,7 @@ window.UserActivityTracker = UserActivityTracker;
                             </div>
                         </div>
                         ${cardsHtml}
+                        ${buildUserTradeAlertsHtml()}
                     </div>
                 `;
             } catch (_) {
@@ -4447,6 +4490,7 @@ window.UserActivityTracker = UserActivityTracker;
                         <span style="font-size:12.5px; color:#94a3b8;">🔔 로컬 자동화 알림·점검: <strong style="color:#fbbf24;">알림 상자 꺼짐</strong></span>
                         <button type="button" class="user-small-btn" style="padding:3px 9px; font-size:11px;" onclick="refreshLocalAlertsBox()">↻ 다시 확인</button>
                     </div>
+                    ${buildUserTradeAlertsHtml()}
                 `;
             }
         }
@@ -6166,6 +6210,8 @@ window.UserActivityTracker = UserActivityTracker;
                 label2: '체결 단가 · 총 주문금액',
                 value2: `${target.price.toLocaleString()}원 · ${totalAmt.toLocaleString()}원`,
                 onApprove: async () => {
+                    let kisModeLabel = '가상 모의투자';
+                    let kisOrderNo = '';
                     if (currentUserKisStatus && currentUserKisStatus.connected) {
                         const apiBase = (window.AuthManager && AuthManager.getApiBaseUrl()) || '';
                         if (apiBase) {
@@ -6187,8 +6233,9 @@ window.UserActivityTracker = UserActivityTracker;
                                     alert(`⚠️ [한국투자증권 주문 거절]\n${ordData.detail || ordData.message || '주문 처리에 실패했습니다.'}`);
                                     return;
                                 }
-                                const modeLabel = ordData.mode === 'real' ? '실전' : (ordData.mode === 'demo' ? '시연' : '모의');
-                                alert(`✅ [한국투자증권 ${modeLabel} 주문 접수]\n종목: ${target.name} ${qty}주\n주문번호: ${ordData.orderNo || '-'}\n메시지: ${ordData.message}`);
+                                kisModeLabel = ordData.mode === 'real' ? 'KIS 실전' : (ordData.mode === 'demo' ? 'KIS 시연' : 'KIS 모의');
+                                kisOrderNo = ordData.orderNo || '';
+                                alert(`✅ [한국투자증권 ${kisModeLabel} 주문 접수]\n종목: ${target.name} ${qty}주\n주문번호: ${kisOrderNo || '-'}\n메시지: ${ordData.message}`);
                             } catch (_) {
                                 alert('⚠️ 한국투자증권 서버 연결 중 오류가 발생했습니다.');
                                 return;
@@ -6229,9 +6276,26 @@ window.UserActivityTracker = UserActivityTracker;
                             UserActivityTracker.logPaperTrading(target.name, target.code, 'SELL', qty, target.price, totalAmt);
                         }
                     }
+                    if (typeof pushUserTradeAlert === 'function') {
+                        pushUserTradeAlert({
+                            name: target.name,
+                            code: target.code,
+                            side: side,
+                            qty: qty,
+                            price: target.price,
+                            total: totalAmt,
+                            modeLabel: kisModeLabel,
+                            orderNo: kisOrderNo,
+                            time: new Date().toLocaleTimeString('ko-KR', { hour12: false })
+                        });
+                    }
                     renderKisDartView();
                     if (currentActiveTab === 'account') renderAccountManagementView();
                     renderAccountDiagnosis();
+                    const alertModal = document.getElementById('local-alerts-modal');
+                    if (alertModal && alertModal.style.display === 'flex' && typeof refreshLocalAlertsBox === 'function') {
+                        refreshLocalAlertsBox();
+                    }
                 }
             });
             return;
