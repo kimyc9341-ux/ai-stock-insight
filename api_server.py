@@ -841,6 +841,166 @@ def api_save_portfolio(req: PortfolioReq) -> Dict[str, Any]:
     return {"success": True}
 
 
+class KisConfigReq(BaseModel):
+    username: str
+    broker: str = "한국투자증권"
+    mode: str = "virtual"
+    accountNo: str
+    appKey: str
+    appSecret: str
+
+
+class KisOrderReq(BaseModel):
+    username: str
+    code: str
+    name: str = ""
+    side: str = "BUY"
+    qty: int = 1
+    price: int = 0
+
+
+def ensure_kis_table(conn):
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS app_user_kis_configs (
+            username TEXT PRIMARY KEY,
+            broker TEXT NOT NULL,
+            mode TEXT NOT NULL,
+            account_no TEXT NOT NULL,
+            app_key TEXT NOT NULL,
+            app_secret TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+
+
+def mask_secret_tail(val: str, show: int = 4) -> str:
+    s = (val or "").strip()
+    if len(s) <= show:
+        return "****"
+    return ("*" * min(8, len(s) - show)) + s[-show:]
+
+
+@app.get("/api/user/kis-config")
+def api_get_kis_config(username: str) -> Dict[str, Any]:
+    clean = username.strip().lower()
+    conn = get_sqlite_conn()
+    ensure_kis_table(conn)
+    row = conn.execute("SELECT * FROM app_user_kis_configs WHERE username = ?", (clean,)).fetchone()
+    conn.close()
+    if not row:
+        return {"success": True, "connected": False, "broker": "한국투자증권"}
+    return {
+        "success": True,
+        "connected": True,
+        "broker": row["broker"],
+        "mode": row["mode"],
+        "accountNoMasked": mask_secret_tail(row["account_no"], 4),
+        "appKeyMasked": mask_secret_tail(row["app_key"], 4),
+        "updatedAt": row["updated_at"],
+    }
+
+
+@app.post("/api/user/kis-config")
+def api_save_kis_config(req: KisConfigReq) -> Dict[str, Any]:
+    if req.broker.strip() != "한국투자증권":
+        raise HTTPException(status_code=400, detail="현재 한국투자증권(KIS)만 연동을 지원합니다.")
+    clean = req.username.strip().lower()
+    mode = "real" if req.mode == "real" else "virtual"
+    acc = req.accountNo.strip()
+    app_key = req.appKey.strip()
+    app_secret = req.appSecret.strip()
+    if not clean or not acc or not app_key or not app_secret:
+        raise HTTPException(status_code=400, detail="계좌번호, App Key, App Secret을 모두 입력해 주세요.")
+    now_iso = datetime.now(timezone.utc).isoformat()
+    conn = get_sqlite_conn()
+    ensure_kis_table(conn)
+    conn.execute(
+        "INSERT OR REPLACE INTO app_user_kis_configs (username, broker, mode, account_no, app_key, app_secret, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (clean, "한국투자증권", mode, acc, app_key, app_secret, now_iso),
+    )
+    conn.commit()
+    conn.close()
+    return {
+        "success": True,
+        "connected": True,
+        "broker": "한국투자증권",
+        "mode": mode,
+        "accountNoMasked": mask_secret_tail(acc, 4),
+        "appKeyMasked": mask_secret_tail(app_key, 4),
+    }
+
+
+@app.delete("/api/user/kis-config")
+def api_delete_kis_config(username: str) -> Dict[str, Any]:
+    clean = username.strip().lower()
+    conn = get_sqlite_conn()
+    ensure_kis_table(conn)
+    conn.execute("DELETE FROM app_user_kis_configs WHERE username = ?", (clean,))
+    conn.commit()
+    conn.close()
+    return {"success": True, "connected": False}
+
+
+@app.post("/api/kis/order")
+def api_kis_order(req: KisOrderReq) -> Dict[str, Any]:
+    clean = req.username.strip().lower()
+    conn = get_sqlite_conn()
+    ensure_kis_table(conn)
+    row = conn.execute("SELECT * FROM app_user_kis_configs WHERE username = ?", (clean,)).fetchone()
+    conn.close()
+    if not row:
+        raise HTTPException(status_code=400, detail="한국투자증권 계좌가 아직 연동되지 않았습니다.")
+
+    is_virtual = row["mode"] != "real"
+    base_url = "https://openapivts.koreainvestment.com:29443" if is_virtual else "https://openapi.koreainvestment.com:9443"
+    acc_digits = re.sub(r"[^0-9]", "", row["account_no"])
+    if len(acc_digits) < 10:
+        raise HTTPException(status_code=400, detail="계좌번호 10자리(8자리+2자리)를 확인해 주세요.")
+    cano, acnt_prdt_cd = acc_digits[:8], acc_digits[8:10]
+
+    try:
+        token_resp = requests.post(
+            f"{base_url}/oauth2/tokenP",
+            json={"grant_type": "client_credentials", "appkey": row["app_key"], "appsecret": row["app_secret"]},
+            timeout=10,
+        )
+        token_data = token_resp.json()
+        access_token = token_data.get("access_token")
+        if not access_token:
+            return {"success": False, "message": token_data.get("error_description") or "KIS 접근 토큰 발급 실패"}
+
+        is_buy = req.side.upper() == "BUY"
+        tr_id = ("VTTC0802U" if is_buy else "VTTC0801U") if is_virtual else ("TTTC0802U" if is_buy else "TTTC0801U")
+        headers = {
+            "content-type": "application/json; charset=utf-8",
+            "authorization": f"Bearer {access_token}",
+            "appkey": row["app_key"],
+            "appsecret": row["app_secret"],
+            "tr_id": tr_id,
+        }
+        body = {
+            "CANO": cano,
+            "ACNT_PRDT_CD": acnt_prdt_cd,
+            "PDNO": req.code.strip(),
+            "ORD_DVSN": "01" if req.price <= 0 else "00",
+            "ORD_QTY": str(max(1, int(req.qty))),
+            "ORD_UNPR": "0" if req.price <= 0 else str(int(req.price)),
+        }
+        ord_resp = requests.post(f"{base_url}/uapi/domestic-stock/v1/trading/order-cash", headers=headers, json=body, timeout=10)
+        ord_json = ord_resp.json()
+        ok = ord_json.get("rt_cd") == "0"
+        return {
+            "success": ok,
+            "mode": row["mode"],
+            "message": ord_json.get("msg1") or ("주문 접수 완료" if ok else "KIS 주문 거절"),
+            "orderNo": (ord_json.get("output") or {}).get("ODNO", ""),
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"KIS API 통신 오류: {exc}")
+
+
 @app.get("/api/proxy/naver")
 def api_proxy_naver(url: str) -> Any:
     parsed = urlparse(url)

@@ -607,6 +607,9 @@ const AuthManager = (() => {
         localStorage.setItem('cpr_auth_logs', sliced);
 
         pushLogToRemote(entry);
+        if (typeof pushLocalRunsFeed === 'function') {
+            pushLocalRunsFeed(true);
+        }
 
         const adminModal = document.getElementById('admin-modal');
         if (adminModal && adminModal.style.display !== 'none' && typeof renderAdminAuditLogs === 'function') {
@@ -3070,6 +3073,7 @@ window.UserActivityTracker = UserActivityTracker;
             </span>
             <span id="auth-env-badge" style="background: rgba(0, 200, 83, 0.12); color: #00e676; border: 1px solid rgba(0, 200, 83, 0.3); padding: 4px 9px; border-radius: 20px; font-weight: 700; font-size: 11px;">● 보안가동</span>
             <span id="auth-user-status-text" style="color: #e0e0e0; font-size: 12px;">게스트 모드</span>
+            <button type="button" id="top-local-alerts-btn" class="user-small-btn" style="display: none; background: rgba(251, 191, 36, 0.14); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); padding: 5px 10px; border-radius: 8px; font-weight: 700;" onclick="openLocalAlertsModal()">🔔 내 알림</button>
             <button type="button" id="profile-edit-btn" class="user-small-btn" style="display: none; background: linear-gradient(135deg, #00897b, #004d40); color: #fff; border: 1px solid rgba(0, 150, 136, 0.4); padding: 5px 10px; border-radius: 8px; font-weight: 600;" onclick="openProfileModal()">⚙️ 회원정보수정</button>
             <button type="button" id="admin-panel-btn" class="user-small-btn" style="display: none; background: linear-gradient(135deg, #7c4dff, #512da8); color: #fff; border: 1px solid rgba(124, 77, 255, 0.5); padding: 5px 10px; border-radius: 8px; font-weight: 600;" onclick="openAdminModal()">🛡️ 보안통제실</button>
             <button type="button" id="auth-main-btn" class="user-small-btn" style="background: linear-gradient(135deg, #3f51b5, #1a237e); color: #fff; border: 1px solid rgba(63, 81, 181, 0.5); padding: 5px 12px; border-radius: 8px; font-weight: 600;" onclick="openAuthModal()">🔑 로그인 / 회원가입</button>
@@ -3549,6 +3553,7 @@ window.UserActivityTracker = UserActivityTracker;
                             <button type="button" class="arch-tab-btn" id="arch-sc-trade" onclick="archSelectScenario('trade')">🏦 모의시스템 구동방식</button>
                             <button type="button" class="arch-tab-btn" id="arch-sc-ai" onclick="archSelectScenario('ai')">🤖 실시간 분석 구동방식</button>
                             <button type="button" class="arch-tab-btn" id="arch-sc-routines" onclick="archSelectScenario('routines')">⚡ 에이전트 구동방식</button>
+                            <button type="button" class="arch-tab-btn" id="arch-sc-automation" onclick="archSelectScenario('automation')">🤖 자동화 구동방식</button>
                         </div>
                         <div class="arch-ctl">
                             <button type="button" class="arch-ctl-btn play" id="arch-play-btn" onclick="archTogglePlay()">▶ 재생</button>
@@ -3746,6 +3751,7 @@ window.UserActivityTracker = UserActivityTracker;
                 setInterval(() => refreshTop50FromNaverRealtime(true), 10000);
                 setTimeout(() => fetchHomeLiveMarketNews(), 350);
                 setInterval(() => fetchHomeLiveMarketNews(), 60000);
+                initLocalAlertsZone();
             } catch (err) {
                 console.error("데이터 로드 실패:", err);
                 document.getElementById('last-updated').innerText = "오프라인 모드";
@@ -4139,6 +4145,307 @@ window.UserActivityTracker = UserActivityTracker;
             const stampEl = document.getElementById('home-news-updated');
             if (stampEl) stampEl.textContent = '🔄 네이버 증권 실시간 뉴스 수신 중...';
             fetchHomeLiveMarketNews();
+        }
+
+        // ==========================================
+        // 8회 실습: 로컬 자동화 '알림·점검' 구역 (localhost / 127.0.0.1 전용)
+        // ==========================================
+        const LOCAL_BOX_BASE = 'http://127.0.0.1:8808';
+
+        function isLocalBoxHost() {
+            const h = (window.location.hostname || '').toLowerCase();
+            return h === 'localhost' || h === '127.0.0.1';
+        }
+
+        function toZonedIsoTime(rawTime) {
+            const d = rawTime ? new Date(rawTime) : new Date();
+            const target = isNaN(d.getTime()) ? new Date() : d;
+            const pad = n => String(n).padStart(2, '0');
+            return `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}T${pad(target.getHours())}:${pad(target.getMinutes())}:${pad(target.getSeconds())}+09:00`;
+        }
+
+        function buildLocalRunsPayload() {
+            const session = (window.AuthManager && typeof AuthManager.getCurrentSession === 'function')
+                ? AuthManager.getCurrentSession()
+                : null;
+            const sessionEmail = (session && session.user && isAllowedAlertEmail(session.user.email))
+                ? session.user.email.trim()
+                : 'kimyc9341@gmail.com';
+            const logs = (window.AuthManager && typeof AuthManager.getAuditLogs === 'function')
+                ? AuthManager.getAuditLogs()
+                : [];
+            const recent = (Array.isArray(logs) ? logs : []).slice(0, 5);
+            const runs = recent.length > 0
+                ? recent.map(l => {
+                    const act = String(l.action || '실행');
+                    const isFail = /BLOCKED|차단|실패|오류|불일치/i.test(act);
+                    const isEmpty = /자료 없음|0건/i.test(act);
+                    return {
+                        at: toZonedIsoTime(l.id),
+                        feature: act.split(':')[0].slice(0, 28) || '앱 실행',
+                        status: isEmpty ? '자료 없음' : (isFail ? '검토 실패' : '성공'),
+                        reason: act.slice(0, 80),
+                        ownerEmail: sessionEmail
+                    };
+                })
+                : [{
+                    at: toZonedIsoTime(),
+                    feature: '앱 시작',
+                    status: '성공',
+                    reason: '내 계좌 심폐소생술 정상 가동',
+                    ownerEmail: sessionEmail
+                }];
+
+            // 2번 방식: 보유·관심 종목 중 -5% 이상 급락 종목 자동 감지 추가
+            try {
+                const acc = (typeof loadKisPaperAccount === 'function') ? loadKisPaperAccount() : { holdings: {} };
+                const watchNames = Array.from(new Set([
+                    ...Object.keys((acc && acc.holdings) || {}),
+                    ...(Array.isArray(favorites) ? favorites : [])
+                ]));
+                watchNames.forEach(name => {
+                    if (runs.length >= 5) return;
+                    const live = (typeof getLiveNumericPrice === 'function') ? getLiveNumericPrice(name) : null;
+                    if (live && typeof live.rate === 'number' && live.rate <= -5) {
+                        runs.unshift({
+                            at: toZonedIsoTime(),
+                            feature: `급락감지:${name}`,
+                            status: '급락 경보',
+                            reason: `${name} ${live.rate.toFixed(2)}% 급락 (현재가 ${Number(live.price || 0).toLocaleString()}원) · 승인 후 모의매수 또는 응급실 점검`,
+                            ownerEmail: sessionEmail
+                        });
+                    }
+                });
+            } catch (_) {}
+
+            const finalRuns = runs.slice(0, 5);
+
+            const records = (Array.isArray(logs) ? logs : []).slice(0, 20).map((l, idx) => ({
+                row: idx + 1,
+                observedAt: toZonedIsoTime(l.id),
+                action: String(l.action || '-').slice(0, 60)
+            }));
+
+            let lastReport = null;
+            try {
+                const rawSaved = localStorage.getItem(`cpr_saved_summary_report_v1_${currentUser}`);
+                if (rawSaved) {
+                    const sr = JSON.parse(rawSaved);
+                    if (sr && sr.savedAt) {
+                        lastReport = { at: toZonedIsoTime() };
+                    }
+                }
+            } catch (_) {}
+
+            return { runs: finalRuns, records, ...(lastReport ? { last_report: lastReport } : {}) };
+        }
+
+        async function pushLocalRunsFeed(silent = false) {
+            if (!isLocalBoxHost()) return;
+            try {
+                const res = await fetch(`${LOCAL_BOX_BASE}/runs`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(buildLocalRunsPayload())
+                });
+                if (!silent) {
+                    const statusEl = document.getElementById('local-alerts-sync-msg');
+                    if (statusEl) {
+                        statusEl.textContent = res.ok
+                            ? `✅ 통로(/runs) 동기화 완료 (${new Date().toLocaleTimeString('ko-KR', { hour12: false })})`
+                            : `⚠️ 통로 동기화 응답 오류 (${res.status})`;
+                    }
+                    await refreshLocalAlertsBox();
+                }
+            } catch (_) {
+                if (!silent) {
+                    const statusEl = document.getElementById('local-alerts-sync-msg');
+                    if (statusEl) statusEl.textContent = '알림 상자 꺼짐';
+                }
+            }
+        }
+
+        function extractStockNameFromCard(c) {
+            const f = String((c && c.feature) || '');
+            if (f.startsWith('급락감지:')) return f.slice('급락감지:'.length).trim();
+            const m = String((c && c.reason) || '').match(/\[([^\]]+)\]/);
+            return m ? m[1].trim() : '';
+        }
+
+        function approveAndBuyFromAlert(cardNo, stockName) {
+            if (!stockName) return;
+            const live = (typeof getLiveNumericPrice === 'function') ? getLiveNumericPrice(stockName) : null;
+            const estPrice = (live && live.price) ? Number(live.price).toLocaleString() + '원' : '현재가 기준';
+            const doBuy = async () => {
+                if (typeof executeKisPaperOrder === 'function') {
+                    executeKisPaperOrder(stockName, 1, 'BUY');
+                }
+                const input = document.getElementById(`alert-action-input-${cardNo}`);
+                if (input) input.value = `사람 승인 후 [${stockName}] 1주 KIS 모의매수 완료 (${estPrice})`;
+                await closeLocalAlertCard(cardNo);
+            };
+            if (typeof requestSaveConfirmation === 'function') {
+                requestSaveConfirmation({
+                    candidateKey: `alert-buy:${cardNo}:${stockName}`,
+                    title: '🏦 알림 기반 KIS 모의매수 승인 확인',
+                    label1: '대상 종목 / 수량',
+                    value1: `${stockName} · 1주 매수`,
+                    label2: '예상 체결가',
+                    value2: estPrice,
+                    onApprove: doBuy
+                });
+            } else {
+                doBuy();
+            }
+        }
+
+        async function closeLocalAlertCard(cardNo) {
+            const input = document.getElementById(`alert-action-input-${cardNo}`);
+            const actionText = input ? input.value.trim() : '';
+            if (!actionText) {
+                alert('조치 내용을 한 줄 이상 입력한 뒤 닫아 주세요.');
+                if (input) input.focus();
+                return;
+            }
+            try {
+                const res = await fetch(`${LOCAL_BOX_BASE}/alerts/${encodeURIComponent(cardNo)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: actionText })
+                });
+                if (!res.ok) {
+                    alert(`카드 닫기 실패 (${res.status})`);
+                    return;
+                }
+                await refreshLocalAlertsBox();
+            } catch (_) {
+                alert('로컬 알림 상자(8808)에 연결할 수 없습니다.');
+            }
+        }
+
+        async function refreshLocalAlertsBox() {
+            const box = document.getElementById('local-alerts-section');
+            if (!box) return;
+
+            if (window.location.protocol === 'file:') {
+                box.style.display = 'block';
+                box.innerHTML = `<div class="sub-box" style="padding:10px 14px; font-size:12.5px; color:#fbbf24;">ℹ️ 로컬 자동화 알림·점검 구역을 보려면 <code>http://localhost:8808</code> 주소로 여세요.</div>`;
+                return;
+            }
+            if (!isLocalBoxHost()) {
+                box.style.display = 'none';
+                box.innerHTML = '';
+                return;
+            }
+
+            box.style.display = 'block';
+            try {
+                const res = await fetch(`${LOCAL_BOX_BASE}/alerts`);
+                if (!res.ok) throw new Error('offline');
+                const data = await res.json();
+                const cards = Array.isArray(data.cards) ? data.cards : [];
+                const lastCheck = data.last_check || null;
+
+                let heartbeatHtml = '<span style="font-size:11.5px; color:#94a3b8;">마지막 자동 점검: 기록 없음</span>';
+                let stalledBadge = '';
+                if (lastCheck && lastCheck.at) {
+                    const diffSec = Math.floor((Date.now() - new Date(lastCheck.at).getTime()) / 1000);
+                    const timeStr = new Date(lastCheck.at).toLocaleTimeString('ko-KR', { hour12: false });
+                    heartbeatHtml = `<span style="font-size:11.5px; color:#00e5a3;">💓 마지막 자동 점검: ${timeStr} (${lastCheck.count ?? '-'}건 점검)</span>`;
+                    if (diffSec >= 240) {
+                        stalledBadge = `<span style="background:rgba(255,92,114,0.16); color:#ff5c72; border:1px solid rgba(255,92,114,0.45); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800;">⚠️ 자동 점검 멈춤 (${Math.floor(diffSec / 60)}분 경과)</span>`;
+                    }
+                }
+
+                const cardsHtml = cards.length === 0
+                    ? `<div style="font-size:12px; color:#94a3b8; padding:8px 0;">열리거나 저장된 알림 카드가 없습니다. (정상은 조용히 통과)</div>`
+                    : `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:8px;">
+                        ${cards.map(c => {
+                            const isOpen = c.state === '열림';
+                            const badgeColor = isOpen ? '#fbbf24' : '#00e5a3';
+                            const badgeBg = isOpen ? 'rgba(251,191,36,0.14)' : 'rgba(0,229,163,0.12)';
+                            return `
+                                <div style="background:#101826; border:1px solid ${isOpen ? 'rgba(251,191,36,0.35)' : 'rgba(148,163,184,0.16)'}; border-radius:9px; padding:9px 11px; display:flex; flex-direction:column; gap:5px; font-size:11.5px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                        <div>
+                                            <span style="font-weight:800; color:#38bdf8;">[${c.no || '-'}]</span>
+                                            <span style="color:#e2e8f0; font-weight:700; margin-left:4px;">${c.kind || '확인 필요'}</span>
+                                        </div>
+                                        <span style="background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeColor}55; padding:1px 7px; border-radius:999px; font-size:10.5px; font-weight:800;">${c.state || '열림'}</span>
+                                    </div>
+                                    <div style="color:#f8fafc; font-weight:700;">${c.feature || '-'} <span style="color:#64748b; font-weight:400;">(${c.status || '-'})</span></div>
+                                    <div style="color:#94a3b8;">이유: ${c.reason || '-'}</div>
+                                    <div style="color:#64748b; font-size:10.5px;">실행 시각: ${c.at || '-'}</div>
+                                    ${isOpen ? `
+                                        <div style="display:flex; gap:5px; margin-top:4px; flex-wrap:wrap;">
+                                            <input type="text" id="alert-action-input-${c.no}" placeholder="조치 내용 한 줄 입력..." style="flex:1; min-width:140px; background:#070b12; color:#f8fafc; border:1px solid rgba(148,163,184,0.25); border-radius:6px; padding:4px 8px; font-size:11px;">
+                                            <button type="button" class="user-small-btn" style="padding:4px 10px; font-size:11px;" onclick="closeLocalAlertCard('${c.no}')">닫기</button>
+                                            ${extractStockNameFromCard(c) ? `<button type="button" class="user-small-btn" style="padding:4px 9px; font-size:11px; background:rgba(0,229,163,0.14); color:#00e5a3; border:1px solid rgba(0,229,163,0.4);" onclick="approveAndBuyFromAlert('${c.no}', '${extractStockNameFromCard(c).replace(/'/g, "\\'")}')">🏦 승인 후 1주 모의매수</button>` : ''}
+                                        </div>
+                                    ` : `
+                                        <div style="margin-top:3px; padding:5px 7px; border-radius:6px; background:rgba(0,229,163,0.08); border:1px solid rgba(0,229,163,0.25); color:#a7f3d0; font-size:11px;">
+                                            ✅ 조치: ${c.action || '-'}<br>
+                                            <span style="color:#64748b; font-size:10px;">닫힌 시각: ${c.closedAt || '-'}</span>
+                                        </div>
+                                    `}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>`;
+
+                box.innerHTML = `
+                    <div class="sub-box" style="padding:10px 14px; border-color:rgba(56,189,248,0.35);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <strong style="font-size:13.5px; color:#38bdf8;">🔔 로컬 자동화 알림·점검 구역 (localhost 전용)</strong>
+                                ${heartbeatHtml}
+                                ${stalledBadge}
+                            </div>
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <span id="local-alerts-sync-msg" style="font-size:11px; color:#94a3b8;"></span>
+                                <button type="button" class="user-small-btn" style="padding:3px 9px; font-size:11px;" onclick="pushLocalRunsFeed(false)">🔄 다시 보내기</button>
+                                <button type="button" class="user-small-btn" style="padding:3px 9px; font-size:11px;" onclick="refreshLocalAlertsBox()">↻ 새로고침</button>
+                            </div>
+                        </div>
+                        ${cardsHtml}
+                    </div>
+                `;
+            } catch (_) {
+                box.innerHTML = `
+                    <div class="sub-box" style="padding:9px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span style="font-size:12.5px; color:#94a3b8;">🔔 로컬 자동화 알림·점검: <strong style="color:#fbbf24;">알림 상자 꺼짐</strong></span>
+                        <button type="button" class="user-small-btn" style="padding:3px 9px; font-size:11px;" onclick="refreshLocalAlertsBox()">↻ 다시 확인</button>
+                    </div>
+                `;
+            }
+        }
+
+        function openLocalAlertsModal() {
+            const modal = document.getElementById('local-alerts-modal');
+            if (!modal) return;
+            modal.style.display = 'flex';
+            refreshLocalAlertsBox();
+        }
+
+        function closeLocalAlertsModal() {
+            const modal = document.getElementById('local-alerts-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function initLocalAlertsZone() {
+            const showLocal = isLocalBoxHost() || window.location.protocol === 'file:';
+            const adminAlertBtn = document.getElementById('admin-local-alerts-btn');
+            if (adminAlertBtn) adminAlertBtn.style.display = showLocal ? 'inline-flex' : 'none';
+            const topAlertBtn = document.getElementById('top-local-alerts-btn');
+            if (topAlertBtn) topAlertBtn.style.display = showLocal ? 'inline-flex' : 'none';
+            if (!isLocalBoxHost() && window.location.protocol !== 'file:') return;
+            if (isLocalBoxHost()) {
+                pushLocalRunsFeed(true);
+                setInterval(() => {
+                    const modal = document.getElementById('local-alerts-modal');
+                    if (modal && modal.style.display === 'flex') refreshLocalAlertsBox();
+                }, 30000);
+            }
         }
 
         const DEFAULT_RISK_STOCKS_6 = [
@@ -5190,6 +5497,52 @@ window.UserActivityTracker = UserActivityTracker;
                     title: '4단계. 원본 기록과 숫자 대조 후 일치할 때만 저장',
                     desc: '요약 보고서를 저장하기 전에 원본 활동 로그 숫자와 맞는지 대조합니다. 숫자가 다르면 저장을 즉시 멈추고 어긋난 이유를 알려줍니다.',
                     code: '안전장치: 보고서 숫자 = 원본 로그 숫자 확인 → 일치 시에만 최종 저장'
+                }
+            ],
+            automation: [
+                {
+                    nodes: ['browser', 'render', 'supabase'],
+                    tracks: ['track-browser-render', 'track-render-supabase'],
+                    from: 'browser',
+                    to: 'supabase',
+                    label: 'KIS 키 등록',
+                    color: '#38bdf8',
+                    title: '1단계. 회원별 한국투자증권(KIS) 계좌·키 직접 등록',
+                    desc: '관리자가 대신 넣을 수 없는 개인 증권사 키(App Key · Secret · 계좌번호)를 각 회원이 직접 입력하면 뒷단 서버에 가려서 안전하게 보관합니다.',
+                    code: '한국투자증권(KIS) 전용 연동: 모의/실전 선택 + 계좌번호 + 본인 키 저장'
+                },
+                {
+                    nodes: ['browser', 'local'],
+                    tracks: ['track-browser-local'],
+                    from: 'browser',
+                    to: 'local',
+                    label: '2분 급락 감시',
+                    color: '#fbbf24',
+                    title: '2단계. 2분마다 보유·관심 종목 급락(-5% 이하) 및 이상 감시',
+                    desc: '자동화 도구가 2분마다 계좌와 시장 기록을 살펴, 급락 종목이나 오류가 없으면 조용히 넘어가고 확인이 필요한 건만 알림 카드를 만듭니다.',
+                    code: '2분 자동 점검 → 정상은 조용히 통과 · 급락(-5% 이하) 시 알림 카드 생성'
+                },
+                {
+                    nodes: ['render', 'ai'],
+                    tracks: ['track-render-ai'],
+                    from: 'render',
+                    to: 'ai',
+                    label: '주인 메일 발송',
+                    color: '#4ade80',
+                    title: '3단계. 해당 계좌 주인의 이메일(네이버·다음·Gmail)로 알림 전송',
+                    desc: '이상이 감지되면 등록된 그 계좌 주인의 이메일 주소로만 급락 내용과 확인 안내 메일을 자동으로 보내 줍니다.',
+                    code: '알림 발송: 로그인한 회원의 이메일(네이버 · 다음 · Gmail)로 즉시 안내'
+                },
+                {
+                    nodes: ['browser', 'render', 'naver'],
+                    tracks: ['track-browser-render', 'track-render-naver'],
+                    from: 'browser',
+                    to: 'naver',
+                    label: '승인 후 KIS 주문',
+                    color: '#00e5a3',
+                    title: '4단계. 사람이 [저장 승인]을 눌렀을 때만 한국투자증권 매수 전송',
+                    desc: '계좌 주인이 알림 팝업에서 [승인 후 1주 모의매수] → [저장 승인]을 눌러야만 서버가 해당 회원의 키로 한국투자증권 주문(미연동 시 가상 모의매수)을 실행합니다.',
+                    code: '사람 승인(저장 승인) 확인 → 회원 KIS 키로 한국투자증권 매수 주문'
                 }
             ]
         };
@@ -6426,7 +6779,6 @@ window.UserActivityTracker = UserActivityTracker;
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
                             <button type="button" class="user-small-btn" style="background:#0284c7; color:#fff; border:none;" onclick="syncKisToAccountManagement()">💼 내 계좌 관리로 연동</button>
-                            <button type="button" class="user-small-btn" onclick="configureKisDartKeys()">🔑 KIS/DART API키 설정</button>
                             <button type="button" class="user-small-btn" onclick="resetKisPaperAccount()">🔄 모의계좌 초기화</button>
                         </div>
                     </div>
@@ -6473,6 +6825,45 @@ window.UserActivityTracker = UserActivityTracker;
                     </div>
                 </div>
 
+                <div id="kis-broker-connect-box" style="background:#0b0f19; border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:12px 14px; margin-bottom:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <div>
+                            <strong style="font-size:13.5px; color:#38bdf8;">🔐 한국투자증권(KIS) 내 계좌 직접 연동</strong>
+                            <span style="font-size:11px; color:#94a3b8; margin-left:6px;">현재 한국투자증권만 연동을 지원합니다</span>
+                        </div>
+                        <span id="kis-connect-status-badge" style="font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(148,163,184,0.14); color:#94a3b8; border:1px solid rgba(148,163,184,0.3);">상태 확인 중...</span>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:8px; align-items:end;">
+                        <div>
+                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">증권사 (고정)</label>
+                            <input type="text" value="한국투자증권 (KIS)" disabled class="fav-quick-input" style="width:100%; opacity:0.75;">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">투자 구분</label>
+                            <select id="kis-cfg-mode" class="fav-quick-input" style="width:100%;">
+                                <option value="virtual">모의투자 (권장)</option>
+                                <option value="real">실전투자</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">계좌번호 (10자리)</label>
+                            <input type="text" id="kis-cfg-account" class="fav-quick-input" style="width:100%;" placeholder="예: 50123456-01">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">App Key</label>
+                            <input type="password" id="kis-cfg-appkey" class="fav-quick-input" style="width:100%;" placeholder="KIS App Key 입력">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">App Secret</label>
+                            <input type="password" id="kis-cfg-appsecret" class="fav-quick-input" style="width:100%;" placeholder="KIS App Secret 입력">
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="user-small-btn" style="flex:1; padding:7px 10px; background:linear-gradient(135deg,#0284c7,#1d4ed8); color:#fff; border:none; font-weight:700;" onclick="saveUserKisConfig()">🔗 연동 저장</button>
+                            <button type="button" class="user-small-btn" style="padding:7px 10px; color:#fca5a5;" onclick="deleteUserKisConfig()">해제</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="dart-box" style="margin-bottom:0;">
                     <div class="sub-box-title" style="color:#f59e0b; font-size:16px; margin-bottom:10px;">
                         📢 금융감독원 DART 오픈API 실시간 공시 감지 센터 (내 관심종목 핵심 공시 요약)
@@ -6502,6 +6893,84 @@ window.UserActivityTracker = UserActivityTracker;
                     onAction: () => switchTab('lead')
                 });
             }
+            loadUserKisConfig();
+        }
+
+        let currentUserKisStatus = { connected: false };
+
+        async function loadUserKisConfig() {
+            const badge = document.getElementById('kis-connect-status-badge');
+            const apiBase = (window.AuthManager && AuthManager.getApiBaseUrl()) || '';
+            if (!apiBase || !currentUser || currentUser === 'guest') {
+                if (badge) badge.textContent = '미연동 (가상 모의투자 모드)';
+                currentUserKisStatus = { connected: false };
+                return;
+            }
+            try {
+                const res = await fetch(`${apiBase}/api/user/kis-config?username=${encodeURIComponent(currentUser)}`);
+                if (!res.ok) throw new Error('err');
+                const data = await res.json();
+                currentUserKisStatus = data || { connected: false };
+                if (badge) {
+                    if (data.connected) {
+                        badge.textContent = `🟢 한국투자증권 연동됨 (${data.mode === 'real' ? '실전' : '모의'} · ${data.accountNoMasked})`;
+                        badge.style.color = '#00e5a3';
+                        badge.style.background = 'rgba(0,229,163,0.12)';
+                        badge.style.borderColor = 'rgba(0,229,163,0.4)';
+                    } else {
+                        badge.textContent = '⚪ 미연동 (가상 모의투자 모드)';
+                        badge.style.color = '#94a3b8';
+                    }
+                }
+            } catch (_) {
+                if (badge) badge.textContent = '⚪ 서버 확인 대기 (가상 모드)';
+            }
+        }
+
+        async function saveUserKisConfig() {
+            if (!requireAuth('한국투자증권 계좌 연동')) return;
+            const mode = document.getElementById('kis-cfg-mode')?.value || 'virtual';
+            const accountNo = (document.getElementById('kis-cfg-account')?.value || '').trim();
+            const appKey = (document.getElementById('kis-cfg-appkey')?.value || '').trim();
+            const appSecret = (document.getElementById('kis-cfg-appsecret')?.value || '').trim();
+            if (!accountNo || !appKey || !appSecret) {
+                alert('한국투자증권 계좌번호, App Key, App Secret을 모두 입력해 주세요.');
+                return;
+            }
+            const apiBase = (window.AuthManager && AuthManager.getApiBaseUrl()) || '';
+            if (!apiBase) {
+                alert('Render 백엔드 서버가 연결된 환경에서 저장할 수 있습니다.');
+                return;
+            }
+            try {
+                const res = await fetch(`${apiBase}/api/user/kis-config`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUser, broker: '한국투자증권', mode, accountNo, appKey, appSecret })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.detail || '한국투자증권 연동 저장에 실패했습니다.');
+                    return;
+                }
+                document.getElementById('kis-cfg-appkey').value = '';
+                document.getElementById('kis-cfg-appsecret').value = '';
+                alert(`✅ 한국투자증권(${mode === 'real' ? '실전' : '모의'}) 계좌 연동이 저장되었습니다.\n계좌: ${data.accountNoMasked}`);
+                loadUserKisConfig();
+            } catch (_) {
+                alert('서버 통신 중 오류가 발생했습니다.');
+            }
+        }
+
+        async function deleteUserKisConfig() {
+            if (!requireAuth('한국투자증권 연동 해제')) return;
+            const apiBase = (window.AuthManager && AuthManager.getApiBaseUrl()) || '';
+            if (!apiBase) return;
+            try {
+                await fetch(`${apiBase}/api/user/kis-config?username=${encodeURIComponent(currentUser)}`, { method: 'DELETE' });
+                alert('한국투자증권 계좌 연동이 해제되었습니다.');
+                loadUserKisConfig();
+            } catch (_) {}
         }
 
         async function fetchJsonViaApi(targetUrl) {
@@ -7844,6 +8313,15 @@ window.UserActivityTracker = UserActivityTracker;
             }
         }
 
+        const ALLOWED_ALERT_EMAIL_DOMAINS = ['naver.com', 'daum.net', 'hanmail.net', 'gmail.com'];
+
+        function isAllowedAlertEmail(email) {
+            const clean = String(email || '').trim().toLowerCase();
+            const parts = clean.split('@');
+            if (parts.length !== 2 || !parts[0]) return false;
+            return ALLOWED_ALERT_EMAIL_DOMAINS.includes(parts[1]);
+        }
+
         async function submitRegister() {
             const name = document.getElementById('reg-name-input').value.trim();
             const birthdate = document.getElementById('reg-birthdate-input').value.trim();
@@ -7860,7 +8338,9 @@ window.UserActivityTracker = UserActivityTracker;
             if (!password || password.length < 4) return alert('비밀번호는 최소 4자리 이상이어야 합니다.');
             if (!phone) return alert('휴대폰 번호를 입력해 주세요.');
             if (!isPhoneVerifiedStatus) return alert('휴대폰 실명인증을 완료해 주세요.');
-            if (!email || !email.includes('@')) return alert('이메일 주소를 올바르게 입력해 주세요.');
+            if (!email || !isAllowedAlertEmail(email)) {
+                return alert('이메일은 네이버(@naver.com), 다음(@daum.net / @hanmail.net), Gmail(@gmail.com) 3가지만 등록할 수 있습니다.');
+            }
             if (!address) return alert('주소를 입력해 주세요.');
 
             const res = await AuthManager.register({
@@ -7920,6 +8400,10 @@ window.UserActivityTracker = UserActivityTracker;
 
             if (!currentPw) {
                 alert('보안 확인을 위해 현재 비밀번호를 입력해 주세요.');
+                return;
+            }
+            if (!email || !isAllowedAlertEmail(email)) {
+                alert('이메일은 네이버(@naver.com), 다음(@daum.net / @hanmail.net), Gmail(@gmail.com) 3가지만 사용할 수 있습니다.');
                 return;
             }
 
@@ -8637,8 +9121,8 @@ window.UserActivityTracker = UserActivityTracker;
                 </div>
 
                 <div style="margin-bottom:12px;">
-                    <label style="font-size:12px; color:#ccc; display:block; margin-bottom:4px; font-weight:600;">이메일 주소 *</label>
-                    <input type="email" id="reg-email-input" class="search-input" placeholder="user@example.com" style="width:100%; box-sizing:border-box;">
+                    <label style="font-size:12px; color:#ccc; display:block; margin-bottom:4px; font-weight:600;">이메일 주소 * <span style="color:#38bdf8; font-weight:700;">(네이버 · 다음 · Gmail만 가능)</span></label>
+                    <input type="email" id="reg-email-input" class="search-input" placeholder="example@naver.com / daum.net / gmail.com" style="width:100%; box-sizing:border-box;">
                 </div>
 
                 <div style="margin-bottom:12px;">
@@ -8688,8 +9172,8 @@ window.UserActivityTracker = UserActivityTracker;
             </div>
 
             <div style="margin-bottom:10px;">
-                <label style="font-size:11.5px; color:#ccc; display:block; margin-bottom:4px;">이메일 주소</label>
-                <input type="email" id="edit-profile-email" class="search-input" style="width:100%; box-sizing:border-box;">
+                <label style="font-size:11.5px; color:#ccc; display:block; margin-bottom:4px;">이메일 주소 <span style="color:#38bdf8;">(네이버 · 다음 · Gmail만 가능)</span></label>
+                <input type="email" id="edit-profile-email" class="search-input" placeholder="example@naver.com / daum.net / gmail.com" style="width:100%; box-sizing:border-box;">
             </div>
 
             <div style="margin-bottom:10px;">
@@ -8729,6 +9213,7 @@ window.UserActivityTracker = UserActivityTracker;
                     <span id="admin-backend-status" style="font-size:11px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.2); padding:3px 10px; border-radius:12px; color:#aaa;">로컬 모드</span>
                 </h3>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="admin-local-alerts-btn" class="user-small-btn" style="display:none; padding:5px 10px; font-size:11.5px; background:rgba(251,191,36,0.14); color:#fbbf24; border:1px solid rgba(251,191,36,0.4); font-weight:700;" onclick="openLocalAlertsModal()">🔔 로컬 알림</button>
                     <button type="button" id="admin-mcp-toggle-btn" class="user-small-btn" style="padding:5px 11px; font-size:11.5px; background:rgba(0,229,163,0.14); color:#00e5a3; border:1px solid rgba(0,229,163,0.4); font-weight:700;" onclick="toggleAdminMcpSwitch()">🟢 MCP 연동 ON</button>
                     <button type="button" class="user-small-btn" style="padding:5px 10px; font-size:11.5px; background:rgba(0,188,212,0.18); color:#80deea; border:1px solid rgba(0,188,212,0.4);" onclick="configureRenderBackend()">🔌 Render/Supabase 연결</button>
                     <span style="cursor:pointer; font-size:24px; color:#aaa;" onclick="closeAdminModal()">✕</span>
@@ -8929,6 +9414,17 @@ window.UserActivityTracker = UserActivityTracker;
             <div id="nl-stock-picker-chips" class="nl-stock-picker-chips"></div>
         </div>
     </section>
+
+    <!-- 🔔 로컬 자동화 알림·점검 팝업 모달 (보안통제실 '로컬 알림' 버튼으로만 열림) -->
+    <div id="local-alerts-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.76); z-index:100000; justify-content:center; align-items:center; backdrop-filter:blur(4px); padding:16px;" onclick="if(event.target===this) closeLocalAlertsModal();">
+        <div style="width:100%; max-width:960px; max-height:86vh; overflow-y:auto; background:#0b111e; border:1px solid rgba(56,189,248,0.45); border-radius:14px; padding:18px; box-shadow:0 20px 55px rgba(0,0,0,0.75);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.16); padding-bottom:8px;">
+                <strong style="font-size:15px; color:#38bdf8;">🔔 로컬 자동화 알림·점검 우편함 (8808)</strong>
+                <button type="button" class="user-small-btn" style="padding:4px 10px; font-size:12px;" onclick="closeLocalAlertsModal()">✕ 닫기</button>
+            </div>
+            <div id="local-alerts-section"></div>
+        </div>
+    </div>
 
     <!-- 🛡️ 저장 전 확인 화면 모달 (저장 승인 / 저장 거절 & 중복 승인 방지) -->
     <div id="save-confirm-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:100001; justify-content:center; align-items:center; backdrop-filter:blur(4px); padding:16px;">
