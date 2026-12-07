@@ -6133,7 +6133,36 @@ window.UserActivityTracker = UserActivityTracker;
                 value1: `${target.name} (${target.code}) · ${side === 'BUY' ? '매수' : '매도'} ${qty.toLocaleString()}주`,
                 label2: '체결 단가 · 총 주문금액',
                 value2: `${target.price.toLocaleString()}원 · ${totalAmt.toLocaleString()}원`,
-                onApprove: () => {
+                onApprove: async () => {
+                    if (currentUserKisStatus && currentUserKisStatus.connected) {
+                        const apiBase = (window.AuthManager && AuthManager.getApiBaseUrl()) || '';
+                        if (apiBase) {
+                            try {
+                                const ordRes = await fetch(`${apiBase}/api/kis/order`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        username: currentUser,
+                                        code: target.code,
+                                        name: target.name,
+                                        side: side,
+                                        qty: qty,
+                                        price: 0
+                                    })
+                                });
+                                const ordData = await ordRes.json();
+                                if (!ordRes.ok || !ordData.success) {
+                                    alert(`⚠️ [한국투자증권 주문 거절]\n${ordData.detail || ordData.message || '주문 처리에 실패했습니다.'}`);
+                                    return;
+                                }
+                                alert(`✅ [한국투자증권 ${ordData.mode === 'real' ? '실전' : '모의'} 주문 접수]\n종목: ${target.name} ${qty}주\n주문번호: ${ordData.orderNo || '-'}\n메시지: ${ordData.message}`);
+                            } catch (_) {
+                                alert('⚠️ 한국투자증권 서버 연결 중 오류가 발생했습니다.');
+                                return;
+                            }
+                        }
+                    }
+
                     const latestAcc = loadKisPaperAccount();
                     if (side === 'BUY') {
                         if (latestAcc.cash < totalAmt) {
