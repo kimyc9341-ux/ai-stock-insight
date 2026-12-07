@@ -2857,6 +2857,91 @@ window.UserActivityTracker = UserActivityTracker;
             }
         }
 
+        /* 📐 내부 메뉴 화면(시스템 작동 방식 · 입문 가이드 · 전체 종목) 한 화면 콤팩트 최적화 */
+        .active-menu-header {
+            padding: 8px 14px !important;
+            margin-bottom: 10px !important;
+        }
+        .all-table-box {
+            max-height: calc(100vh - 165px);
+            overflow-y: auto;
+        }
+        .all-table-box thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #0c121c;
+        }
+        #view-guide .sub-box {
+            padding: 8px 12px !important;
+            margin-bottom: 6px !important;
+        }
+        #view-guide .guide-terms-grid {
+            gap: 6px !important;
+        }
+        #view-guide .sub-box-title {
+            margin-bottom: 6px !important;
+            font-size: 14px !important;
+        }
+        .arch-wrap {
+            gap: 10px !important;
+        }
+        .arch-hero-card {
+            padding: 10px 16px !important;
+            gap: 10px !important;
+        }
+        .arch-hero-card h2 {
+            font-size: 17px !important;
+            margin-bottom: 2px !important;
+        }
+        .arch-hero-card p {
+            font-size: 12.5px !important;
+        }
+        .arch-top {
+            padding: 8px 12px !important;
+            gap: 8px !important;
+        }
+        .arch-tab-btn {
+            padding: 5px 10px !important;
+            font-size: 12.5px !important;
+        }
+        .arch-ctl-btn {
+            padding: 5px 10px !important;
+            font-size: 12px !important;
+        }
+        .arch-svg-box {
+            padding: 6px 10px 2px !important;
+        }
+        .arch-svg-box svg {
+            max-height: 268px !important;
+        }
+        .arch-step-panel {
+            padding: 10px 14px !important;
+        }
+        .arch-step-panel h3 {
+            font-size: 15px !important;
+            margin-bottom: 4px !important;
+        }
+        .arch-step-panel p {
+            font-size: 13px !important;
+            line-height: 1.45 !important;
+            margin-bottom: 6px !important;
+        }
+        .arch-grid4 {
+            gap: 8px !important;
+        }
+        .arch-info-card {
+            padding: 9px 12px !important;
+        }
+        .arch-info-card h4 {
+            font-size: 12.5px !important;
+            margin-bottom: 3px !important;
+        }
+        .arch-info-card p {
+            font-size: 11.5px !important;
+            line-height: 1.4 !important;
+        }
+
         /* 📱 모바일 전용 반응형 최적화 (PC 화면은 그대로 유지) */
         .guide-terms-grid {
             display: grid;
@@ -3459,11 +3544,11 @@ window.UserActivityTracker = UserActivityTracker;
                 <div class="arch-stage">
                     <div class="arch-top">
                         <div class="arch-tabs" role="tablist">
-                            <button type="button" class="arch-tab-btn active" id="arch-sc-search" onclick="archSelectScenario('search')">🔍 종목 검색 · 시세</button>
-                            <button type="button" class="arch-tab-btn" id="arch-sc-auth" onclick="archSelectScenario('auth')">🔐 로그인 · 보안통제</button>
-                            <button type="button" class="arch-tab-btn" id="arch-sc-trade" onclick="archSelectScenario('trade')">🏦 모의투자 · 잔고동기화</button>
-                            <button type="button" class="arch-tab-btn" id="arch-sc-ai" onclick="archSelectScenario('ai')">🤖 Gemini AI · DART</button>
-                            <button type="button" class="arch-tab-btn" id="arch-sc-routines" onclick="archSelectScenario('routines')">⚡ 3대 팀 루틴 · 빠른 실행</button>
+                            <button type="button" class="arch-tab-btn active" id="arch-sc-search" onclick="archSelectScenario('search')">🔍 검색 구동방식</button>
+                            <button type="button" class="arch-tab-btn" id="arch-sc-auth" onclick="archSelectScenario('auth')">🔐 통제 구동방식</button>
+                            <button type="button" class="arch-tab-btn" id="arch-sc-trade" onclick="archSelectScenario('trade')">🏦 모의시스템 구동방식</button>
+                            <button type="button" class="arch-tab-btn" id="arch-sc-ai" onclick="archSelectScenario('ai')">🤖 실시간 분석 구동방식</button>
+                            <button type="button" class="arch-tab-btn" id="arch-sc-routines" onclick="archSelectScenario('routines')">⚡ 에이전트 구동방식</button>
                         </div>
                         <div class="arch-ctl">
                             <button type="button" class="arch-ctl-btn play" id="arch-play-btn" onclick="archTogglePlay()">▶ 재생</button>
@@ -4883,44 +4968,44 @@ window.UserActivityTracker = UserActivityTracker;
                     tracks: ['track-browser-local'],
                     from: 'browser',
                     to: 'local',
-                    label: '종목 매칭',
+                    label: '회사 찾기',
                     color: '#38bdf8',
-                    title: '1단계. 4,332개 종목 장부 조회 & 외부조회 권한 확인',
-                    desc: '사용자가 종목(예: 삼성전자)을 검색하면 브라우저가 `stocks.json`에서 종목코드를 찾고, `AuthManager.canUseExternalQuery()`로 외부조회 차단 여부를 먼저 검사합니다.',
-                    code: 'selectStock("삼성전자") → AuthManager.canUseExternalQuery() === true'
+                    title: '1단계. 전체 종목 목록에서 회사 찾고 조회 권한 확인',
+                    desc: '사용자가 회사 이름(예: 삼성전자)을 검색하면 기본 종목 목록에서 고유 번호를 찾고, 외부 조회가 막혀 있지 않은지 먼저 확인합니다.',
+                    code: '예시: "삼성전자" 입력 → 고유 번호 확인 → 조회 가능 상태 점검'
                 },
                 {
                     nodes: ['browser', 'render', 'naver'],
                     tracks: ['track-browser-render', 'track-render-naver'],
                     from: 'browser',
                     to: 'naver',
-                    label: '시세·재무 요청',
+                    label: '실시간 시세',
                     color: '#4ade80',
-                    title: '2단계. Render CORS 프록시를 통한 네이버 금융 실시간 조회',
-                    desc: '브라우저가 Render 백엔드(`/api/proxy/naver`)를 거쳐 네이버 금융망에서 현재가·등락률·재무제표·뉴스·캔들차트를 실시간 수신합니다.',
-                    code: 'GET /api/proxy/naver?url=https://m.stock.naver.com/api/stock/005930/finance/annual'
+                    title: '2단계. 뒷단 서버를 통해 실시간 주가·뉴스 받아오기',
+                    desc: '화면이 뒷단 서버를 거쳐 증권 정보 사이트에서 지금 현재 가격, 오르내린 폭, 회사 실적, 최신 뉴스, 가격 그래프를 실시간으로 가져옵니다.',
+                    code: '화면 → 뒷단 서버 → 네이버 증권에서 현재가 · 실적 · 뉴스 수신'
                 },
                 {
                     nodes: ['browser', 'render', 'supabase'],
                     tracks: ['track-browser-render', 'track-render-supabase'],
                     from: 'browser',
                     to: 'supabase',
-                    label: '검색 감사로그',
+                    label: '검색 일지',
                     color: '#a855f7',
-                    title: '3단계. 검색 이력 실시간 기록 (로컬 + Supabase 동시 저장)',
-                    desc: '`UserActivityTracker.logStockSearch()`가 브라우저 캐시와 Render `/api/audit-logs`를 통해 Supabase `app_audit_logs` 테이블에 `SEARCH_STOCK` 기록을 남깁니다.',
-                    code: 'POST /api/audit-logs → INSERT INTO app_audit_logs (action="SEARCH_STOCK: [삼성전자]")'
+                    title: '3단계. 누가 어떤 회사를 검색했는지 기록 남기기',
+                    desc: '검색한 내역이 내 브라우저와 원격 저장소(장부)에 동시에 기록되어, 나중에 보안통제실 활동 로그에서 확인할 수 있습니다.',
+                    code: '기록 저장: "삼성전자 종목 조회" → 보안통제실 일지에 반영'
                 },
                 {
                     nodes: ['browser'],
                     tracks: [],
                     from: 'render',
                     to: 'browser',
-                    label: '리포트 완성',
+                    label: '화면 완성',
                     color: '#38bdf8',
-                    title: '4단계. 종합 심폐소생 리포트 & DART 공시 화면 렌더링',
-                    desc: '수집된 실시간 시세, 캔들 차트, 재무제표, DART 공시 요약과 모의매수/매도 버튼을 화면 카드에 즉시 표시합니다.',
-                    code: 'renderDartDisclosuresInReport("삼성전자") + card.style.display = "block"'
+                    title: '4단계. 가격 · 실적 · 공시 카드를 한눈에 보여주기',
+                    desc: '가져온 주가, 차트, 실적표, 공시 요약과 모의 매수·매도 버튼을 한 장의 상세 리포트 화면으로 깔끔하게 보여줍니다.',
+                    code: '상세 리포트 창 열기 → 차트 · 재무표 · 공시 · 모의주문 버튼 표시'
                 }
             ],
             auth: [
@@ -4929,44 +5014,44 @@ window.UserActivityTracker = UserActivityTracker;
                     tracks: ['track-browser-render'],
                     from: 'browser',
                     to: 'render',
-                    label: '로그인 요청',
+                    label: '로그인 확인',
                     color: '#38bdf8',
-                    title: '1단계. 로그인 / 심사용 계정 인증 요청 전송',
-                    desc: '사용자가 아이디/비밀번호(또는 심사용 계정 `admin2`)를 입력하면 브라우저가 기기 정보(브라우저·OS)와 IP를 포함해 Render `/api/auth/login`으로 전송합니다.',
-                    code: 'POST /api/auth/login { username, password, fp: { browser, os, deviceType } }'
+                    title: '1단계. 아이디와 비밀번호를 안전하게 서버로 전달',
+                    desc: '사용자가 로그인하면 어떤 기기와 브라우저로 접속했는지와 함께 뒷단 서버로 확인 요청을 보냅니다.',
+                    code: '아이디 · 비밀번호 입력 → 기기 정보와 함께 로그인 확인 요청'
                 },
                 {
                     nodes: ['render', 'supabase'],
                     tracks: ['track-render-supabase'],
                     from: 'render',
                     to: 'supabase',
-                    label: '계정·권한 검증',
+                    label: '회원 검증',
                     color: '#34d399',
-                    title: '2단계. Supabase 계정 조회 및 상태(승인/차단) 검증',
-                    desc: 'Render 서버가 `app_users` 또는 `app_review_accounts` 테이블에서 계정 상태(`approved`), `allow_external_query`, `api_key_enabled` 권한을 확인합니다.',
-                    code: 'GET /rest/v1/app_users?username=eq.admin → status="approved", role="admin"'
+                    title: '2단계. 회원 장부에서 승인 상태와 이용 권한 확인',
+                    desc: '원격 회원 장부에서 이 계정이 승인된 회원인지, 차단된 상태는 아닌지, 외부 조회와 AI 기능을 써도 되는지 확인합니다.',
+                    code: '회원 장부 확인: 승인 상태 · 외부 조회 허용 여부 · AI 사용 권한 점검'
                 },
                 {
                     nodes: ['render', 'supabase', 'browser'],
                     tracks: ['track-render-supabase', 'track-browser-render'],
                     from: 'render',
                     to: 'browser',
-                    label: '보안토큰 발급',
+                    label: '출입증 발급',
                     color: '#c084fc',
-                    title: '3단계. HMAC 관리자 토큰(X-Admin-Token) 발급 및 접속 로그 저장',
-                    desc: '관리자/평가자 계정일 경우 HMAC-SHA256 서명된 `adminToken`을 발급하고, `LOGIN_SUCCESS` 로그를 `app_audit_logs`에 기록합니다.',
-                    code: 'session.adminToken = HMAC_SHA256(username:role) + INSERT app_audit_logs ("LOGIN_SUCCESS")'
+                    title: '3단계. 관리자 출입증 발급 및 접속 일지 기록',
+                    desc: '관리자 계정으로 확인되면 전용 보안 출입증을 발급하고, 누가 언제 접속했는지 접속 일지에 남깁니다.',
+                    code: '관리자 출입 확인 → 접속 일지("로그인 성공") 자동 기록'
                 },
                 {
                     nodes: ['browser', 'render', 'supabase'],
                     tracks: ['track-browser-render', 'track-render-supabase'],
                     from: 'browser',
                     to: 'supabase',
-                    label: '보안통제실 동기화',
+                    label: '스위치 통제',
                     color: '#fbbf24',
-                    title: '4단계. 보안통제실 실시간 제어 (외부조회 차단 · API키 정지)',
-                    desc: '최고관리자가 보안통제실에서 회원의 외부조회·API키 스위치를 변경하면 `X-Admin-Token` 검증을 거쳐 Supabase에 즉시 반영됩니다.',
-                    code: 'POST /api/admin/users/controls (Headers: X-Admin-Token) → allow_external_query / api_key_enabled'
+                    title: '4단계. 보안통제실에서 회원 권한 · 연결 스위치 즉시 제어',
+                    desc: '관리자가 보안통제실에서 회원의 외부 조회나 AI 사용, 연결된 5개 외부 도구를 켜고 끄면 즉시 적용됩니다.',
+                    code: '보안통제실 스위치 변경 → 회원 장부와 화면에 즉시 반영'
                 }
             ],
             trade: [
@@ -4975,44 +5060,44 @@ window.UserActivityTracker = UserActivityTracker;
                     tracks: ['track-browser-local'],
                     from: 'browser',
                     to: 'local',
-                    label: '승인·권한 확인',
+                    label: '저장 전 확인',
                     color: '#fbbf24',
-                    title: '1단계. 로그인·API 권한 검사 및 저장 승인/거절 확인 화면',
-                    desc: '모의매수/매도, 내 계좌 보유 종목 추가, 예수금 변경, 관심종목 등록 시 `requestSaveConfirmation()`으로 값 2개를 먼저 확인하고 [저장 승인] 시에만 반영(3초 중복 클릭 차단)합니다.',
-                    code: 'requireAuth() && requestSaveConfirmation({ label1, value1, label2, value2, onApprove })'
+                    title: '1단계. 모의 매수·매도 전 최종 확인 창 띄우기',
+                    desc: '실수로 잘못 누르거나 중복 주문이 들어가지 않도록, 종목과 금액을 다시 한 번 보여주고 [저장 승인]을 눌렀을 때만 실행합니다.',
+                    code: '주문 버튼 클릭 → 종목·수량·금액 확인 창 → [승인] 시 체결'
                 },
                 {
                     nodes: ['browser', 'render', 'supabase'],
                     tracks: ['track-browser-render', 'track-render-supabase'],
                     from: 'browser',
                     to: 'supabase',
-                    label: '잔고 DB 저장',
+                    label: '계좌 저장',
                     color: '#34d399',
-                    title: '2단계. 모의계좌 잔고 및 관심종목 Supabase 영구 동기화',
-                    desc: '체결된 예수금과 보유 종목, 평균 매수가를 `saveKisPaperAccount()`가 Render `/api/user/portfolio`를 통해 `app_user_portfolios` 테이블에 저장합니다.',
-                    code: 'POST /api/user/portfolio → UPSERT app_user_portfolios (favorites, paper_account)'
+                    title: '2단계. 남은 현금과 보유 종목을 원격 장부에 저장',
+                    desc: '가짜 돈(예수금) 잔액과 내가 산 종목, 평균 매수 가격, 관심 종목(★)을 원격 저장소에 안전하게 보관합니다.',
+                    code: '내 모의계좌 잔액 · 보유 종목 · 관심 종목 원격 저장소 반영'
                 },
                 {
                     nodes: ['browser', 'render', 'supabase'],
                     tracks: ['track-browser-render', 'track-render-supabase'],
                     from: 'render',
                     to: 'supabase',
-                    label: '체결 감사로그',
+                    label: '거래 일지',
                     color: '#38bdf8',
-                    title: '3단계. 모의투자 체결 이력 감사 로그 기록',
-                    desc: '매수/매도 종목명, 수량, 체결단가, 총 거래금액이 `TRADE_BUY` / `TRADE_SELL` 형태로 `app_audit_logs`에 저장되어 보안통제실에서 추적됩니다.',
-                    code: 'UserActivityTracker.logPaperTrading() → action="TRADE_BUY: [삼성전자] 10주"'
+                    title: '3단계. 사고판 내역을 거래 일지에 남기기',
+                    desc: '어떤 종목을 몇 주, 얼마에 사고팔았는지 거래 일지에 남아 보안통제실에서도 한눈에 확인할 수 있습니다.',
+                    code: '거래 일지 기록: "삼성전자 10주 모의 매수" 자동 저장'
                 },
                 {
                     nodes: ['supabase', 'render', 'browser'],
                     tracks: ['track-render-supabase', 'track-browser-render'],
                     from: 'supabase',
                     to: 'browser',
-                    label: '멀티기기 복원',
+                    label: '다른 기기 연동',
                     color: '#4ade80',
-                    title: '4단계. 다른 PC/모바일 로그인 시 동일 계좌 자동 복원',
-                    desc: '다른 기기에서 같은 아이디로 로그인하면 `syncUserPortfolioFromServer()`가 Supabase에서 모의계좌와 관심종목을 그대로 불러옵니다.',
-                    code: 'GET /api/user/portfolio?username=admin → renderKisDartView() & renderFavorites()'
+                    title: '4단계. PC나 스마트폰 어디서 접속해도 내 계좌 그대로 복원',
+                    desc: '집 PC에서 연습하던 모의계좌와 관심 종목을 밖에서 스마트폰으로 로그인해도 똑같이 이어서 볼 수 있습니다.',
+                    code: '다른 기기 로그인 → 저장된 모의계좌 · 관심 종목 그대로 불러오기'
                 }
             ],
             ai: [
@@ -5021,44 +5106,44 @@ window.UserActivityTracker = UserActivityTracker;
                     tracks: ['track-browser-render'],
                     from: 'browser',
                     to: 'render',
-                    label: 'AI 분석 요청',
+                    label: '분석 요청',
                     color: '#38bdf8',
-                    title: '1단계. [Gemini 실시간 AI 분석 요청] 및 API 권한 검사',
-                    desc: '종목 리포트에서 AI 분석 버튼을 누르면 `canUseApiKey()` 확인 후 브라우저가 Render 서버(`/api/external/gemini-analyze`)로 분석을 요청합니다.',
-                    code: 'POST /api/external/gemini-analyze { name: "삼성전자", code: "005930" }'
+                    title: '1단계. AI 분석 버튼 클릭 및 사용 권한 확인',
+                    desc: '종목 카드에서 AI 분석 버튼을 누르면 사용 권한이 켜져 있는지 확인한 뒤 뒷단 서버에 분석을 요청합니다.',
+                    code: '"Gemini 분석" 클릭 → 권한 확인 → 뒷단 서버에 분석 요청'
                 },
                 {
                     nodes: ['render', 'naver'],
                     tracks: ['track-render-naver'],
                     from: 'render',
                     to: 'naver',
-                    label: '병렬 데이터 수집',
+                    label: '자료 동시 수집',
                     color: '#4ade80',
-                    title: '2단계. Render 서버가 시세 · 재무 · 뉴스 3종 병렬 수집',
-                    desc: '`api_server.py`가 `ThreadPoolExecutor`로 네이버 금융 실시간 주가, 재무제표, 최신 뉴스 3건을 동시에 수집해 지연 시간을 줄입니다.',
-                    code: 'ThreadPoolExecutor(3) → get_realtime_price() + get_financial_summary() + get_recent_news()'
+                    title: '2단계. 현재가 · 재무 실적 · 최신 뉴스 3가지 동시 수집',
+                    desc: '뒷단 서버가 기다리는 시간을 줄이기 위해 오늘 주가, 회사 실적표, 방금 올라온 뉴스 3건을 한꺼번에 모읍니다.',
+                    code: '서버 동시 작업: 실시간 가격 + 실적표 + 최신 뉴스 3건 수집'
                 },
                 {
                     nodes: ['render', 'ai'],
                     tracks: ['track-render-ai'],
                     from: 'render',
                     to: 'ai',
-                    label: 'Gemini 3.8·폴백',
+                    label: 'AI 글 작성',
                     color: '#fbbf24',
-                    title: '3단계. DART 공시 판독 및 Gemini 3.8 Flash / Smart 폴백 생성',
-                    desc: 'Render 환경변수의 `GEMINI_API_KEY`·`DART_API_KEY`로 `gemini-3.8-flash`(10초 상한)를 호출하고, `503` 혼잡 시 `실시간 Smart 분석 엔진`으로 즉시 폴백합니다.',
-                    code: 'stock_service.analyze_with_gemini("gemini-3.8-flash", timeout=10) + buildDartAiInterpretation()'
+                    title: '3단계. AI가 읽고 쉬운 분석 글 작성 (혼잡 시 예비 엔진 가동)',
+                    desc: '모은 자료를 Google AI(Gemini)가 읽고 쉬운 투자 의견을 씁니다. 만약 사용자가 몰려 느려지면 예비 분석 엔진이 대신 작성합니다.',
+                    code: 'Google AI 분석 실행 (10초 초과·혼잡 시 예비 분석 엔진 자동 전환)'
                 },
                 {
                     nodes: ['render', 'browser'],
                     tracks: ['track-browser-render'],
                     from: 'render',
                     to: 'browser',
-                    label: '진단서 출력',
+                    label: '분석서 표시',
                     color: '#c084fc',
-                    title: '4단계. 분석 결과 리포트 화면 즉시 반영',
-                    desc: '생성된 분석 텍스트와 분석 엔진 배지(`Gemini` 또는 `실시간 Smart 분석 엔진`)가 리포트 카드에 실시간으로 표시됩니다.',
-                    code: 'aiTextEl.innerText = res.analysis; badgeEl.innerText = res.source;'
+                    title: '4단계. 완성된 쉬운 분석 리포트를 화면에 보여주기',
+                    desc: '작성된 분석 글과 어떤 AI 엔진이 작성했는지 배지를 리포트 카드에 바로 띄워 줍니다.',
+                    code: '리포트 화면 업데이트 → 핵심 요약 · 대응 전략 출력 완료'
                 }
             ],
             routines: [
@@ -5067,44 +5152,44 @@ window.UserActivityTracker = UserActivityTracker;
                     tracks: ['track-browser-local'],
                     from: 'browser',
                     to: 'local',
-                    label: '추천·리서치 팀',
+                    label: '1팀 · 추천팀',
                     color: '#38bdf8',
-                    title: '1단계. 사용자 추천·리서치 팀 (Top 6 · 안정 대장주 · 위험주)',
-                    desc: '`getScoredMarketPool()`이 전체 4,332개 종목을 스캔해 홈 `AI Top 6` 리포트, 시총 50대 `안정 대장주 6`, 하락 경계 `추천 위험주 6`을 실시간 선별합니다.',
-                    code: 'renderDailyTop2Report() + renderLeadStocks6() + getRiskStocksMap()'
+                    title: '1단계. 추천·리서치 팀 — 오늘의 Top 6 · 대장주 · 위험주 선별',
+                    desc: '전체 종목의 오른 힘, 거래 금액, 회사 크기 순위를 계산해 홈 화면의 AI Top 6와 안정 대장주·추천 위험주를 자동으로 뽑아 줍니다.',
+                    code: '1팀 작업: 전체 종목 점수 계산 → 홈 Top 6 · 대장주 · 위험주 표시'
                 },
                 {
                     nodes: ['browser', 'local'],
                     tracks: ['track-browser-local'],
                     from: 'browser',
                     to: 'local',
-                    label: '빠른 실행·계좌팀',
+                    label: '2팀 · 계좌팀',
                     color: '#4ade80',
-                    title: '2단계. 개인 계좌 관리 팀 & 3×4 빠른 실행',
-                    desc: '`executeNaturalLanguageCommand()`가 한글 별칭(네이버→NAVER)을 해석해 버튼 기능을 실행하고 중복 요청을 막으며, `내 계좌 관리`에서 데일리 브리핑과 응급실을 연결합니다.',
-                    code: 'executeNaturalLanguageCommand() + renderAccountDailyBriefing() + openErWithHolding()'
+                    title: '2단계. 개인 계좌 관리 팀 — 빠른 실행 & 계좌 응급실 연결',
+                    desc: '한글로 명령을 치면(예: 네이버 검색) 해당 기능을 바로 실행하고 중복 클릭을 막아주며, 손실 난 종목은 계좌 응급실로 연결합니다.',
+                    code: '2팀 작업: 빠른 실행 명령 처리 + 오늘 계좌 요약 + 응급실 진단'
                 },
                 {
                     nodes: ['browser', 'render'],
                     tracks: ['track-browser-render'],
                     from: 'browser',
                     to: 'render',
-                    label: '보안·자가점검 팀',
+                    label: '3팀 · 보안팀',
                     color: '#fbbf24',
-                    title: '3단계. 보안·운영 관제 팀 (자가 점검 & 활동 요약)',
-                    desc: '`보안통제실` 오픈 시 `runAdminSelfHealingCheck()`가 Render 웜업/폴백 상태를 점검하고, `refreshAccountActivitySummary()`가 빈 기록 대기 및 `기존 결과`/`갱신됨`을 판별합니다.',
-                    code: 'runAdminSelfHealingCheck() + refreshAccountActivitySummary() + logQuickCommand()'
+                    title: '3단계. 보안·운영 관제 팀 — 시스템 자가 점검 & 요약 보고서',
+                    desc: '보안통제실을 열면 서버 연결 상태를 스스로 점검하고, 활동 기록이 비어 있으면 대기하며, 새 기록이 있을 때만 보고서를 갱신합니다.',
+                    code: '3팀 작업: 서버 연결 자가 점검 + 빈 기록 대기 + 보고서 변경 여부 확인'
                 },
                 {
                     nodes: ['browser', 'local'],
                     tracks: ['track-browser-local'],
                     from: 'browser',
                     to: 'local',
-                    label: '대조·승인 저장',
+                    label: '틀린 보고서 차단',
                     color: '#c084fc',
-                    title: '4단계. 원본 대조 후 승인 저장 (1건 유지)',
-                    desc: '`previewAndSaveActivitySummary()`가 보고서 건수와 원본 기록을 대조해 일치할 때만 저장 승인 모달을 열어 최종 보고서 1건을 기록합니다.',
-                    code: 'previewAndSaveActivitySummary() → requestSaveConfirmation() → localStorage'
+                    title: '4단계. 원본 기록과 숫자 대조 후 일치할 때만 저장',
+                    desc: '요약 보고서를 저장하기 전에 원본 활동 로그 숫자와 맞는지 대조합니다. 숫자가 다르면 저장을 즉시 멈추고 어긋난 이유를 알려줍니다.',
+                    code: '안전장치: 보고서 숫자 = 원본 로그 숫자 확인 → 일치 시에만 최종 저장'
                 }
             ]
         };
