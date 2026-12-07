@@ -4465,10 +4465,11 @@ window.UserActivityTracker = UserActivityTracker;
 
         function initLocalAlertsZone() {
             const showLocal = isLocalBoxHost() || window.location.protocol === 'file:';
+            const isLoggedIn = !!(window.AuthManager && typeof AuthManager.getCurrentSession === 'function' && AuthManager.getCurrentSession());
             const adminAlertBtn = document.getElementById('admin-local-alerts-btn');
             if (adminAlertBtn) adminAlertBtn.style.display = showLocal ? 'inline-flex' : 'none';
             const topAlertBtn = document.getElementById('top-local-alerts-btn');
-            if (topAlertBtn) topAlertBtn.style.display = showLocal ? 'inline-flex' : 'none';
+            if (topAlertBtn) topAlertBtn.style.display = (showLocal || isLoggedIn) ? 'inline-flex' : 'none';
             if (!isLocalBoxHost() && window.location.protocol !== 'file:') return;
             if (isLocalBoxHost()) {
                 pushLocalRunsFeed(true);
