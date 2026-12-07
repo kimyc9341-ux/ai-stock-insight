@@ -4164,6 +4164,139 @@ window.UserActivityTracker = UserActivityTracker;
             return `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}T${pad(target.getHours())}:${pad(target.getMinutes())}:${pad(target.getSeconds())}+09:00`;
         }
 
+        function buildUnifiedAccountEmailDigest() {
+            const acc = (typeof loadKisPaperAccount === 'function') ? loadKisPaperAccount() : { cash: 0, holdings: {} };
+            const holdings = (acc && acc.holdings) ? acc.holdings : {};
+            const holdingNames = Object.keys(holdings);
+            const nowStr = new Date().toLocaleString('ko-KR');
+
+            // 1. 모닝 브리핑 (Top 3) + 보유 종목 뉴스
+            const scored = (typeof getScoredMarketPool === 'function')
+                ? getScoredMarketPool().sort((a, b) => b.score - a.score).slice(0, 3)
+                : [];
+            const topBriefLines = scored.length > 0
+                ? scored.map((x, i) => `  ${i + 1}. ${x.st.name} (${x.st.price}원, ${x.st.sign} ${x.rate.toFixed(2)}%)`).join('\n')
+                : '  - 시장 데이터 로딩 중';
+
+            let holdingNewsText = '  - 현재 계좌에 보유 종목이 없어 보유 종목 뉴스 해당 내용이 없습니다.';
+            if (holdingNames.length > 0) {
+                holdingNewsText = holdingNames.map(name => {
+                    const stNews = (fullData && fullData.stocks && fullData.stocks[name] && Array.isArray(fullData.stocks[name].news) && fullData.stocks[name].news[0])
+                        ? fullData.stocks[name].news[0].title
+                        : '';
+                    const liveMatch = (Array.isArray(liveMarketNewsCache) ? liveMarketNewsCache : []).find(n => (n.title || '').includes(name));
+                    const title = (liveMatch && liveMatch.title) || stNews || '특이 속보 없음 (안정 흐름)';
+                    return `  - [${name}] ${title}`;
+                }).join('\n');
+            }
+
+            // 2. 목표 수익률(+10%) · 손절(-7%) · 급락(-5%) 점검
+            const alertsTriggered = [];
+            let stockEvalSum = 0;
+            let stockCostSum = 0;
+            const scoreCardLines = [];
+
+            holdingNames.forEach(name => {
+                const h = holdings[name];
+                const live = (typeof getLiveNumericPrice === 'function') ? getLiveNumericPrice(name) : null;
+                const curPrice = (live && live.price) ? live.price : (h.avgPrice || 0);
+                const dayRate = (live && typeof live.rate === 'number') ? live.rate : 0;
+                const evalAmt = curPrice * (h.qty || 0);
+                const costAmt = (h.avgPrice || 0) * (h.qty || 0);
+                stockEvalSum += evalAmt;
+                stockCostSum += costAmt;
+                const profitPct = costAmt > 0 ? ((evalAmt - costAmt) / costAmt) * 100 : 0;
+
+                if (profitPct >= 10) alertsTriggered.push(`🎯 [목표 수익률 도달] ${name}: +${profitPct.toFixed(2)}% (승인 후 매도 검토)`);
+                if (profitPct <= -7) alertsTriggered.push(`🛑 [손절 기준 도달] ${name}: ${profitPct.toFixed(2)}% (계좌 응급실 점검 필요)`);
+                if (dayRate <= -5) alertsTriggered.push(`📉 [당일 급락 경보] ${name}: ${dayRate.toFixed(2)}% (현재가 ${curPrice.toLocaleString()}원)`);
+
+                const sign = profitPct > 0 ? '+' : '';
+                scoreCardLines.push(`  - ${name} (${h.qty}주): 평가 ${evalAmt.toLocaleString()}원 (${sign}${profitPct.toFixed(2)}%)`);
+            });
+
+            const alertSectionText = holdingNames.length === 0
+                ? '  - 현재 계좌에 보유 종목이 없어 목표 수익률 · 손절 · 급락 알림 해당 내용이 없습니다.'
+                : (alertsTriggered.length > 0
+                    ? alertsTriggered.map(l => `  - ${l}`).join('\n')
+                    : '  - 보유 종목 모두 정상 범위입니다. (목표 +10% · 손절 -7% · 급락 -5% 해당 없음)');
+
+            // 3. 일일·주간 계좌 성적표
+            let reportSectionText = '  - 현재 계좌에 보유 종목이 없어 일일/주간 계좌 성적표 해당 내용이 없습니다.';
+            if (holdingNames.length > 0) {
+                const totalAsset = (acc.cash || 0) + stockEvalSum;
+                const totalProfit = stockEvalSum - stockCostSum;
+                const totalPct = stockCostSum > 0 ? ((totalProfit / stockCostSum) * 100).toFixed(2) : '0.00';
+                reportSectionText = [
+                    `  - 총 평가자산: ${totalAsset.toLocaleString()}원 (현금 ${(acc.cash || 0).toLocaleString()}원)`,
+                    `  - 총 평가손익: ${totalProfit >= 0 ? '+' : ''}${totalProfit.toLocaleString()}원 (${totalProfit >= 0 ? '+' : ''}${totalPct}%)`,
+                    ...scoreCardLines
+                ].join('\n');
+            }
+
+            const subject = `[내 계좌 심폐소생술] 통합 데일리 리포트 (${holdingNames.length > 0 ? `보유 ${holdingNames.length}종목` : '보유 종목 없음'})`;
+            const body = [
+                `📊 내 계좌 심폐소생술 · 통합 리포트 (${nowStr})`,
+                `계정: ${currentUser || 'guest'}`,
+                '',
+                '1️⃣ 시장 모닝 브리핑 & 보유 종목 주요 뉴스',
+                '[오늘의 AI Top 3]',
+                topBriefLines,
+                '[보유 종목 주요 뉴스]',
+                holdingNewsText,
+                '',
+                '2️⃣ 목표 수익률(+10%) · 손절(-7%) · 급락(-5%) 알림',
+                alertSectionText,
+                '',
+                '3️⃣ 일일 · 주간 계좌 성적표',
+                reportSectionText,
+                '',
+                '👉 확인 및 승인 매수/매도: http://localhost:8808 (또는 배포 웹페이지 상단 [🔔 내 알림])'
+            ].join('\n');
+
+            return {
+                subject,
+                body,
+                hasAlert: alertsTriggered.length > 0,
+                alertSummary: alertsTriggered[0] || '통합 계좌 브리핑'
+            };
+        }
+
+        async function sendUnifiedAccountDigest() {
+            const digest = buildUnifiedAccountEmailDigest();
+            const session = (window.AuthManager && typeof AuthManager.getCurrentSession === 'function')
+                ? AuthManager.getCurrentSession()
+                : null;
+            const sessionEmail = (session && session.user && isAllowedAlertEmail(session.user.email))
+                ? session.user.email.trim()
+                : 'kimyc9341@gmail.com';
+
+            if (isLocalBoxHost()) {
+                try {
+                    const payload = {
+                        runs: [{
+                            at: toZonedIsoTime(),
+                            feature: '통합 계좌 리포트',
+                            status: '리포트 발송',
+                            reason: digest.alertSummary,
+                            ownerEmail: sessionEmail,
+                            digestSubject: digest.subject,
+                            digestBody: digest.body
+                        }],
+                        records: [{ row: 1, observedAt: toZonedIsoTime(), action: '통합 데일리 리포트 발송 예약' }]
+                    };
+                    await fetch(`${LOCAL_BOX_BASE}/runs`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    alert(`📧 통합 리포트가 n8n 발송 대기열에 등록되었습니다!\n수신자: ${sessionEmail}\n\n[미리보기]\n${digest.body.slice(0, 420)}...`);
+                    return;
+                } catch (_) {}
+            }
+            alert(`📧 [통합 계좌 리포트 미리보기]\n수신자: ${sessionEmail}\n\n${digest.body}`);
+        }
+
         function buildLocalRunsPayload() {
             const session = (window.AuthManager && typeof AuthManager.getCurrentSession === 'function')
                 ? AuthManager.getCurrentSession()
@@ -4218,7 +4351,11 @@ window.UserActivityTracker = UserActivityTracker;
                 });
             } catch (_) {}
 
-            const finalRuns = runs.slice(0, 5);
+            const digest = (typeof buildUnifiedAccountEmailDigest === 'function') ? buildUnifiedAccountEmailDigest() : null;
+            const finalRuns = runs.slice(0, 5).map(r => ({
+                ...r,
+                ...(digest ? { digestSubject: digest.subject, digestBody: digest.body } : {})
+            }));
 
             const records = (Array.isArray(logs) ? logs : []).slice(0, 20).map((l, idx) => ({
                 row: idx + 1,
@@ -6354,8 +6491,9 @@ window.UserActivityTracker = UserActivityTracker;
             if (!box) return;
             if (!holdingDetails || holdingDetails.length === 0) {
                 box.innerHTML = `
-                    <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:12px; font-size:12.5px; color:#cbd5e1;">
-                        <strong style="color:#38bdf8;">📌 오늘의 내 계좌 브리핑:</strong> 현재 현금 100%(${acc.cash.toLocaleString()}원) 상태입니다. 홈 화면의 <strong>AI Top 6 추천</strong>이나 <strong>모의투자</strong>에서 첫 종목을 추가해 보세요.
+                    <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:12px; font-size:12.5px; color:#cbd5e1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div><strong style="color:#38bdf8;">📌 오늘의 내 계좌 브리핑:</strong> 현재 현금 100%(${acc.cash.toLocaleString()}원) 상태입니다. 홈 화면의 <strong>AI Top 6 추천</strong>이나 <strong>모의투자</strong>에서 첫 종목을 추가해 보세요.</div>
+                        <button type="button" class="user-small-btn" style="background:rgba(0,229,163,0.14); color:#00e5a3; border:1px solid rgba(0,229,163,0.4);" onclick="sendUnifiedAccountDigest()">📧 통합 리포트 메일 확인</button>
                     </div>
                 `;
                 return;
@@ -6385,7 +6523,10 @@ window.UserActivityTracker = UserActivityTracker;
                         <div>${erHint}</div>
                         ${disc ? `<div style="color:#94a3b8; font-size:12px;">📢 핵심 공시(${topHolding.name}): ${disc.note || disc.impact}</div>` : ''}
                     </div>
-                    ${erActionBtn}
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="user-small-btn" style="background:rgba(0,229,163,0.14); color:#00e5a3; border:1px solid rgba(0,229,163,0.4);" onclick="sendUnifiedAccountDigest()">📧 통합 리포트 메일 발송</button>
+                        ${erActionBtn}
+                    </div>
                 </div>
             `;
         }
