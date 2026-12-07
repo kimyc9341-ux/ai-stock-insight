@@ -1017,9 +1017,11 @@ window.UserActivityTracker = UserActivityTracker;
         .search-box {
             display: flex;
             gap: 12px;
+            flex-wrap: wrap;
         }
         .search-input {
-            flex: 1;
+            flex: 1 1 200px;
+            min-width: 0;
             background: #0f172a;
             border: 1px solid #475569;
             border-radius: 10px;
@@ -1041,6 +1043,7 @@ window.UserActivityTracker = UserActivityTracker;
             font-weight: 700;
             border-radius: 10px;
             cursor: pointer;
+            white-space: nowrap;
             transition: background 0.2s;
         }
         .search-btn:hover {
@@ -1540,6 +1543,14 @@ window.UserActivityTracker = UserActivityTracker;
             }
             .stock-grid {
                 grid-template-columns: 1fr;
+            }
+            .search-box {
+                flex-direction: column;
+            }
+            .search-input,
+            .search-btn {
+                width: 100%;
+                box-sizing: border-box;
             }
         }
 
@@ -4559,7 +4570,8 @@ window.UserActivityTracker = UserActivityTracker;
             }
 
             const liveTarget = getLiveNumericPrice(stockNameOrCode);
-            const currPrice = liveTarget ? liveTarget.price : buyPrice;
+            const isLivePrice = Boolean(liveTarget && liveTarget.price > 0);
+            const currPrice = isLivePrice ? liveTarget.price : buyPrice;
             const targetName = liveTarget ? liveTarget.name : stockNameOrCode;
 
             const currentTotalInvest = buyPrice * holdQty;
@@ -4587,7 +4599,11 @@ window.UserActivityTracker = UserActivityTracker;
             document.getElementById('er-res-stock-title').innerText = `🩺 [${targetName}] 응급 심폐소생 진단서`;
             
             const badgeEl = document.getElementById('er-res-status-badge');
-            if (currentLossRate <= -20) {
+            if (!isLivePrice) {
+                badgeEl.style.background = 'rgba(245, 158, 11, 0.2)';
+                badgeEl.style.color = '#fbbf24';
+                badgeEl.innerText = '⚠️ 실시간 시세 미조회 (매수가 기준 임시 계산)';
+            } else if (currentLossRate <= -20) {
                 badgeEl.style.background = 'rgba(239, 68, 68, 0.2)';
                 badgeEl.style.color = '#f87171';
                 badgeEl.innerText = '🚨 중증 골든타임 구간 (손실률 -20% 이상)';
@@ -4601,7 +4617,9 @@ window.UserActivityTracker = UserActivityTracker;
                 badgeEl.innerText = '✨ 수익 방어 구간 (플러스 권)';
             }
 
-            document.getElementById('er-res-curr-price').innerText = `${currPrice.toLocaleString()}원`;
+            document.getElementById('er-res-curr-price').innerHTML = isLivePrice
+                ? `${currPrice.toLocaleString()}원 <span style="font-size:11px; color:#4ade80; font-weight:600;">(실시간 시세 반영)</span>`
+                : `${currPrice.toLocaleString()}원 <span style="font-size:11px; color:#fbbf24; font-weight:600;">(실시간 시세 미조회 · 매수가 임시 적용)</span>`;
             document.getElementById('er-res-current-total').innerText = `${currentTotalInvest.toLocaleString()}원 / ${currentEvalTotal.toLocaleString()}원`;
             
             const lossColor = currentLossAmt >= 0 ? '#ef4444' : '#38bdf8';
@@ -5085,7 +5103,10 @@ window.UserActivityTracker = UserActivityTracker;
         async function openAdminModal() {
             renderAdminPanel();
             document.getElementById('admin-modal').style.display = 'flex';
-            await refreshBackendStatusAndSync();
+            await Promise.all([
+                refreshBackendStatusAndSync(),
+                syncMcpServersFromBridge()
+            ]);
         }
 
         async function refreshBackendStatusAndSync() {
@@ -5143,9 +5164,154 @@ window.UserActivityTracker = UserActivityTracker;
 
         // 보안통제실 전체 렌더링
         function renderAdminPanel() {
+            renderMcpServersPanel();
             renderReviewCodes();
             renderAdminUsers();
             renderAdminAuditLogs();
+        }
+
+        const MCP_STATE_STORAGE_KEY = 'cpr_mcp_states_v1';
+        const DEFAULT_MCP_CATALOG = [
+            { name: 'openai-docs', transport: 'Streamable HTTP', target: 'https://developers.openai.com/mcp', enabled: true },
+            { name: 'context7', transport: 'Streamable HTTP', target: 'https://mcp.context7.com/mcp', enabled: true },
+            { name: 'figma', transport: 'Streamable HTTP', target: 'https://mcp.figma.com/mcp', enabled: true },
+            { name: 'supabase', transport: 'Streamable HTTP', target: 'https://mcp.supabase.com/mcp', enabled: true },
+            { name: 'playwright', transport: 'Stdio (Local)', target: '/home/test/miniconda3/bin/npx @playwright/mcp@latest', enabled: true }
+        ];
+        let mcpBridgeConnected = false;
+        let cachedMcpServers = null;
+
+        function getLocalMcpBridgeUrl() {
+            const configured = (AuthManager.getApiBaseUrl() || '').trim();
+            if (configured && (configured.includes('localhost') || configured.includes('127.0.0.1'))) {
+                return configured.replace(/\/+$/, '');
+            }
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                return 'http://127.0.0.1:8001';
+            }
+            return '';
+        }
+
+        function getStoredMcpServers() {
+            try {
+                const raw = localStorage.getItem(MCP_STATE_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {}
+            return DEFAULT_MCP_CATALOG.map(item => ({ ...item }));
+        }
+
+        function saveStoredMcpServers(list) {
+            try {
+                localStorage.setItem(MCP_STATE_STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        async function syncMcpServersFromBridge() {
+            const statusEl = document.getElementById('admin-mcp-sync-status');
+            const bridgeUrl = getLocalMcpBridgeUrl();
+            const session = AuthManager.getCurrentSession();
+            if (!bridgeUrl || !session || !session.adminToken) {
+                mcpBridgeConnected = false;
+                if (statusEl) {
+                    statusEl.innerText = '🟡 로컬 미리보기 모드 (브라우저 저장)';
+                    statusEl.style.color = '#ffd54f';
+                }
+                renderMcpServersPanel();
+                return;
+            }
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 2500);
+                const res = await fetch(`${bridgeUrl}/api/admin/mcp-servers`, {
+                    method: 'GET',
+                    headers: { 'x-admin-token': session.adminToken },
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.servers)) {
+                        mcpBridgeConnected = true;
+                        cachedMcpServers = data.servers;
+                        saveStoredMcpServers(data.servers);
+                        if (statusEl) {
+                            statusEl.innerText = '🟢 로컬 mcp_config.json 실시간 연동';
+                            statusEl.style.color = '#00e676';
+                        }
+                        renderMcpServersPanel();
+                        return;
+                    }
+                }
+            } catch (e) {}
+            mcpBridgeConnected = false;
+            if (statusEl) {
+                statusEl.innerText = '🟡 로컬 브리지 미연결 (8001 포트 대기)';
+                statusEl.style.color = '#ffd54f';
+            }
+            renderMcpServersPanel();
+        }
+
+        async function toggleMcpServer(name, nextEnabled) {
+            const session = AuthManager.getCurrentSession();
+            if (!session || !session.user || session.user.role !== 'admin') {
+                alert('최고관리자만 MCP 서버 ON/OFF를 제어할 수 있습니다.');
+                return;
+            }
+            const bridgeUrl = getLocalMcpBridgeUrl();
+            if (mcpBridgeConnected && bridgeUrl && session.adminToken) {
+                try {
+                    const res = await fetch(`${bridgeUrl}/api/admin/mcp-servers/toggle`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-admin-token': session.adminToken
+                        },
+                        body: JSON.stringify({ name, enabled: nextEnabled })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && Array.isArray(data.servers)) {
+                            cachedMcpServers = data.servers;
+                            saveStoredMcpServers(data.servers);
+                            renderMcpServersPanel();
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
+            const list = (cachedMcpServers || getStoredMcpServers()).map(item =>
+                item.name === name ? { ...item, enabled: nextEnabled } : item
+            );
+            cachedMcpServers = list;
+            saveStoredMcpServers(list);
+            renderMcpServersPanel();
+        }
+
+        function renderMcpServersPanel() {
+            const listEl = document.getElementById('admin-mcp-server-list');
+            if (!listEl) return;
+            const session = AuthManager.getCurrentSession();
+            const isMasterAdmin = session && session.user && session.user.role === 'admin';
+            const servers = cachedMcpServers || getStoredMcpServers();
+
+            listEl.innerHTML = servers.map(s => `
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.06); font-size:12px;">
+                    <td style="padding:8px 10px;"><strong style="color:#80deea; font-family:monospace; font-size:13px;">${s.name}</strong></td>
+                    <td style="padding:8px 10px; color:#cbd5e1;">${s.transport}</td>
+                    <td style="padding:8px 10px; color:#94a3b8; font-family:monospace; font-size:11px; max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${s.target}">${s.target}</td>
+                    <td style="padding:8px 10px; color:${s.enabled ? '#00e676' : '#ff8a80'}; font-weight:bold;">${s.enabled ? '● ON (활성)' : '○ OFF (비활성)'}</td>
+                    <td style="padding:8px 10px;">
+                        ${isMasterAdmin ? `
+                        <button type="button" class="user-small-btn" style="padding:4px 10px; font-size:11px; background:${s.enabled ? '#2e7d32' : '#424242'}; color:#fff;" onclick="toggleMcpServer('${s.name}', ${!s.enabled})">
+                            ${s.enabled ? 'ON → 끄기' : 'OFF → 켜기'}
+                        </button>
+                        ` : `<span style="color:#aaa;">${s.enabled ? 'ON' : 'OFF'}</span>`}
+                    </td>
+                </tr>
+            `).join('');
         }
 
         function renderReviewCodes() {
@@ -5575,6 +5741,28 @@ window.UserActivityTracker = UserActivityTracker;
                     <button type="button" class="user-small-btn" style="padding:5px 10px; font-size:11.5px; background:rgba(0,188,212,0.18); color:#80deea; border:1px solid rgba(0,188,212,0.4);" onclick="configureRenderBackend()">🔌 Render/Supabase 연결</button>
                     <span style="cursor:pointer; font-size:24px; color:#aaa;" onclick="closeAdminModal()">✕</span>
                 </div>
+            </div>
+
+            <!-- 섹션 A-0: 🔌 MCP 서버 통합 제어 대시보드 (ON/OFF) -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0 10px 0; flex-wrap:wrap; gap:8px;">
+                <h4 style="color:#80deea; margin:0; font-size:14px; display:flex; align-items:center; gap:6px;">
+                    <span>🔌 MCP 서버 통합 제어 대시보드 (ON / OFF)</span>
+                </h4>
+                <span id="admin-mcp-sync-status" style="font-size:11px; color:#ffd54f; background:rgba(0,188,212,0.1); border:1px solid rgba(0,188,212,0.3); padding:3px 10px; border-radius:12px;">로컬 연동 확인 중...</span>
+            </div>
+            <div style="overflow-x:auto; background:rgba(0,0,0,0.25); border-radius:10px; border:1px solid rgba(0,188,212,0.25); margin-bottom:24px;">
+                <table style="width:100%; border-collapse:collapse; text-align:left;">
+                    <thead>
+                        <tr style="background:rgba(0,188,212,0.08); font-size:12px; color:#80deea; border-bottom:1px solid rgba(0,188,212,0.2);">
+                            <th style="padding:8px 10px;">MCP 서버</th>
+                            <th style="padding:8px 10px;">전송 방식</th>
+                            <th style="padding:8px 10px;">연결 주소 / 명령</th>
+                            <th style="padding:8px 10px;">상태</th>
+                            <th style="padding:8px 10px;">ON / OFF 스위치</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-mcp-server-list"></tbody>
+                </table>
             </div>
 
             <!-- 섹션 A-1: [심사용 아이디] 권한 관리 현황 -->

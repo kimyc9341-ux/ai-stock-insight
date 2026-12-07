@@ -1,0 +1,7 @@
+{
+  "name": "stock-cpr-kit",
+  "version": "1.0.0",
+  "description": "내계좌심폐소생술(AI Stock Insight) 작업 지침 SKILL과 읽기 전용 stock-cpr MCP 서버 번들 플러그인",
+  "author": "내계좌심폐소생술 (AI Stock Insight)",
+  "logo": "assets/logo.png"
+}

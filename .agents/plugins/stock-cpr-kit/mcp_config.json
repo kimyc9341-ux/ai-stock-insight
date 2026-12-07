@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "stock-cpr": {
+      "command": "/home/test/mcp-runs/.venv/bin/python",
+      "args": [
+        "/home/test/mcp-runs/server.py"
+      ]
+    }
+  }
+}

@@ -894,3 +894,100 @@ def api_external_gemini_analyze(req: GeminiAnalyzeReq) -> Dict[str, Any]:
         "source": result.get("source", "AI 분석"),
         "analysis": result.get("analysis", ""),
     }
+
+
+# ==========================================
+# 🛡️ 관리자용 로컬 MCP 서버 ON/OFF 제어 브리지
+# ==========================================
+MCP_CONFIG_PATH = os.environ.get(
+    "MCP_CONFIG_PATH", os.path.expanduser("~/.gemini/config/mcp_config.json")
+)
+
+
+def _load_mcp_config() -> Dict[str, Any]:
+    if not os.path.exists(MCP_CONFIG_PATH):
+        return {"mcpServers": {}, "_disabledMcpServers": {}}
+    with open(MCP_CONFIG_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        data = {}
+    data.setdefault("mcpServers", {})
+    data.setdefault("_disabledMcpServers", {})
+    return data
+
+
+def _save_mcp_config(data: Dict[str, Any]) -> None:
+    os.makedirs(os.path.dirname(MCP_CONFIG_PATH), exist_ok=True)
+    with open(MCP_CONFIG_PATH, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def _summarize_mcp_entry(name: str, cfg: Dict[str, Any], enabled: bool) -> Dict[str, Any]:
+    if "url" in cfg or "serverUrl" in cfg:
+        transport = "Streamable HTTP"
+        target = cfg.get("url") or cfg.get("serverUrl") or ""
+    else:
+        transport = "Stdio (Local)"
+        cmd = cfg.get("command", "")
+        args = " ".join(cfg.get("args", []) or [])
+        target = f"{cmd} {args}".strip()
+    return {
+        "name": name,
+        "transport": transport,
+        "target": target,
+        "enabled": enabled,
+        "hasEnv": bool(cfg.get("env")),
+    }
+
+
+def _list_mcp_servers() -> List[Dict[str, Any]]:
+    data = _load_mcp_config()
+    items: List[Dict[str, Any]] = []
+    for name, cfg in (data.get("mcpServers") or {}).items():
+        if isinstance(cfg, dict):
+            items.append(_summarize_mcp_entry(name, cfg, True))
+    for name, cfg in (data.get("_disabledMcpServers") or {}).items():
+        if isinstance(cfg, dict):
+            items.append(_summarize_mcp_entry(name, cfg, False))
+    items.sort(key=lambda x: x["name"])
+    return items
+
+
+class McpToggleReq(BaseModel):
+    name: str
+    enabled: bool
+
+
+@app.get("/api/admin/mcp-servers")
+def api_get_mcp_servers(request: Request) -> Dict[str, Any]:
+    verify_admin_request(request, require_master=True)
+    return {
+        "success": True,
+        "configExists": os.path.exists(MCP_CONFIG_PATH),
+        "servers": _list_mcp_servers(),
+    }
+
+
+@app.post("/api/admin/mcp-servers/toggle")
+def api_toggle_mcp_server(req: McpToggleReq, request: Request) -> Dict[str, Any]:
+    verify_admin_request(request, require_master=True)
+    data = _load_mcp_config()
+    active = data.setdefault("mcpServers", {})
+    disabled = data.setdefault("_disabledMcpServers", {})
+    name = req.name.strip()
+
+    if req.enabled:
+        if name in disabled:
+            active[name] = disabled.pop(name)
+        elif name not in active:
+            raise HTTPException(status_code=404, detail=f"MCP 서버({name})를 찾을 수 없습니다.")
+    else:
+        if name in active:
+            disabled[name] = active.pop(name)
+        elif name not in disabled:
+            raise HTTPException(status_code=404, detail=f"MCP 서버({name})를 찾을 수 없습니다.")
+
+    _save_mcp_config(data)
+    return {"success": True, "servers": _list_mcp_servers()}
+
