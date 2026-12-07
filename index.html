@@ -3103,6 +3103,10 @@ window.UserActivityTracker = UserActivityTracker;
             <span>🏦 KIS 모의투자 & DART 공시</span>
             <span>›</span>
         </button>
+        <button type="button" class="drawer-tab-btn" id="tab-autotrade" onclick="switchTab('autotrade')">
+            <span>🤖 모의투자 자동매매 규칙</span>
+            <span>›</span>
+        </button>
         <button type="button" class="drawer-tab-btn" id="tab-guide" onclick="switchTab('guide')">
             <span>📘 주식 입문 가이드</span>
             <span>›</span>
@@ -3404,6 +3408,7 @@ window.UserActivityTracker = UserActivityTracker;
 
         <!-- 4-4. 한국투자증권(KIS) 모의투자 & DART 전자공시 뷰 -->
         <div id="view-kis-dart" style="display:none;"></div>
+        <div id="view-autotrade" style="display:none;"></div>
 
         <!-- 4-4-2. 📘 주식 입문 가이드 (계좌 개설 · 용어 정리 · 모의투자 연습 연결) -->
         <div id="view-guide" style="display:none;">
@@ -3738,6 +3743,7 @@ window.UserActivityTracker = UserActivityTracker;
                 setInterval(() => refreshTop50FromNaverRealtime(true), 10000);
                 setTimeout(() => fetchHomeLiveMarketNews(), 350);
                 setInterval(() => fetchHomeLiveMarketNews(), 60000);
+                setInterval(() => { if (typeof runAutoTradeEvaluation === 'function') runAutoTradeEvaluation(true); }, 20000);
                 initLocalAlertsZone();
             } catch (err) {
                 console.error("데이터 로드 실패:", err);
@@ -5322,6 +5328,7 @@ window.UserActivityTracker = UserActivityTracker;
                 'account': '내 계좌 관리 (포트폴리오 구성 및 응급실·모의투자 연동)',
                 'er': '계좌 응급실 (정밀 진단 & 물타기 처방)',
                 'kis-dart': 'KIS 모의투자 & DART 공시',
+                'autotrade': '모의투자 자동매매 규칙',
                 'fav': '관심 종목 보관함',
                 'radar': 'AI 테마 & 수급 종합 레이더'
             };
@@ -5350,6 +5357,8 @@ window.UserActivityTracker = UserActivityTracker;
             if (tabRadar) tabRadar.classList.remove('active');
             const tabKisDart = document.getElementById('tab-kis-dart');
             if (tabKisDart) tabKisDart.classList.remove('active');
+            const tabAutotrade = document.getElementById('tab-autotrade');
+            if (tabAutotrade) tabAutotrade.classList.remove('active');
             const tabGuide = document.getElementById('tab-guide');
             if (tabGuide) tabGuide.classList.remove('active');
             const tabArch = document.getElementById('tab-arch');
@@ -5368,6 +5377,8 @@ window.UserActivityTracker = UserActivityTracker;
             if (viewRadar) viewRadar.style.display = 'none';
             const viewKisDart = document.getElementById('view-kis-dart');
             if (viewKisDart) viewKisDart.style.display = 'none';
+            const viewAutotrade = document.getElementById('view-autotrade');
+            if (viewAutotrade) viewAutotrade.style.display = 'none';
             const viewGuide = document.getElementById('view-guide');
             if (viewGuide) viewGuide.style.display = 'none';
             const viewArch = document.getElementById('view-arch');
@@ -5393,6 +5404,7 @@ window.UserActivityTracker = UserActivityTracker;
                 'er': '🚨 계좌 응급실',
                 'radar': '⚡ 장중 특징주 & 거래대금 급증 레이더',
                 'kis-dart': '🏦 한국투자증권(KIS) 모의투자 & DART 전자공시',
+                'autotrade': '🤖 모의투자 자동매매 규칙',
                 'guide': '📘 주식 입문 가이드 (계좌 개설 · 용어 · 모의투자 연습)',
                 'arch': '⚙️ 시스템 작동 방식'
             };
@@ -5441,6 +5453,13 @@ window.UserActivityTracker = UserActivityTracker;
                 if (viewKisDart) {
                     viewKisDart.style.display = 'block';
                     renderKisDartView();
+                    refreshTop50FromNaverRealtime(true);
+                }
+            } else if (tab === 'autotrade') {
+                if (tabAutotrade) tabAutotrade.classList.add('active');
+                if (viewAutotrade) {
+                    viewAutotrade.style.display = 'block';
+                    renderAutoTradeView();
                     refreshTop50FromNaverRealtime(true);
                 }
             } else if (tab === 'guide') {
@@ -5705,22 +5724,22 @@ window.UserActivityTracker = UserActivityTracker;
                     tracks: ['track-browser-render', 'track-render-supabase'],
                     from: 'browser',
                     to: 'supabase',
-                    label: 'KIS 키 등록',
+                    label: '내 계좌 KIS연동',
                     color: '#38bdf8',
-                    title: '1단계. 회원별 한국투자증권(KIS) 직접 연동 (모의 · 실전 · 시연)',
-                    desc: '각 회원이 모의·실전 또는 발표용 시연(🧪) 키를 직접 입력하면 뒷단 서버에 가려서 안전하게 보관하며, 미연동 시 가상 모의투자 모드로 동작합니다.',
-                    code: '한국투자증권 전용: 모의 / 실전 / 시연(🧪) 선택 + 계좌번호 · 키 저장'
+                    title: '1단계. [내 계좌 관리]에서 한국투자증권(KIS) 승인/거절 연동',
+                    desc: '각 회원이 [내 계좌 관리] 안에서 모의·실전·시연(🧪) 키를 입력한 뒤 [저장 승인]을 누르면 뒷단 서버에 가려서 안전하게 보관합니다.',
+                    code: '내 계좌 관리 → KIS 키 입력 → [저장 승인/거절] 확인 후 계좌 연동 완료'
                 },
                 {
                     nodes: ['browser', 'local'],
                     tracks: ['track-browser-local'],
                     from: 'browser',
                     to: 'local',
-                    label: '2분 통합 감시',
+                    label: '자동매매 규칙',
                     color: '#fbbf24',
-                    title: '2단계. 2분마다 급락(-5%) · 목표(+10%) · 손절(-7%) · 보유뉴스 자동 점검',
-                    desc: '자동화 예약(Publish)이 2분마다 보유·관심 종목의 급락, 목표 수익률, 손절 기준과 보유 종목 뉴스를 한 번에 점검합니다. (미보유 시 해당 없음 안내)',
-                    code: '2분 자동 점검 → 급락·목표·손절·보유뉴스·성적표를 통합 리포트로 정리'
+                    title: '2단계. [모의투자 자동매매 규칙] — 하락 매수 · 익절/손절 자동 실행',
+                    desc: '회원마다 종목, 매수 하락률(%), 매도 익절/손절(%), 수량과 ON/OFF 스위치를 설정해 두면 20초마다 조건을 확인해 자동으로 모의 매수·매도 후 내 계좌에 반영합니다.',
+                    code: '자동매매 ON → 조건 충족 시 자동 모의 매수/매도 → 내 계좌 관리 · 체결함 반영'
                 },
                 {
                     nodes: ['render', 'ai'],
@@ -5729,9 +5748,9 @@ window.UserActivityTracker = UserActivityTracker;
                     to: 'ai',
                     label: '통합 메일 발송',
                     color: '#4ade80',
-                    title: '3단계. 계좌 주인 이메일(네이버·다음·Gmail)로 통합 리포트 1통 발송',
-                    desc: '모닝 브리핑 + 보유 종목 뉴스 + 목표·손절·급락 알림 + 계좌 성적표를 한 통의 메일로 묶어, 로그인한 회원의 이메일로 자동 전송합니다.',
-                    code: '통합 메일 발송: 브리핑 · 뉴스 · 목표/손절/급락 · 성적표 → 주인 이메일'
+                    title: '3단계. n8n 2분 감시 → 계좌 주인 이메일로 통합 리포트 1통 발송',
+                    desc: 'n8n 예약(Publish)이 2분마다 급락·목표·손절·보유뉴스·성적표를 한 통의 통합 메일로 묶어 로그인한 회원의 이메일(네이버·다음·Gmail)로 자동 발송합니다.',
+                    code: '2분 자동 점검 → 브리핑 · 뉴스 · 목표/손절/급락 · 성적표 → 주인 이메일'
                 },
                 {
                     nodes: ['browser', 'render', 'naver'],
@@ -5740,8 +5759,8 @@ window.UserActivityTracker = UserActivityTracker;
                     to: 'naver',
                     label: '승인·체결함 반영',
                     color: '#00e5a3',
-                    title: '4단계. 사람 [저장 승인] 시 KIS 주문 접수 및 [내 알림·내 계좌] 즉시 반영',
-                    desc: '계좌 주인이 [저장 승인]을 누르면 서버가 회원 키로 한국투자증권 주문(시연/모의/실전)을 접수하고, [🔔 내 알림 & 주문 체결함]과 [내 계좌 관리]에 바로 기록합니다.',
+                    title: '4단계. 알림 [저장 승인] 시 KIS 주문 접수 및 [내 알림·내 계좌] 동기화',
+                    desc: '계좌 주인이 [🔔 내 알림]에서 [저장 승인]을 누르면 서버가 회원 키로 한국투자증권 주문을 접수하고, [내 알림 & 주문 체결함]과 [내 계좌 관리]에 즉시 반영합니다.',
                     code: '저장 승인 → KIS 주문번호 발급 → [🔔 내 알림] 체결함 & 계좌 새로고침 반영'
                 }
             ]
@@ -6818,6 +6837,46 @@ window.UserActivityTracker = UserActivityTracker;
                             </tbody>
                         </table>
                     </div>
+                    <div id="kis-broker-connect-box" style="background:#0b0f19; border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:12px 14px; margin:14px 0;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <strong style="font-size:13.5px; color:#38bdf8;">🔐 한국투자증권(KIS) 내 계좌 직접 연동</strong>
+                                <span style="font-size:11px; color:#94a3b8; margin-left:6px;">현재 한국투자증권만 연동을 지원합니다 (승인/거절 확인 후 적용)</span>
+                            </div>
+                            <span id="kis-connect-status-badge" style="font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(148,163,184,0.14); color:#94a3b8; border:1px solid rgba(148,163,184,0.3);">⚪ 한국투자증권 미연동</span>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:8px; align-items:end;">
+                            <div>
+                                <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">증권사 (고정)</label>
+                                <input type="text" value="한국투자증권 (KIS)" disabled class="fav-quick-input" style="width:100%; opacity:0.75;">
+                            </div>
+                            <div>
+                                <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">투자 구분</label>
+                                <select id="kis-cfg-mode" class="fav-quick-input" style="width:100%;">
+                                    <option value="virtual">모의투자 (권장)</option>
+                                    <option value="real">실전투자</option>
+                                    <option value="demo">🧪 시연용 KIS 테스트 (발표용)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">계좌번호 (10자리)</label>
+                                <input type="text" id="kis-cfg-account" class="fav-quick-input" style="width:100%;" placeholder="예: 50123456-01">
+                            </div>
+                            <div>
+                                <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">App Key</label>
+                                <input type="password" id="kis-cfg-appkey" class="fav-quick-input" style="width:100%;" placeholder="KIS App Key 입력">
+                            </div>
+                            <div>
+                                <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">App Secret</label>
+                                <input type="password" id="kis-cfg-appsecret" class="fav-quick-input" style="width:100%;" placeholder="KIS App Secret 입력">
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="user-small-btn" style="padding:7px 8px; font-size:11px; color:#fbbf24;" onclick="fillDemoKisFields()">🧪 시연값</button>
+                                <button type="button" class="user-small-btn" style="flex:1; padding:7px 10px; background:linear-gradient(135deg,#0284c7,#1d4ed8); color:#fff; border:none; font-weight:700;" onclick="saveUserKisConfig()">🔗 연동 저장</button>
+                                <button type="button" class="user-small-btn" style="padding:7px 10px; color:#fca5a5;" onclick="deleteUserKisConfig()">해제</button>
+                            </div>
+                        </div>
+                    </div>
                     <div id="account-branch-box"></div>
                 </div>
             `;
@@ -6845,6 +6904,7 @@ window.UserActivityTracker = UserActivityTracker;
                     onAction: () => { switchTab('radar'); switchRadarMode('gainers'); }
                 });
             }
+            if (typeof loadUserKisConfig === 'function') loadUserKisConfig();
         }
 
         let lastSummaryState = null;
@@ -7111,47 +7171,6 @@ window.UserActivityTracker = UserActivityTracker;
                     </div>
                 </div>
 
-                <div id="kis-broker-connect-box" style="background:#0b0f19; border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:12px 14px; margin-bottom:14px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                        <div>
-                            <strong style="font-size:13.5px; color:#38bdf8;">🔐 한국투자증권(KIS) 내 계좌 직접 연동</strong>
-                            <span style="font-size:11px; color:#94a3b8; margin-left:6px;">현재 한국투자증권만 연동을 지원합니다</span>
-                        </div>
-                        <span id="kis-connect-status-badge" style="font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(148,163,184,0.14); color:#94a3b8; border:1px solid rgba(148,163,184,0.3);">상태 확인 중...</span>
-                    </div>
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:8px; align-items:end;">
-                        <div>
-                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">증권사 (고정)</label>
-                            <input type="text" value="한국투자증권 (KIS)" disabled class="fav-quick-input" style="width:100%; opacity:0.75;">
-                        </div>
-                        <div>
-                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">투자 구분</label>
-                            <select id="kis-cfg-mode" class="fav-quick-input" style="width:100%;">
-                                <option value="virtual">모의투자 (권장)</option>
-                                <option value="real">실전투자</option>
-                                <option value="demo">🧪 시연용 KIS 테스트 (발표용)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">계좌번호 (10자리)</label>
-                            <input type="text" id="kis-cfg-account" class="fav-quick-input" style="width:100%;" placeholder="예: 50123456-01">
-                        </div>
-                        <div>
-                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">App Key</label>
-                            <input type="password" id="kis-cfg-appkey" class="fav-quick-input" style="width:100%;" placeholder="KIS App Key 입력">
-                        </div>
-                        <div>
-                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">App Secret</label>
-                            <input type="password" id="kis-cfg-appsecret" class="fav-quick-input" style="width:100%;" placeholder="KIS App Secret 입력">
-                        </div>
-                        <div style="display:flex; gap:6px;">
-                            <button type="button" class="user-small-btn" style="padding:7px 8px; font-size:11px; color:#fbbf24;" onclick="fillDemoKisFields()">🧪 시연값</button>
-                            <button type="button" class="user-small-btn" style="flex:1; padding:7px 10px; background:linear-gradient(135deg,#0284c7,#1d4ed8); color:#fff; border:none; font-weight:700;" onclick="saveUserKisConfig()">🔗 연동 저장</button>
-                            <button type="button" class="user-small-btn" style="padding:7px 10px; color:#fca5a5;" onclick="deleteUserKisConfig()">해제</button>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="dart-box" style="margin-bottom:0;">
                     <div class="sub-box-title" style="color:#f59e0b; font-size:16px; margin-bottom:10px;">
                         📢 금융감독원 DART 오픈API 실시간 공시 감지 센터 (내 관심종목 핵심 공시 요약)
@@ -7181,7 +7200,6 @@ window.UserActivityTracker = UserActivityTracker;
                     onAction: () => switchTab('lead')
                 });
             }
-            loadUserKisConfig();
         }
 
         let currentUserKisStatus = { connected: false };
@@ -7242,36 +7260,307 @@ window.UserActivityTracker = UserActivityTracker;
                 alert('Render 백엔드 서버가 연결된 환경에서 저장할 수 있습니다.');
                 return;
             }
-            try {
-                const res = await fetch(`${apiBase}/api/user/kis-config`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username: currentUser, broker: '한국투자증권', mode, accountNo, appKey, appSecret })
-                });
-                const data = await res.json();
-                if (!res.ok || !data.success) {
-                    alert(data.detail || '한국투자증권 연동 저장에 실패했습니다.');
-                    return;
+            const modeLabel = mode === 'real' ? '실전투자' : (mode === 'demo' ? '시연용 테스트' : '모의투자');
+            requestSaveConfirmation({
+                candidateKey: `kis-connect:${currentUser}:${mode}:${accountNo}`,
+                title: '🔐 한국투자증권(KIS) 계좌 연동 승인 확인',
+                label1: '증권사 · 투자 구분',
+                value1: `한국투자증권 · ${modeLabel}`,
+                label2: '연동 계좌번호',
+                value2: accountNo,
+                onApprove: async () => {
+                    try {
+                        const res = await fetch(`${apiBase}/api/user/kis-config`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username: currentUser, broker: '한국투자증권', mode, accountNo, appKey, appSecret })
+                        });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) {
+                            alert(data.detail || '한국투자증권 연동 저장에 실패했습니다.');
+                            return;
+                        }
+                        document.getElementById('kis-cfg-appkey').value = '';
+                        document.getElementById('kis-cfg-appsecret').value = '';
+                        alert(`✅ 한국투자증권(${modeLabel}) 계좌 연동이 저장되었습니다.\n계좌: ${data.accountNoMasked}`);
+                        loadUserKisConfig();
+                    } catch (_) {
+                        alert('서버 통신 중 오류가 발생했습니다.');
+                    }
                 }
-                document.getElementById('kis-cfg-appkey').value = '';
-                document.getElementById('kis-cfg-appsecret').value = '';
-                const modeLabel = mode === 'real' ? '실전' : (mode === 'demo' ? '시연' : '모의');
-                alert(`✅ 한국투자증권(${modeLabel}) 계좌 연동이 저장되었습니다.\n계좌: ${data.accountNoMasked}`);
-                loadUserKisConfig();
-            } catch (_) {
-                alert('서버 통신 중 오류가 발생했습니다.');
-            }
+            });
         }
 
         async function deleteUserKisConfig() {
             if (!requireAuth('한국투자증권 연동 해제')) return;
             const apiBase = (window.AuthManager && AuthManager.getApiBaseUrl()) || '';
             if (!apiBase) return;
+            requestSaveConfirmation({
+                candidateKey: `kis-disconnect:${currentUser}`,
+                title: '🔌 한국투자증권 계좌 연동 해제 확인',
+                label1: '대상 계정',
+                value1: currentUser,
+                label2: '처리 내용',
+                value2: '저장된 한국투자증권 키 삭제 및 연동 해제',
+                onApprove: async () => {
+                    try {
+                        await fetch(`${apiBase}/api/user/kis-config?username=${encodeURIComponent(currentUser)}`, { method: 'DELETE' });
+                        alert('한국투자증권 계좌 연동이 해제되었습니다.');
+                        loadUserKisConfig();
+                    } catch (_) {}
+                }
+            });
+        }
+
+        // ==========================================
+        // 🤖 회원별 모의투자 자동매매 규칙 엔진
+        // ==========================================
+        function getAutoTradeStorageKey() {
+            return `cpr_autotrade_rules_v1_${currentUser || 'guest'}`;
+        }
+
+        function loadAutoTradeState() {
             try {
-                await fetch(`${apiBase}/api/user/kis-config?username=${encodeURIComponent(currentUser)}`, { method: 'DELETE' });
-                alert('한국투자증권 계좌 연동이 해제되었습니다.');
-                loadUserKisConfig();
+                const raw = localStorage.getItem(getAutoTradeStorageKey());
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.rules)) return parsed;
+                }
             } catch (_) {}
+            return { enabled: false, rules: [], lastEvalAt: '' };
+        }
+
+        function saveAutoTradeState(st) {
+            localStorage.setItem(getAutoTradeStorageKey(), JSON.stringify(st));
+        }
+
+        function toggleMasterAutoTrade() {
+            if (!requireAuth('모의투자 자동매매 ON/OFF')) return;
+            const st = loadAutoTradeState();
+            st.enabled = !st.enabled;
+            saveAutoTradeState(st);
+            renderAutoTradeView();
+            if (st.enabled) runAutoTradeEvaluation(false);
+        }
+
+        function addAutoTradeRule() {
+            if (!requireAuth('자동매매 규칙 추가')) return;
+            const stockRaw = (document.getElementById('at-stock-input')?.value || '').trim();
+            const buyDropPct = parseFloat(document.getElementById('at-buy-drop')?.value);
+            const takeProfitPct = parseFloat(document.getElementById('at-take-profit')?.value);
+            const stopLossPct = parseFloat(document.getElementById('at-stop-loss')?.value);
+            const qty = parseInt(document.getElementById('at-qty')?.value, 10) || 1;
+
+            const target = getLiveNumericPrice(stockRaw);
+            if (!target || !target.name) {
+                alert('유효한 종목명 또는 종목코드를 입력해 주세요. (예: 삼성전자)');
+                return;
+            }
+            if (isNaN(buyDropPct) || isNaN(takeProfitPct) || isNaN(stopLossPct) || qty <= 0) {
+                alert('매수 하락률, 매도 익절/손절 기준, 주문 수량을 올바르게 입력해 주세요.');
+                return;
+            }
+
+            const st = loadAutoTradeState();
+            st.rules.unshift({
+                id: 'AT-' + Date.now(),
+                stockName: target.name,
+                code: target.code || '-',
+                buyDropPct,
+                takeProfitPct,
+                stopLossPct,
+                qty,
+                enabled: true,
+                lastTriggeredAt: 0,
+                lastLog: '대기 중'
+            });
+            saveAutoTradeState(st);
+            renderAutoTradeView();
+        }
+
+        function toggleAutoTradeRule(ruleId) {
+            const st = loadAutoTradeState();
+            const r = st.rules.find(x => x.id === ruleId);
+            if (r) {
+                r.enabled = !r.enabled;
+                saveAutoTradeState(st);
+                renderAutoTradeView();
+            }
+        }
+
+        function deleteAutoTradeRule(ruleId) {
+            const st = loadAutoTradeState();
+            st.rules = st.rules.filter(x => x.id !== ruleId);
+            saveAutoTradeState(st);
+            renderAutoTradeView();
+        }
+
+        function runAutoTradeEvaluation(isBackground = true) {
+            if (!currentUser || currentUser === 'guest') return 0;
+            const st = loadAutoTradeState();
+            if (!st.enabled && isBackground) return 0;
+            const nowMs = Date.now();
+            const acc = loadKisPaperAccount();
+            let execCount = 0;
+
+            st.rules.forEach(rule => {
+                if (!rule.enabled) {
+                    rule.lastLog = '규칙 OFF 상태';
+                    return;
+                }
+                if (isBackground && nowMs - (rule.lastTriggeredAt || 0) < 60000) return;
+
+                const live = getLiveNumericPrice(rule.stockName);
+                if (!live || !live.price || live.price <= 0) {
+                    rule.lastLog = '시세 확인 대기 중';
+                    return;
+                }
+                const price = live.price;
+                const dayRate = typeof live.rate === 'number' ? live.rate : 0;
+                const qty = Math.max(1, parseInt(rule.qty, 10) || 1);
+
+                if (dayRate <= rule.buyDropPct) {
+                    const cost = price * qty;
+                    if ((acc.cash || 0) >= cost) {
+                        acc.cash -= cost;
+                        const cur = acc.holdings[rule.stockName] || { name: rule.stockName, code: live.code || rule.code, qty: 0, avgPrice: 0 };
+                        const newQty = cur.qty + qty;
+                        const newAvg = Math.round(((cur.qty * cur.avgPrice) + cost) / newQty);
+                        acc.holdings[rule.stockName] = { name: rule.stockName, code: cur.code, qty: newQty, avgPrice: newAvg };
+                        rule.lastTriggeredAt = nowMs;
+                        rule.lastLog = `🤖 자동매수 ${qty}주 (${price.toLocaleString()}원, ${dayRate.toFixed(2)}%)`;
+                        execCount++;
+                        if (window.UserActivityTracker) {
+                            UserActivityTracker.logPaperTrading(rule.stockName, cur.code, 'BUY', qty, price, cost);
+                        }
+                        if (typeof pushUserTradeAlert === 'function') {
+                            pushUserTradeAlert({ name: rule.stockName, code: cur.code, side: 'BUY', qty, price, total: cost, modeLabel: '🤖 자동매매', orderNo: rule.id.slice(-6), time: new Date().toLocaleTimeString('ko-KR', { hour12: false }) });
+                        }
+                        return;
+                    } else {
+                        rule.lastLog = `예수금 부족 (필요 ${cost.toLocaleString()}원)`;
+                        return;
+                    }
+                }
+
+                const holding = acc.holdings[rule.stockName];
+                if (holding && holding.qty > 0 && holding.avgPrice > 0) {
+                    const profitPct = ((price - holding.avgPrice) / holding.avgPrice) * 100;
+                    if (profitPct >= rule.takeProfitPct || profitPct <= rule.stopLossPct) {
+                        const sellQty = Math.min(qty, holding.qty);
+                        const proceeds = price * sellQty;
+                        acc.cash = (acc.cash || 0) + proceeds;
+                        holding.qty -= sellQty;
+                        if (holding.qty <= 0) delete acc.holdings[rule.stockName];
+                        else acc.holdings[rule.stockName] = holding;
+                        const tag = profitPct >= rule.takeProfitPct ? '익절' : '손절';
+                        rule.lastTriggeredAt = nowMs;
+                        rule.lastLog = `🤖 자동${tag} ${sellQty}주 (${price.toLocaleString()}원, ${profitPct.toFixed(2)}%)`;
+                        execCount++;
+                        if (window.UserActivityTracker) {
+                            UserActivityTracker.logPaperTrading(rule.stockName, holding.code, 'SELL', sellQty, price, proceeds);
+                        }
+                        if (typeof pushUserTradeAlert === 'function') {
+                            pushUserTradeAlert({ name: rule.stockName, code: holding.code, side: 'SELL', qty: sellQty, price, total: proceeds, modeLabel: `🤖 자동${tag}`, orderNo: rule.id.slice(-6), time: new Date().toLocaleTimeString('ko-KR', { hour12: false }) });
+                        }
+                        return;
+                    }
+                    rule.lastLog = `대기 중 (등락 ${dayRate.toFixed(2)}% · 보유수익률 ${profitPct.toFixed(2)}%)`;
+                } else {
+                    rule.lastLog = `대기 중 (현재 등락률 ${dayRate.toFixed(2)}% / 매수기준 ${rule.buyDropPct}% 이하)`;
+                }
+            });
+
+            st.lastEvalAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+            if (execCount > 0) {
+                saveKisPaperAccount(acc);
+                if (currentActiveTab === 'account') renderAccountManagementView();
+                if (currentActiveTab === 'kis-dart') renderKisDartView();
+            }
+            saveAutoTradeState(st);
+            if (currentActiveTab === 'autotrade') renderAutoTradeView();
+            if (!isBackground && execCount === 0) {
+                alert(`점검 완료 (${st.lastEvalAt}): 현재 조건에 해당하는 자동매매 종목이 없습니다.`);
+            } else if (!isBackground && execCount > 0) {
+                alert(`✅ 자동매매 ${execCount}건이 실행되어 내 계좌 관리와 알림함에 반영되었습니다.`);
+            }
+            return execCount;
+        }
+
+        function renderAutoTradeView() {
+            const container = document.getElementById('view-autotrade');
+            if (!container) return;
+            const st = loadAutoTradeState();
+
+            const rulesHtml = st.rules.length === 0
+                ? `<div style="padding:20px; text-align:center; color:#94a3b8; font-size:13px;">등록된 자동매매 규칙이 없습니다. 위에서 종목과 매수·매도 조건을 추가해 보세요.</div>`
+                : st.rules.map(r => `
+                    <div style="background:#0c121c; border:1px solid ${r.enabled ? 'rgba(0,229,163,0.35)' : 'rgba(148,163,184,0.16)'}; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div style="display:flex; flex-direction:column; gap:4px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <strong style="font-size:14.5px; color:#f8fafc;">${r.stockName}</strong>
+                                <span style="font-size:11px; color:#64748b;">${r.code}</span>
+                                <span style="font-size:11px; color:#38bdf8; font-weight:700;">주문 ${r.qty}주</span>
+                            </div>
+                            <div style="font-size:12px; color:#cbd5e1;">
+                                📉 매수 하락률: <strong style="color:#38bdf8;">${r.buyDropPct}% 이하</strong> ·
+                                🎯 매도 익절: <strong style="color:#00e5a3;">+${r.takeProfitPct}% 이상</strong> ·
+                                🛑 매도 손절: <strong style="color:#ff5c72;">${r.stopLossPct}% 이하</strong>
+                            </div>
+                            <div style="font-size:11px; color:#94a3b8;">최근 상태: ${r.lastLog || '대기 중'}</div>
+                        </div>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <button type="button" class="user-small-btn" style="padding:5px 12px; font-weight:800; background:${r.enabled ? 'rgba(0,229,163,0.16)' : 'rgba(148,163,184,0.12)'}; color:${r.enabled ? '#00e5a3' : '#94a3b8'}; border:1px solid ${r.enabled ? 'rgba(0,229,163,0.45)' : 'rgba(148,163,184,0.25)'};" onclick="toggleAutoTradeRule('${r.id}')">${r.enabled ? '🟢 ON' : '⚪ OFF'}</button>
+                            <button type="button" class="user-small-btn" style="padding:5px 10px; color:#fca5a5;" onclick="deleteAutoTradeRule('${r.id}')">삭제</button>
+                        </div>
+                    </div>
+                `).join('');
+
+            container.innerHTML = `
+                <div class="sub-box" style="border-color:#38bdf8;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div>
+                            <div style="font-size:17px; font-weight:800; color:#38bdf8;">🤖 모의투자 자동매매 규칙</div>
+                            <div style="font-size:12px; color:#94a3b8; margin-top:2px;">회원: <strong>👤 ${currentUser}</strong> · 조건에 맞으면 자동으로 모의 매수/매도를 실행하고 <strong>내 계좌 관리</strong>에 바로 반영합니다. ${st.lastEvalAt ? `(마지막 점검: ${st.lastEvalAt})` : ''}</div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="at-master-switch" class="user-small-btn" style="font-weight:800; background:${st.enabled ? 'rgba(0,229,163,0.16)' : 'rgba(255,92,114,0.14)'}; color:${st.enabled ? '#00e5a3' : '#ff5c72'}; border:1px solid ${st.enabled ? 'rgba(0,229,163,0.45)' : 'rgba(255,92,114,0.45)'};" onclick="toggleMasterAutoTrade()">${st.enabled ? '🟢 자동매매 ON' : '🔴 자동매매 OFF'}</button>
+                            <button type="button" class="user-small-btn" style="background:#0284c7; color:#fff; border:none;" onclick="runAutoTradeEvaluation(false)">⚡ 지금 조건 점검</button>
+                            <button type="button" class="user-small-btn" onclick="switchTab('account')">💼 내 계좌 관리 보기</button>
+                        </div>
+                    </div>
+
+                    <div style="background:#0b0f19; border:1px solid #334155; border-radius:10px; padding:12px 14px; margin-bottom:14px; display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px; align-items:end;">
+                        <div>
+                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">종목명 / 코드</label>
+                            <input type="text" id="at-stock-input" class="fav-quick-input" style="width:100%;" placeholder="예: 삼성전자">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">매수 하락률 (%)</label>
+                            <input type="number" id="at-buy-drop" class="fav-quick-input" style="width:100%;" value="-3" step="0.5">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">매도 익절 기준 (%)</label>
+                            <input type="number" id="at-take-profit" class="fav-quick-input" style="width:100%;" value="5" step="0.5">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">매도 손절 기준 (%)</label>
+                            <input type="number" id="at-stop-loss" class="fav-quick-input" style="width:100%;" value="-5" step="0.5">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:3px;">주문 수량 (주)</label>
+                            <input type="number" id="at-qty" class="fav-quick-input" style="width:100%;" value="1" min="1">
+                        </div>
+                        <div>
+                            <button type="button" class="user-small-btn" style="width:100%; padding:8px; background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:none; font-weight:800;" onclick="addAutoTradeRule()">+ 규칙 추가</button>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        ${rulesHtml}
+                    </div>
+                </div>
+            `;
         }
 
         async function fetchJsonViaApi(targetUrl) {
@@ -8046,6 +8335,12 @@ window.UserActivityTracker = UserActivityTracker;
                 label: 'KIS 모의투자 & DART 공시',
                 keywords: ['모의계좌', '모의투자', '공시', 'dart', 'kis'],
                 run: () => runTabAction('kis-dart', '🏦 KIS 모의투자 & DART 공시')
+            },
+            {
+                id: 'tab_autotrade',
+                label: '🤖 모의투자 자동매매 규칙',
+                keywords: ['자동매매', '자동 매매', '매매 규칙'],
+                run: () => runTabAction('autotrade', '🤖 모의투자 자동매매 규칙')
             },
             {
                 id: 'tab_guide',
