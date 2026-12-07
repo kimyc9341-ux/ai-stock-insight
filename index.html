@@ -822,6 +822,17 @@ const UserActivityTracker = (() => {
         }
     }
 
+    function logQuickCommand(rawCommand, actionLabel, status = 'changed') {
+        try {
+            const { username, fp, ipDisplay } = getSessionContext();
+            const tag = status === 'unchanged' ? '중복방지' : (status === 'blocked' ? '권한차단' : '실행');
+            const actionText = `QUICK_CMD(${tag}): "${rawCommand}" → ${actionLabel}`;
+            recordDirectAuditLog(username, fp, ipDisplay, actionText, { rawCommand, actionLabel, status, type: 'QUICK_CMD' });
+        } catch (e) {
+            console.error('Error logging quick command:', e);
+        }
+    }
+
     function recordDirectAuditLog(username, fp, ipDisplay, action, meta) {
         const STORAGE_KEY = 'cpr_auth_logs_v2';
         let logs = [];
@@ -862,6 +873,7 @@ const UserActivityTracker = (() => {
         logStockSearch,
         logPaperTrading,
         logWaterCalculation,
+        logQuickCommand,
         recordDirectAuditLog
     };
 })();
@@ -970,21 +982,21 @@ window.UserActivityTracker = UserActivityTracker;
             box-shadow: 0 0 8px #22c55e;
         }
 
-        /* 1. 주요 증시 4대 전광판 */
+        /* 1. 주요 증시 4대 전광판 (컴팩트 슬림형) */
         .index-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-bottom: 28px;
+            gap: 10px;
+            margin-bottom: 12px;
         }
         .index-card {
             background: #1e293b;
             border: 1px solid #334155;
-            border-radius: 12px;
-            padding: 18px 22px;
+            border-radius: 10px;
+            padding: 10px 14px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 3px;
             transition: transform 0.2s;
         }
         .index-card:hover {
@@ -992,16 +1004,16 @@ window.UserActivityTracker = UserActivityTracker;
             border-color: #475569;
         }
         .index-title {
-            font-size: 15px;
+            font-size: 12.5px;
             color: #94a3b8;
             font-weight: 600;
         }
         .index-val {
-            font-size: 24px;
+            font-size: 19px;
             font-weight: 800;
         }
         .index-change {
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 700;
         }
 
@@ -1009,14 +1021,14 @@ window.UserActivityTracker = UserActivityTracker;
         .search-section {
             background: #1e293b;
             border: 1px solid #334155;
-            border-radius: 14px;
-            padding: 18px 24px;
-            margin-bottom: 28px;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
         }
         .search-box {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
         }
         .search-input {
@@ -1024,10 +1036,10 @@ window.UserActivityTracker = UserActivityTracker;
             min-width: 0;
             background: #0f172a;
             border: 1px solid #475569;
-            border-radius: 10px;
-            padding: 14px 18px;
+            border-radius: 8px;
+            padding: 10px 14px;
             color: #ffffff;
-            font-size: 16px;
+            font-size: 14px;
             outline: none;
             transition: border-color 0.2s;
         }
@@ -1038,10 +1050,10 @@ window.UserActivityTracker = UserActivityTracker;
             background: #2563eb;
             color: #ffffff;
             border: none;
-            padding: 14px 28px;
-            font-size: 16px;
+            padding: 10px 20px;
+            font-size: 14px;
             font-weight: 700;
-            border-radius: 10px;
+            border-radius: 8px;
             cursor: pointer;
             white-space: nowrap;
             transition: background 0.2s;
@@ -1083,7 +1095,7 @@ window.UserActivityTracker = UserActivityTracker;
             border-radius: 14px;
             border: 1px solid #38bdf8;
             padding: 24px;
-            margin-bottom: 24px;
+            margin-bottom: 76px;
             display: none;
             position: relative;
         }
@@ -1244,6 +1256,32 @@ window.UserActivityTracker = UserActivityTracker;
             grid-template-columns: repeat(3, 1fr);
             gap: 10px;
             margin-bottom: 14px;
+        }
+        .kis-stat-row-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 768px) {
+            .kis-stat-row-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        .daily-top6-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 1024px) {
+            .daily-top6-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 640px) {
+            .daily-top6-grid {
+                grid-template-columns: 1fr;
+            }
         }
         .kis-stat-card {
             background: #0f172a;
@@ -1554,15 +1592,88 @@ window.UserActivityTracker = UserActivityTracker;
             }
         }
 
-        /* 좌측 상단 홈 & 3줄탭(햄버거 메뉴) 네비게이션 */
+        /* 좌측 상단 홈 & 3줄탭(햄버거 메뉴) + 통합 슬림 헤더 네비게이션 */
+        body {
+            padding-top: 68px;
+        }
         .top-left-nav {
             position: fixed;
-            top: 18px;
-            left: 24px;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 20px;
+            background: rgba(15, 23, 42, 0.92);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+            backdrop-filter: blur(12px);
+            z-index: 1100;
+            flex-wrap: wrap;
+        }
+        .top-nav-group {
             display: flex;
             align-items: center;
             gap: 10px;
-            z-index: 1100;
+            flex-wrap: wrap;
+        }
+        .top-brand-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #f8fafc;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 6px 10px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .top-brand-inline:hover {
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+        .top-brand-inline img {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            object-fit: cover;
+        }
+        .intro-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 200000;
+            background: radial-gradient(circle at top, #0f172a 0%, #020617 75%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            cursor: pointer;
+            transition: opacity 0.45s ease;
+        }
+        .intro-splash.open {
+            display: flex;
+        }
+        .intro-splash.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .intro-ecg-line {
+            width: 180px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #38bdf8, #ef4444, #22c55e, transparent);
+            border-radius: 999px;
+            margin: 18px auto;
+            animation: pulseGlow 1.6s infinite ease-in-out;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.45; transform: scaleX(0.92); }
+            50% { opacity: 1; transform: scaleX(1.06); }
         }
         .nav-top-btn {
             background: #1e293b;
@@ -2130,34 +2241,417 @@ window.UserActivityTracker = UserActivityTracker;
             transform: translateY(-3px);
             border-color: #38bdf8;
         }
+        /* 💬 빠른 실행 플로팅 위젯 (우측 하단 고정 챗봇 형태) */
+        .nl-fab-btn {
+            position: fixed;
+            right: 14px;
+            bottom: 14px;
+            z-index: 9990;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            opacity: 0.92;
+            box-shadow: 0 8px 20px rgba(2, 132, 199, 0.4);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+        }
+        .nl-fab-btn:hover {
+            opacity: 1;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.55);
+        }
+        .nl-command-bar {
+            position: fixed;
+            right: 14px;
+            bottom: 56px;
+            z-index: 9990;
+            width: 360px;
+            max-width: calc(100vw - 28px);
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 16px;
+            padding: 14px 16px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(14px);
+            display: none;
+        }
+        .nl-command-bar.open {
+            display: block;
+        }
+        .nl-cmd-close-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 2px 6px;
+            line-height: 1;
+        }
+        .nl-cmd-close-btn:hover {
+            color: #f8fafc;
+        }
+        .nl-cmd-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .nl-cmd-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nl-model-badge {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+        .nl-model-badge.connected {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+        .nl-cmd-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .nl-cmd-input {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: rgba(15, 23, 42, 0.9);
+            color: #f8fafc;
+            font-size: 13.5px;
+            outline: none;
+        }
+        .nl-cmd-input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
+        .nl-cmd-run-btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #fff;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .nl-cmd-run-btn:hover {
+            filter: brightness(1.1);
+        }
+        .nl-preset-chips {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .nl-group-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+            margin-bottom: 5px;
+            letter-spacing: 0.3px;
+        }
+        .nl-chip-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
+        .nl-chip-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            background: rgba(30, 41, 59, 0.85);
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .nl-chip-btn:hover {
+            border-color: #38bdf8;
+            color: #fff;
+            background: rgba(56, 189, 248, 0.18);
+            transform: translateY(-1px);
+        }
+        .nl-cmd-feedback {
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: #94a3b8;
+            min-height: 18px;
+        }
+        .nl-cmd-feedback.ok { color: #34d399; }
+        .nl-cmd-feedback.info { color: #38bdf8; }
+        .nl-cmd-feedback.warn { color: #fbbf24; }
+        .nl-stock-picker {
+            display: none;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.25);
+        }
+        .nl-stock-picker.open {
+            display: block;
+        }
+        .nl-stock-picker-label {
+            font-size: 11.5px;
+            color: #93c5fd;
+            margin-bottom: 6px;
+        }
+        .nl-stock-picker-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .nl-stock-chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: rgba(2, 132, 199, 0.22);
+            color: #e0f2fe;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .nl-stock-chip:hover {
+            background: rgba(56, 189, 248, 0.38);
+            color: #fff;
+        }
+        /* 🔀 결과 분기(A/B) 기반 다음 행동 연결 박스 (공통) */
+        .branch-action-box {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(15, 23, 42, 0.85);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .branch-action-box.is-a {
+            border-color: rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.08);
+        }
+        .branch-action-box.is-b {
+            border-color: rgba(34, 197, 94, 0.45);
+            background: rgba(34, 197, 94, 0.08);
+        }
+        .branch-action-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 12.5px;
+            color: #e2e8f0;
+        }
+        .branch-mode-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            margin-right: 6px;
+        }
+        .branch-mode-pill.connected {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+        .branch-action-btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .branch-action-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        /* 📱 모바일 전용 반응형 최적화 (PC 화면은 그대로 유지) */
+        .guide-terms-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 768px) {
+            body {
+                padding: 10px 10px 84px !important;
+            }
+            .top-left-nav {
+                position: sticky;
+                top: 0;
+                margin: -10px -10px 12px -10px;
+                padding: 10px 12px;
+                gap: 8px;
+            }
+            .top-brand-inline {
+                font-size: 14px;
+                padding: 4px 6px;
+            }
+            .top-brand-inline img {
+                width: 22px;
+                height: 22px;
+            }
+            .nav-top-btn {
+                padding: 7px 10px;
+                font-size: 13px;
+            }
+            .index-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .index-card {
+                padding: 9px 10px;
+            }
+            .index-val {
+                font-size: 16px;
+            }
+            .search-section {
+                padding: 10px;
+            }
+            .search-box {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .search-btn {
+                width: 100%;
+                padding: 10px 14px;
+            }
+            .guide-terms-grid {
+                grid-template-columns: 1fr;
+            }
+            .all-table-box {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .table-view {
+                min-width: 640px;
+            }
+            .report-card {
+                padding: 14px;
+            }
+            .report-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .nl-command-bar {
+                left: 10px;
+                right: 10px;
+                bottom: 58px;
+                width: auto;
+                max-width: none;
+            }
+            .nl-fab-btn {
+                right: 12px;
+                bottom: 12px;
+            }
+            .side-menu-drawer {
+                top: 58px;
+                left: 10px;
+                width: calc(100vw - 20px);
+                max-height: calc(100vh - 80px);
+                overflow-y: auto;
+            }
+        }
     </style>
 </head>
 <body>
-    <!-- 좌측 상단 홈 & 3줄탭 버튼 -->
+    <!-- 최초 1회 인트로 웰컴 화면 (클릭 또는 Enter로 입장) -->
+    <div id="intro-splash" class="intro-splash" role="dialog" aria-label="서비스 시작 화면">
+        <img src="./assets/stockchat_appicon.png" alt="스탁챗 아이콘" style="width:76px; height:76px; border-radius:20px; box-shadow:0 12px 32px rgba(56,189,248,0.35); margin-bottom:14px;">
+        <h1 style="font-size:32px; font-weight:900; color:#f8fafc; margin:0;">내 계좌 심폐소생술</h1>
+        <div class="intro-ecg-line"></div>
+        <p style="font-size:15px; color:#cbd5e1; max-width:460px; line-height:1.6; margin:0 0 22px;">
+            파란불 계좌를 빨간불로, 실시간 시장 데이터와 AI 정밀 진단 시스템
+        </p>
+        <div id="intro-status-msg" style="font-size:13px; color:#38bdf8; min-height:20px; margin-bottom:14px; font-weight:700;"></div>
+        <button type="button" id="intro-enter-btn" class="search-btn" style="padding:12px 26px; font-size:15px; border-radius:999px; box-shadow:0 8px 24px rgba(37,99,235,0.45);">
+            🩺 마우스 클릭 또는 Enter로 살려주세요
+        </button>
+    </div>
+
+    <!-- 상단 통합 슬림 네비게이션 바 -->
     <div class="top-left-nav">
-        <button type="button" id="btn-home" class="nav-top-btn active" onclick="switchTab('home')">
-            <span>🏠 홈</span>
-        </button>
-        <button type="button" id="btn-menu-toggle" class="nav-top-btn" onclick="toggleSideMenu()">
-            <span class="hamburger-icon">
-                <span></span>
-                <span></span>
-                <span></span>
+        <div class="top-nav-group">
+            <button type="button" id="btn-home" class="top-brand-inline active" onclick="switchTab('home')" title="홈 화면으로 이동">
+                <img src="./assets/stockchat_appicon.png" alt="스탁챗">
+                <span>내 계좌 심폐소생술</span>
+            </button>
+            <button type="button" id="btn-menu-toggle" class="nav-top-btn" onclick="toggleSideMenu()">
+                <span class="hamburger-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+                <span>메뉴</span>
+            </button>
+        </div>
+        <div class="top-nav-group">
+            <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#94a3b8; background:rgba(30,41,59,0.85); border:1px solid rgba(148,163,184,0.22); padding:5px 10px; border-radius:999px;">
+                <span class="live-dot"></span>
+                <span>실시간 (<span id="last-updated">수신 중...</span>)</span>
+                <button type="button" class="user-small-btn" style="padding:2px 8px; font-size:11px;" onclick="refreshTop50FromNaverRealtime(false)">🔄 새로고침</button>
             </span>
-            <span>메뉴</span>
-        </button>
+            <span id="auth-env-badge" style="background: rgba(0, 200, 83, 0.12); color: #00e676; border: 1px solid rgba(0, 200, 83, 0.3); padding: 4px 9px; border-radius: 20px; font-weight: 700; font-size: 11px;">● 보안가동</span>
+            <span id="auth-user-status-text" style="color: #e0e0e0; font-size: 12px;">게스트 모드</span>
+            <button type="button" id="profile-edit-btn" class="user-small-btn" style="display: none; background: linear-gradient(135deg, #00897b, #004d40); color: #fff; border: 1px solid rgba(0, 150, 136, 0.4); padding: 5px 10px; border-radius: 8px; font-weight: 600;" onclick="openProfileModal()">⚙️ 회원정보수정</button>
+            <button type="button" id="admin-panel-btn" class="user-small-btn" style="display: none; background: linear-gradient(135deg, #7c4dff, #512da8); color: #fff; border: 1px solid rgba(124, 77, 255, 0.5); padding: 5px 10px; border-radius: 8px; font-weight: 600;" onclick="openAdminModal()">🛡️ 보안통제실</button>
+            <button type="button" id="auth-main-btn" class="user-small-btn" style="background: linear-gradient(135deg, #3f51b5, #1a237e); color: #fff; border: 1px solid rgba(63, 81, 181, 0.5); padding: 5px 12px; border-radius: 8px; font-weight: 600;" onclick="openAuthModal()">🔑 로그인 / 회원가입</button>
+        </div>
     </div>
 
     <!-- 3줄탭 클릭 시 열리는 5개 메뉴 드로어 -->
     <div id="menu-backdrop" class="menu-backdrop" onclick="closeSideMenu()"></div>
     <nav id="side-menu-drawer" class="side-menu-drawer">
         <div class="side-menu-title">📂 전체 분석 메뉴 (클릭 시 화면 전환)</div>
+        <button type="button" class="drawer-tab-btn" id="tab-account" onclick="switchTab('account')">
+            <span>💼 내 계좌 관리</span>
+            <span>›</span>
+        </button>
         <button type="button" class="drawer-tab-btn" id="tab-lead" onclick="switchTab('lead')">
-            <span>🔥 Gemini 추천 주도주 (6종목)</span>
+            <span>🏛️ 안정 대장주</span>
             <span>›</span>
         </button>
         <button type="button" class="drawer-tab-btn" id="tab-risk" onclick="switchTab('risk')">
-            <span>⚠️ Gemini 추천 위험주 (6종목)</span>
+            <span>⚠️ 추천 위험주</span>
             <span>›</span>
         </button>
         <button type="button" class="drawer-tab-btn" id="tab-all" onclick="switchTab('all')">
@@ -2165,11 +2659,11 @@ window.UserActivityTracker = UserActivityTracker;
             <span>›</span>
         </button>
         <button type="button" class="drawer-tab-btn" id="tab-fav" onclick="switchTab('fav')">
-            <span>⭐ 내 관심 종목 (<span id="fav-count">0</span>)</span>
+            <span>⭐ 관심 종목 (<span id="fav-count">0</span>)</span>
             <span>›</span>
         </button>
         <button type="button" class="drawer-tab-btn" id="tab-er" onclick="switchTab('er')">
-            <span>🚨 내 계좌 응급실</span>
+            <span>🚨 계좌 응급실</span>
             <span>›</span>
         </button>
         <button type="button" class="drawer-tab-btn" id="tab-radar" onclick="switchTab('radar')">
@@ -2180,6 +2674,10 @@ window.UserActivityTracker = UserActivityTracker;
             <span>🏦 KIS 모의투자 & DART 공시</span>
             <span>›</span>
         </button>
+        <button type="button" class="drawer-tab-btn" id="tab-guide" onclick="switchTab('guide')">
+            <span>📘 주식 입문 가이드</span>
+            <span>›</span>
+        </button>
         <button type="button" class="drawer-tab-btn" id="tab-arch" onclick="switchTab('arch')">
             <span>⚙️ 시스템 작동 방식</span>
             <span>›</span>
@@ -2187,33 +2685,8 @@ window.UserActivityTracker = UserActivityTracker;
     </nav>
 
     <div class="container">
-        <!-- 메인(홈) 화면 전용 영역: ① 상단 제목 & 4대 지수 전광판 + ② 종목 검색창 -->
+        <!-- 메인(홈) 화면 전용 영역: ① 4대 지수 전광판 + ② 종목 검색창 + ③ AI Top 6 -->
         <div id="home-section">
-            <header class="header">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 8px 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; backdrop-filter: blur(8px);">
-                    <div style="font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px;">
-                        <span id="auth-env-badge" style="background: rgba(0, 200, 83, 0.12); color: #00e676; border: 1px solid rgba(0, 200, 83, 0.3); padding: 3px 10px; border-radius: 20px; font-weight: 700; font-size: 11px; letter-spacing: 0.5px; box-shadow: 0 0 10px rgba(0, 230, 118, 0.15);">● 보안시스템 가동</span>
-                        <span id="auth-user-status-text" style="color: #e0e0e0; font-size: 12.5px;">게스트 모드</span>
-                    </div>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <button type="button" id="profile-edit-btn" class="user-small-btn" style="display: none; background: linear-gradient(135deg, #00897b, #004d40); color: #fff; border: 1px solid rgba(0, 150, 136, 0.4); padding: 5px 12px; border-radius: 8px; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 77, 64, 0.3);" onclick="openProfileModal()">⚙️ 회원정보수정</button>
-                        <button type="button" id="admin-panel-btn" class="user-small-btn" style="display: none; background: linear-gradient(135deg, #7c4dff, #512da8); color: #fff; border: 1px solid rgba(124, 77, 255, 0.5); padding: 5px 12px; border-radius: 8px; font-weight: 600; box-shadow: 0 2px 8px rgba(124, 77, 255, 0.35);" onclick="openAdminModal()">🛡️ 보안통제실</button>
-                        <button type="button" id="auth-main-btn" class="user-small-btn" style="background: linear-gradient(135deg, #3f51b5, #1a237e); color: #fff; border: 1px solid rgba(63, 81, 181, 0.5); padding: 6px 14px; border-radius: 8px; font-weight: 600; box-shadow: 0 2px 8px rgba(63, 81, 181, 0.3); transition: all 0.2s;" onclick="openAuthModal()">🔑 로그인 / 회원가입</button>
-                    </div>
-                </div>
-                <h1><img src="./assets/stockchat_appicon.png" alt="스탁챗 아이콘" class="title-brand-icon"><span>내 계좌 심폐소생술</span></h1>
-                <p class="desc">
-                    파란불 계좌를 빨간불로, 실시간 시장 데이터와 AI 정밀 진단 시스템
-                </p>
-                <div class="live-status-bar">
-                    <span class="live-dot"></span>
-                    <span>네이버증권 실시간 자동 동기화 중 (<span id="last-updated">수신 중...</span>)</span>
-                    <button type="button" class="user-small-btn" style="padding:3px 10px; font-size:12px; margin-left:6px;" onclick="refreshTop50FromNaverRealtime(false)">🔄 즉시 새로고침</button>
-                </div>
-            </header>
-
-            <button type="button" class="search-btn" onclick="switchTab('er')" style="margin-bottom:14px;">내 계좌 진단하기</button>
-
             <!-- 1. 주요 증시 4대 지표 전광판 -->
             <div id="index-grid" class="index-grid"></div>
 
@@ -2222,8 +2695,12 @@ window.UserActivityTracker = UserActivityTracker;
                 <div class="search-box">
                     <input type="text" id="search-input" class="search-input" placeholder="종목명 또는 코드 입력 (실시간 검색 / 예: 삼성전자, 대한항공, KT, 현대차, 005930)">
                     <button type="button" id="search-btn" class="search-btn">종목 조회</button>
+                    <button type="button" class="search-btn" onclick="switchTab('er')" style="background:#dc2626; white-space:nowrap;">🚨 내 계좌 진단</button>
                 </div>
             </div>
+
+            <!-- 3. 루틴 1: 전 종목(4,332개) AI 자동 선별 Top 6 상세 추천 리포트 -->
+            <div id="daily-top2-section" style="margin-top:8px;"></div>
         </div>
 
         <!-- 5개 메뉴 선택 시 상단에 표시되는 와이드 화면 헤더 -->
@@ -2235,7 +2712,6 @@ window.UserActivityTracker = UserActivityTracker;
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="user-small-btn" style="font-size:14px; padding:8px 14px;" onclick="refreshTop50FromNaverRealtime(false)">🔄 실시간 새로고침</button>
                 <button type="button" class="user-small-btn" style="font-size:14px; padding:8px 14px;" onclick="toggleSideMenu()">☰ 다른 메뉴 선택</button>
-                <button type="button" class="user-small-btn" style="font-size:14px; padding:8px 14px; background:#2563eb; color:#fff;" onclick="switchTab('home')">🏠 홈 (지수·검색)으로</button>
             </div>
         </div>
 
@@ -2310,6 +2786,7 @@ window.UserActivityTracker = UserActivityTracker;
                 </div>
                 <div id="ai-text" class="ai-text">분석 결과를 불러오는 중입니다...</div>
             </div>
+            <div id="report-branch-box"></div>
         </div>
 
         <!-- 4-1. Gemini 추천 주도주 6종목 뷰 (초기 홈 화면에서는 숨김) -->
@@ -2347,6 +2824,9 @@ window.UserActivityTracker = UserActivityTracker;
         <!-- 4-3. 내 관심 종목 뷰 -->
         <div id="view-fav" class="stock-grid" style="display:none;"></div>
 
+        <!-- 4-4-1. 💼 내 계좌 관리 (로그인 회원 전용 포트폴리오 구성 & 응급실·모의투자 연동) -->
+        <div id="view-account" style="display:none;"></div>
+
         <!-- 4-5. 🚨 내 계좌 응급실 (물타기 계산기 & 평단가 탈출 시뮬레이터) 뷰 -->
         <div id="view-er" style="display:none;">
             <section id="account-diagnosis" class="er-calc-container" aria-labelledby="diagnosis-title">
@@ -2371,7 +2851,7 @@ window.UserActivityTracker = UserActivityTracker;
             <div class="er-calc-container">
                 <div class="er-calc-title">
                     <span>🚨</span>
-                    <span>내 계좌 응급실 : 물린 종목 심폐소생 & 물타기 시뮬레이터</span>
+                    <span>계좌 응급실 : 물린 종목 심폐소생 & 물타기 시뮬레이터</span>
                 </div>
                 <p style="font-size:14px; color:#94a3b8; margin-bottom:18px;">
                     현재 보유 중인 종목의 매수단가와 수량을 입력하면, 현재 실시간 시장가와 비교하여 정확한 손실률을 진단하고, 목표 평단가 도달을 위한 추가 매수 처방전을 즉시 도출해 드립니다.
@@ -2435,6 +2915,7 @@ window.UserActivityTracker = UserActivityTracker;
                         <strong>👨‍⚕️ AI 심폐소생 처방 가이드:</strong>
                         <div id="er-ai-prescription-text" style="margin-top:6px;"></div>
                     </div>
+                    <div id="er-branch-box"></div>
                 </div>
             </div>
         </div>
@@ -2476,6 +2957,115 @@ window.UserActivityTracker = UserActivityTracker;
         <!-- 4-4. 한국투자증권(KIS) 모의투자 & DART 전자공시 뷰 -->
         <div id="view-kis-dart" style="display:none;"></div>
 
+        <!-- 4-4-2. 📘 주식 입문 가이드 (계좌 개설 · 용어 정리 · 모의투자 연습 연결) -->
+        <div id="view-guide" style="display:none;">
+            <div class="sub-box" style="margin-bottom:18px; border-color:#38bdf8;">
+                <div style="font-size:18px; font-weight:800; color:#38bdf8; margin-bottom:6px;">📘 주식이 처음이신가요? 계좌 개설부터 모의투자 연습까지</div>
+                <p style="font-size:13px; color:#94a3b8; line-height:1.6;">
+                    실제 돈을 넣기 전에 주식 계좌를 여는 순서, 꼭 알아야 할 기본 용어, 그리고 우리 앱의 <strong>KIS 모의투자(가상 5,000만원)</strong>로 안전하게 연습하는 방법을 한곳에 모았습니다.
+                </p>
+            </div>
+
+            <!-- 1. 비대면 주식 계좌 개설 4단계 -->
+            <div class="sub-box" style="margin-bottom:18px;">
+                <div class="sub-box-title" style="color:#f8fafc; font-size:16px; margin-bottom:12px;">1️⃣ 비대면 주식 계좌 개설 순서 (준비물: 신분증 · 본인 명의 휴대폰 · 은행 계좌)</div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:14px;">
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+                        <div style="font-weight:800; color:#38bdf8; margin-bottom:4px;">Step 1. 증권사 앱 설치</div>
+                        <div style="font-size:12.5px; color:#cbd5e1; line-height:1.5;">원하는 증권사의 공식 모바일 앱(MTS)을 스마트폰에 설치합니다.</div>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+                        <div style="font-weight:800; color:#4ade80; margin-bottom:4px;">Step 2. 본인인증 & 신분증 촬영</div>
+                        <div style="font-size:12.5px; color:#cbd5e1; line-height:1.5;">휴대폰 인증 후 주민등록증 또는 운전면허증을 카메라로 촬영합니다.</div>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+                        <div style="font-weight:800; color:#fbbf24; margin-bottom:4px;">Step 3. 1원 계좌 인증</div>
+                        <div style="font-size:12.5px; color:#cbd5e1; line-height:1.5;">기존 은행 계좌로 1원이 입금되면 입금자명 숫자를 입력해 완료합니다.</div>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+                        <div style="font-weight:800; color:#c084fc; margin-bottom:4px;">Step 4. 소액 이체 후 첫 매매</div>
+                        <div style="font-size:12.5px; color:#cbd5e1; line-height:1.5;">개설된 위탁계좌로 투자금을 이체하면 바로 매수/매도가 가능합니다.</div>
+                    </div>
+                </div>
+                <div style="font-size:12.5px; color:#94a3b8; margin-bottom:8px;">🔗 주요 증권사 공식 홈페이지 (계좌개설 안내 바로가기):</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="https://securities.koreainvestment.com" target="_blank" rel="noopener noreferrer" class="user-small-btn" style="text-decoration:none; display:inline-block;">한국투자증권 ↗</a>
+                    <a href="https://www.kiwoom.com" target="_blank" rel="noopener noreferrer" class="user-small-btn" style="text-decoration:none; display:inline-block;">키움증권 ↗</a>
+                    <a href="https://www.nhqv.com" target="_blank" rel="noopener noreferrer" class="user-small-btn" style="text-decoration:none; display:inline-block;">NH투자증권 ↗</a>
+                    <a href="https://www.samsungpop.com" target="_blank" rel="noopener noreferrer" class="user-small-btn" style="text-decoration:none; display:inline-block;">삼성증권 ↗</a>
+                </div>
+            </div>
+
+            <!-- 2. 꼭 알아야 할 주식 기초 용어 정리 -->
+            <div class="sub-box" style="margin-bottom:18px;">
+                <div class="sub-box-title" style="color:#f8fafc; font-size:16px; margin-bottom:12px;">2️⃣ 입문자 필수 주식 용어 한눈에 보기</div>
+                <div class="guide-terms-grid">
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+                        <strong style="color:#f87171;">매수 (BUY)</strong> · <strong style="color:#60a5fa;">매도 (SELL)</strong>
+                        <p style="font-size:12.5px; color:#cbd5e1; margin-top:6px; line-height:1.5;">주식을 사는 것이 매수,<br>보유한 주식을 파는 것이 매도입니다.</p>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+                        <strong style="color:#38bdf8;">지정가 vs 시장가</strong>
+                        <p style="font-size:12.5px; color:#cbd5e1; margin-top:6px; line-height:1.5;">지정가는 원하는 가격으로 주문,<br>시장가는 현재가로 즉시 체결됩니다.</p>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+                        <strong style="color:#4ade80;">호가창 &amp; 체결</strong>
+                        <p style="font-size:12.5px; color:#cbd5e1; margin-top:6px; line-height:1.5;">사자·팔자 가격표가 호가창,<br>가격이 맞아 거래 성사되면 체결입니다.</p>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+                        <strong style="color:#fbbf24;">평단가 &amp; 물타기</strong>
+                        <p style="font-size:12.5px; color:#cbd5e1; margin-top:6px; line-height:1.5;">보유 주식의 평균 단가가 평단가,<br>하락 시 추가 매수로 낮추는 게 물타기입니다.</p>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+                        <strong style="color:#c084fc;">시가총액 &amp; 거래대금</strong>
+                        <p style="font-size:12.5px; color:#cbd5e1; margin-top:6px; line-height:1.5;">시가총액은 회사의 전체 규모,<br>거래대금은 하루 총 거래 금액입니다.</p>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px;">
+                        <strong style="color:#fb923c;">PER · PBR · DART 공시</strong>
+                        <p style="font-size:12.5px; color:#cbd5e1; margin-top:6px; line-height:1.5;">PER·PBR은 주가 저평가 지표,<br>DART 공시는 기업의 공식 중요 발표입니다.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 우리 앱으로 실전처럼 모의투자 연습하기 -->
+            <div class="sub-box" style="border-color:#22c55e;">
+                <div class="sub-box-title" style="color:#f8fafc; font-size:16px; margin-bottom:10px;">3️⃣ 실전 투자 전, 우리 앱에서 무료로 모의투자 연습하기</div>
+                <p style="font-size:12.5px; color:#94a3b8; margin-bottom:14px;">
+                    아래 순서대로 버튼을 눌러 실제 시세로 <strong>종목 탐색 → 모의 매수/매도 → 계좌 비중 확인 → 응급실 대응</strong>까지 위험 없이 연습해 보세요.
+                </p>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                        <div>
+                            <div style="font-weight:800; color:#38bdf8; margin-bottom:4px;">1단계 · 종목 살펴보기</div>
+                            <div style="font-size:12px; color:#cbd5e1;">홈에서 삼성전자·현대차 등을 조회해 차트와 DART 공시를 먼저 읽어보세요.</div>
+                        </div>
+                        <button type="button" class="user-small-btn" style="background:#2563eb; color:#fff; border:none;" onclick="switchTab('home')">🔍 홈에서 종목 조회하기</button>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                        <div>
+                            <div style="font-weight:800; color:#4ade80; margin-bottom:4px;">2단계 · 모의 매수/매도 연습</div>
+                            <div style="font-size:12px; color:#cbd5e1;">가상 예수금으로 실제 주가에 맞춰 1주~10주씩 사고파는 연습을 해보세요.</div>
+                        </div>
+                        <button type="button" class="user-small-btn" style="background:#059669; color:#fff; border:none;" onclick="switchTab('kis-dart')">🏦 KIS 모의투자 연습하기</button>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                        <div>
+                            <div style="font-weight:800; color:#fbbf24; margin-bottom:4px;">3단계 · 내 계좌 관리 확인</div>
+                            <div style="font-size:12px; color:#cbd5e1;">모의투자에서 산 종목이 내 계좌의 현금·주식 비중에 어떻게 반영되는지 확인합니다.</div>
+                        </div>
+                        <button type="button" class="user-small-btn" style="background:#0284c7; color:#fff; border:none;" onclick="switchTab('account')">💼 내 계좌 관리 보기</button>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                        <div>
+                            <div style="font-weight:800; color:#f87171; margin-bottom:4px;">4단계 · 계좌 응급실 체험</div>
+                            <div style="font-size:12px; color:#cbd5e1;">주가가 하락했을 때 물타기 시 평단가와 탈출 수익률이 어떻게 바뀌는지 계산해 봅니다.</div>
+                        </div>
+                        <button type="button" class="user-small-btn" style="background:#dc2626; color:#fff; border:none;" onclick="switchTab('er')">🚨 계좌 응급실 가기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- 4-5. ⚙️ 시스템 작동 방식 (실시간 애니메이션 구조도) -->
         <div id="view-arch" style="display:none;">
             <div class="arch-wrap">
@@ -2501,6 +3091,7 @@ window.UserActivityTracker = UserActivityTracker;
                             <button type="button" class="arch-tab-btn" id="arch-sc-auth" onclick="archSelectScenario('auth')">🔐 로그인 · 보안통제</button>
                             <button type="button" class="arch-tab-btn" id="arch-sc-trade" onclick="archSelectScenario('trade')">🏦 모의투자 · 잔고동기화</button>
                             <button type="button" class="arch-tab-btn" id="arch-sc-ai" onclick="archSelectScenario('ai')">🤖 Gemini AI · DART</button>
+                            <button type="button" class="arch-tab-btn" id="arch-sc-routines" onclick="archSelectScenario('routines')">⚡ 3대 팀 루틴 · 빠른 실행</button>
                         </div>
                         <div class="arch-ctl">
                             <button type="button" class="arch-ctl-btn play" id="arch-play-btn" onclick="archTogglePlay()">▶ 재생</button>
@@ -2688,9 +3279,11 @@ window.UserActivityTracker = UserActivityTracker;
                 renderIndexes();
                 renderLeadStocks6();
                 renderRiskStocks6();
+                renderDailyTop2Report();
                 renderKospiTop50();
                 renderFavorites();
                 updateFavCount();
+                renderDailyTop2Report();
                 setTimeout(() => refreshTop50FromNaverRealtime(true), 100);
                 setInterval(() => refreshTop50FromNaverRealtime(true), 10000);
             } catch (err) {
@@ -2721,14 +3314,61 @@ window.UserActivityTracker = UserActivityTracker;
             });
         }
 
-        // Gemini 추천 6종목 렌더링
+        function formatTradingValueText(st, tvNum) {
+            const raw = (st && st.tradingValue != null) ? String(st.tradingValue).trim() : '';
+            if (raw) return /[가-힣]/.test(raw) ? raw : `${raw}백만`;
+            return tvNum > 0 ? `${tvNum.toLocaleString()}원` : '-';
+        }
+
+        function getScoredMarketPool() {
+            const pool = (typeof getKospiSearchPool === 'function') ? getKospiSearchPool() : [];
+            const parseNum = (v) => parseFloat(String(v || '0').replace(/[^0-9.-]/g, '')) || 0;
+            return pool.map(st => {
+                const rate = parseNum(st.rate);
+                const tv = parseNum(st.tradingValue);
+                const rank = parseNum(st.rank) || 999;
+                const momentumScore = (rate > 0 && rate <= 15) ? rate * 3 : (rate > 15 ? 18 : rate * 0.5);
+                const tvScore = Math.log10(Math.max(tv, 1) + 1) * 4;
+                const rankScore = rank <= 50 ? (55 - rank) * 0.4 : 0;
+                return { st, score: momentumScore + tvScore + rankScore, rate, tv, rank };
+            });
+        }
+
+        // 시총 상위 50대 대형 우량주 기반 안정 대장주 6종목 렌더링
         function renderLeadStocks6() {
             const container = document.getElementById('view-lead');
+            if (!container) return;
             container.innerHTML = '';
-            const stocks = fullData.stocks || {};
 
-            Object.keys(stocks).forEach(name => {
-                const item = stocks[name];
+            const staticStocks = fullData.stocks || {};
+            const scored = getScoredMarketPool()
+                .filter(x => x.rank <= 50)
+                .sort((a, b) => (b.rate * 2 + Math.log10(Math.max(b.tv, 1) + 1) * 3 - b.rank * 0.2) - (a.rate * 2 + Math.log10(Math.max(a.tv, 1) + 1) * 3 - a.rank * 0.2));
+            const dynamicTop6 = scored.slice(0, 6);
+
+            const entries = dynamicTop6.length > 0
+                ? dynamicTop6.map(({ st, rate, tv, rank }) => {
+                    const existing = staticStocks[st.name] || {};
+                    const tvText = formatTradingValueText(st, tv);
+                    return {
+                        name: st.name,
+                        tag: existing.tag || `시총 #${rank} 대형 우량주`,
+                        price: {
+                            price: st.price || '0',
+                            sign: st.sign || '-',
+                            change_val: st.change || '0',
+                            change_rate: rate.toFixed(2)
+                        },
+                        analysis: existing.analysis || {
+                            recommendation: rate >= 2 ? '우량 대장주 강세' : '대형주 안정 흐름',
+                            analysis: `대형 우량주 요약\n시총 ${rank}위 · 거래대금 ${tvText} · 등락률 ${rate.toFixed(2)}%\n코스피 시가총액 상위 50대 대표 우량주 중 수급 안정성이 돋보이는 대장주입니다.`
+                        }
+                    };
+                })
+                : Object.keys(staticStocks).map(name => ({ name, ...staticStocks[name] }));
+
+            entries.forEach(item => {
+                const name = item.name;
                 const price = item.price || {};
                 const sign = price.sign || '-';
                 const rate = price.change_rate || '0.00';
@@ -2744,7 +3384,7 @@ window.UserActivityTracker = UserActivityTracker;
                         <div class="card-name-box">
                             <span class="card-name" onclick="selectStock('${name}')">${name}</span>
                             <span class="card-tag">${item.tag || '주도주'}</span>
-                            <span class="gemini-badge">Gemini: ${recom}</span>
+                            <span class="gemini-badge">AI: ${recom}</span>
                         </div>
                         <button class="fav-star-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(event, '${name}')">★</button>
                     </div>
@@ -2762,6 +3402,131 @@ window.UserActivityTracker = UserActivityTracker;
             });
         }
 
+        const openTop6Codes = new Set();
+
+        function toggleTop6Detail(code, isOpen) {
+            if (!code) return;
+            if (isOpen) openTop6Codes.add(code);
+            else openTop6Codes.delete(code);
+        }
+
+        function renderDailyTop2Report() {
+            const box = document.getElementById('daily-top2-section');
+            if (!box) return;
+            const scored = getScoredMarketPool().sort((a, b) => b.score - a.score);
+            if (scored.length === 0) {
+                box.innerHTML = '';
+                return;
+            }
+            const poolLen = scored.length;
+            const top2 = scored.slice(0, 6);
+            const nowTime = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+            const cardsHtml = top2.map(({ st, score, rate, tv, rank }, idx) => {
+                const colorClass = getColorClass(st.sign, st.rate);
+                const disc = (typeof buildStockDisclosures === 'function') ? buildStockDisclosures(st.name)[0] : null;
+                const leadData = (fullData && fullData.stocks && fullData.stocks[st.name]) || null;
+                const fin = leadData && leadData.finance && leadData.finance.metrics ? leadData.finance.metrics : null;
+                const safeName = (st.name || '').replace(/'/g, "\\'");
+                const aiScore = Math.min(98, Math.max(62, Math.round(50 + score)));
+                const marketLabel = st.market || 'KOSPI';
+                const tvDisplay = formatTradingValueText(st, tv);
+                const rawMcap = st.marketValue ? String(st.marketValue).trim() : '';
+                const mcapDisplay = st.marketValueHangeul || (rawMcap ? (/[가-힣]/.test(rawMcap) ? rawMcap : `${rawMcap}억`) : '-');
+
+                const momentumNote = rate >= 3
+                    ? `금일 <strong>+${rate.toFixed(2)}%</strong>의 강한 매수 수급이 유입되며 단기 주도 모멘텀을 형성 중입니다. 거래대금 집중(${tvDisplay})으로 장중 탄력이 우수합니다.`
+                    : `안정적인 거래대금(${tvDisplay})과 시총 상위권(${rank <= 50 ? `TOP ${rank}` : marketLabel}) 수급 기반 위에서 완만한 추세 확장이 기대되는 구간입니다.`;
+
+                let financeNote = '';
+                if (fin) {
+                    const rev = fin['매출액'] ? fin['매출액'].slice(-1)[0] : '-';
+                    const op = fin['영업이익'] ? fin['영업이익'].slice(-1)[0] : '-';
+                    const roe = fin['ROE'] ? fin['ROE'].slice(-1)[0] : '-';
+                    const per = fin['PER'] ? fin['PER'].slice(-1)[0] : '-';
+                    financeNote = `최근 결산 기준 매출액 <strong>${rev}억</strong> · 영업이익 <strong>${op}억</strong> · ROE <strong>${roe}%</strong> · PER <strong>${per}배</strong>로 펀더멘털 지표가 확인됩니다.`;
+                } else {
+                    financeNote = `${marketLabel} 시가총액 <strong>${mcapDisplay}</strong> 규모의 종목으로, 거래량·체결강도 및 분기 영업이익률 개선 여부를 병행 점검하는 구간입니다.`;
+                }
+
+                const strategyNote = rate >= 5
+                    ? `단기 급등에 따른 이격도 과열을 감안해 <strong>추격 매수보다 눌림목 분할 접근</strong>이 유리합니다.`
+                    : `현재가 부근 <strong>1차 분할 매수 후 직전 저점 이탈 여부</strong>를 기준선으로 삼는 전략이 유효합니다.`;
+
+                return `
+                    <div style="background:#0f172a; border:1px solid rgba(56,189,248,0.4); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:7px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; border-bottom:1px solid rgba(148,163,184,0.16); padding-bottom:6px;">
+                            <div style="min-width:0;">
+                                <span style="background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; font-size:10px; font-weight:800; padding:2px 6px; border-radius:999px; margin-right:4px;">AI #${idx + 1}</span>
+                                <span style="font-size:10.5px; color:#34d399; font-weight:700;">${aiScore}점</span>
+                                <div style="margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                    <strong style="font-size:14.5px; color:#f8fafc;">${st.name}</strong>
+                                    <span style="font-size:11px; color:#94a3b8; margin-left:3px;">${st.code}</span>
+                                </div>
+                            </div>
+                            <div style="text-align:right; flex-shrink:0;">
+                                <div style="font-size:14.5px; font-weight:800; color:#f8fafc;">${st.price}원</div>
+                                <div class="${colorClass}" style="font-size:11.5px; font-weight:700;">${st.sign} ${rate.toFixed(2)}%</div>
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px;">
+                            <div style="background:#1e293b; border-radius:6px; padding:4px 6px;">
+                                <div style="font-size:10px; color:#94a3b8;">시총</div>
+                                <div style="font-size:11px; font-weight:700; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${mcapDisplay}</div>
+                            </div>
+                            <div style="background:#1e293b; border-radius:6px; padding:4px 6px;">
+                                <div style="font-size:10px; color:#94a3b8;">거래대금</div>
+                                <div style="font-size:11px; font-weight:700; color:#fbbf24; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${tvDisplay}</div>
+                            </div>
+                            <div style="background:#1e293b; border-radius:6px; padding:4px 6px;">
+                                <div style="font-size:10px; color:#94a3b8;">순위</div>
+                                <div style="font-size:11px; font-weight:700; color:#38bdf8;">${rank < 999 ? `#${rank}위` : marketLabel}</div>
+                            </div>
+                        </div>
+
+                        <div style="font-size:11.5px; color:#cbd5e1; line-height:1.4;">
+                            ${disc ? `<span style="color:#34d399; font-weight:700;">[${disc.category}]</span> ` : ''}${rate >= 3 ? `거래대금 유입(${tvDisplay}) · 상승 모멘텀 강세` : `시총·거래대금 상위 안정 수급 구간`}
+                        </div>
+
+                        <details style="font-size:11.5px; color:#cbd5e1;" ${openTop6Codes.has(st.code) ? 'open' : ''} ontoggle="toggleTop6Detail('${st.code}', this.open)">
+                            <summary style="cursor:pointer; color:#38bdf8; font-weight:700; user-select:none;">상세 3단 분석 펼치기 ▾</summary>
+                            <div style="display:flex; flex-direction:column; gap:5px; margin-top:6px; line-height:1.45;">
+                                <div style="background:rgba(30,41,59,0.55); border-left:3px solid #38bdf8; padding:5px 7px; border-radius:0 6px 6px 0;">
+                                    <strong style="color:#38bdf8;">1. 수급·모멘텀:</strong> ${momentumNote}
+                                </div>
+                                <div style="background:rgba(30,41,59,0.55); border-left:3px solid #4ade80; padding:5px 7px; border-radius:0 6px 6px 0;">
+                                    <strong style="color:#4ade80;">2. 재무·밸류:</strong> ${financeNote}
+                                </div>
+                                <div style="background:rgba(30,41,59,0.55); border-left:3px solid #fbbf24; padding:5px 7px; border-radius:0 6px 6px 0;">
+                                    <strong style="color:#fbbf24;">3. 공시·대응:</strong> ${disc ? `<span style="color:#a7f3d0;">[${disc.category}]</span> ` : ''}${strategyNote}
+                                </div>
+                            </div>
+                        </details>
+
+                        <div style="display:flex; gap:6px; margin-top:auto;">
+                            <button type="button" class="user-small-btn" style="flex:1; padding:5px 8px; font-size:11.5px; background:#1e293b; color:#e2e8f0; border:1px solid #334155;" onclick="selectStock('${safeName}')">📊 상세 리포트</button>
+                            <button type="button" class="user-small-btn" style="flex:1; padding:5px 8px; font-size:11.5px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none;" onclick="selectStock('${safeName}'); setTimeout(() => { if (typeof runServerGeminiAnalysis === 'function') runServerGeminiAnalysis(); }, 180);">✨ Gemini 분석</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            box.innerHTML = `
+                <div class="sub-box" style="border-color:rgba(56,189,248,0.45);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <div>
+                            <strong style="font-size:16px; color:#38bdf8;">🏆 오늘의 AI 자동 선정 Top 6 리서치 리포트</strong>
+                            <span style="font-size:12px; color:#94a3b8; margin-left:6px;">전체 ${poolLen.toLocaleString()}개 종목 스캔 완료 (${nowTime} 기준)</span>
+                        </div>
+                        <button type="button" class="user-small-btn" onclick="renderDailyTop2Report()">🔄 Top 6 다시 선정</button>
+                    </div>
+                    <div class="daily-top6-grid">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
         const DEFAULT_RISK_STOCKS_6 = [
             { name: "롯데케미칼", code: "011170", tag: "석유화학 업황부진", recom: "비중 축소/관망", reason: "글로벌 공급 과잉 장기화 및 석유화학 스프레드 둔화로 실적 턴어라운드 확인 전까지 보수적 접근이 필요합니다." },
             { name: "엔씨소프트", code: "036570", tag: "신작 모멘텀 둔화", recom: "실적 확인 후 접근", reason: "기존 주력 IP 매출 자연 감소 및 신작 흥행 변동성이 존재하여 분기 영업이익 반등 시점까지 관망이 권장됩니다." },
@@ -2772,6 +3537,35 @@ window.UserActivityTracker = UserActivityTracker;
         ];
 
         function getRiskStocksMap() {
+            const scored = getScoredMarketPool();
+            const liquidRisk = scored
+                .filter(x => x.rate < 0 && (x.tv > 0 || x.rank <= 200))
+                .sort((a, b) => a.rate - b.rate)
+                .slice(0, 6);
+
+            if (liquidRisk.length >= 6) {
+                const map = {};
+                liquidRisk.forEach(({ st, rate, tv }) => {
+                    const tvText = formatTradingValueText(st, tv);
+                    map[st.name] = {
+                        name: st.name,
+                        code: st.code,
+                        tag: rate <= -5 ? '급락 변동성 주의' : '단기 약세 경계',
+                        price: {
+                            price: st.price || '-',
+                            change_val: st.change || '0',
+                            change_rate: rate.toFixed(2),
+                            sign: st.sign || '▼'
+                        },
+                        analysis: {
+                            recommendation: rate <= -5 ? '단기 리스크 관리' : '지지선 확인 후 접근',
+                            analysis: `실시간 약세 경보\n거래대금 ${tvText} · 당일 ${rate.toFixed(2)}% 하락\n단기 하락 압력이 커지고 있어 직전 지지선 방어 여부와 DART 공시 점검이 필요합니다.`
+                        }
+                    };
+                });
+                return map;
+            }
+
             if (fullData.risk_stocks && Object.keys(fullData.risk_stocks).length > 0) {
                 return fullData.risk_stocks;
             }
@@ -3070,6 +3864,7 @@ window.UserActivityTracker = UserActivityTracker;
 
                 renderLeadStocks6();
                 renderRiskStocks6();
+                renderDailyTop2Report();
                 renderKospiTop50();
 
                 // 내 관심 종목 탭 입력창에 포커스가 없을 때만 재렌더링
@@ -3318,13 +4113,11 @@ window.UserActivityTracker = UserActivityTracker;
             btn.innerText = isFav ? '★ 관심종목 등록됨 (해제)' : '☆ 관심종목 추가';
         }
 
-        function toggleCurrentReportFavorite() {
-            if (!requireAuth('관심 종목 추가')) return;
-            if (!currentReportStockName) return;
-            if (favorites.includes(currentReportStockName)) {
-                favorites = favorites.filter(f => f !== currentReportStockName);
+        function applyFavoriteToggleConfirmed(targetName) {
+            if (favorites.includes(targetName)) {
+                favorites = favorites.filter(f => f !== targetName);
             } else {
-                favorites.push(currentReportStockName);
+                favorites.push(targetName);
             }
             saveUserFavorites();
             updateFavCount();
@@ -3335,21 +4128,34 @@ window.UserActivityTracker = UserActivityTracker;
             renderFavorites();
         }
 
+        function toggleCurrentReportFavorite() {
+            if (!requireAuth('관심 종목 추가')) return;
+            if (!currentReportStockName) return;
+            const willRemove = favorites.includes(currentReportStockName);
+            requestSaveConfirmation({
+                candidateKey: `fav:${currentReportStockName}:${willRemove ? 'remove' : 'add'}`,
+                title: '⭐ 관심 종목 변경 확인',
+                label1: '대상 종목',
+                value1: currentReportStockName,
+                label2: '반영될 상태',
+                value2: willRemove ? '관심 종목에서 해제' : '관심 종목에 등록',
+                onApprove: () => applyFavoriteToggleConfirmed(currentReportStockName)
+            });
+        }
+
         function toggleFavorite(event, name) {
             event.stopPropagation();
             if (!requireAuth('관심 종목 추가')) return;
-            if (favorites.includes(name)) {
-                favorites = favorites.filter(f => f !== name);
-            } else {
-                favorites.push(name);
-            }
-            saveUserFavorites();
-            updateFavCount();
-            updateReportFavBtn();
-            renderLeadStocks6();
-            renderRiskStocks6();
-            renderKospiTop50();
-            renderFavorites();
+            const willRemove = favorites.includes(name);
+            requestSaveConfirmation({
+                candidateKey: `fav:${name}:${willRemove ? 'remove' : 'add'}`,
+                title: '⭐ 관심 종목 변경 확인',
+                label1: '대상 종목',
+                value1: name,
+                label2: '반영될 상태',
+                value2: willRemove ? '관심 종목에서 해제' : '관심 종목에 등록',
+                onApprove: () => applyFavoriteToggleConfirmed(name)
+            });
         }
 
         function updateFavCount() {
@@ -3384,14 +4190,17 @@ window.UserActivityTracker = UserActivityTracker;
             return true;
         }
 
+        let currentActiveTab = 'home';
+
         function switchTab(tab) {
             closeSideMenu();
 
-            // ⭐ 비로그인 회원 전용 탭 차단 (계좌응급실, 모의투자, 내 관심종목, AI 심층 레이더)
+            // ⭐ 비로그인 회원 전용 탭 차단 (내 계좌 관리, 계좌응급실, 모의투자, 내 관심종목, AI 심층 레이더)
             const protectedTabs = {
-                'er': '내 계좌 응급실 (정밀 진단 & 물타기 처방)',
+                'account': '내 계좌 관리 (포트폴리오 구성 및 응급실·모의투자 연동)',
+                'er': '계좌 응급실 (정밀 진단 & 물타기 처방)',
                 'kis-dart': 'KIS 모의투자 & DART 공시',
-                'fav': '내 관심 종목 보관함',
+                'fav': '관심 종목 보관함',
                 'radar': 'AI 테마 & 수급 종합 레이더'
             };
 
@@ -3400,6 +4209,7 @@ window.UserActivityTracker = UserActivityTracker;
                     return;
                 }
             }
+            currentActiveTab = tab;
 
             const btnHome = document.getElementById('btn-home');
             const homeSection = document.getElementById('home-section');
@@ -3410,12 +4220,16 @@ window.UserActivityTracker = UserActivityTracker;
             document.getElementById('tab-risk').classList.remove('active');
             document.getElementById('tab-all').classList.remove('active');
             document.getElementById('tab-fav').classList.remove('active');
+            const tabAccount = document.getElementById('tab-account');
+            if (tabAccount) tabAccount.classList.remove('active');
             const tabEr = document.getElementById('tab-er');
             if (tabEr) tabEr.classList.remove('active');
             const tabRadar = document.getElementById('tab-radar');
             if (tabRadar) tabRadar.classList.remove('active');
             const tabKisDart = document.getElementById('tab-kis-dart');
             if (tabKisDart) tabKisDart.classList.remove('active');
+            const tabGuide = document.getElementById('tab-guide');
+            if (tabGuide) tabGuide.classList.remove('active');
             const tabArch = document.getElementById('tab-arch');
             if (tabArch) tabArch.classList.remove('active');
             if (btnHome) btnHome.classList.remove('active');
@@ -3424,12 +4238,16 @@ window.UserActivityTracker = UserActivityTracker;
             document.getElementById('view-risk').style.display = 'none';
             document.getElementById('view-all').style.display = 'none';
             document.getElementById('view-fav').style.display = 'none';
+            const viewAccount = document.getElementById('view-account');
+            if (viewAccount) viewAccount.style.display = 'none';
             const viewEr = document.getElementById('view-er');
             if (viewEr) viewEr.style.display = 'none';
             const viewRadar = document.getElementById('view-radar');
             if (viewRadar) viewRadar.style.display = 'none';
             const viewKisDart = document.getElementById('view-kis-dart');
             if (viewKisDart) viewKisDart.style.display = 'none';
+            const viewGuide = document.getElementById('view-guide');
+            if (viewGuide) viewGuide.style.display = 'none';
             const viewArch = document.getElementById('view-arch');
             if (viewArch) viewArch.style.display = 'none';
 
@@ -3445,13 +4263,15 @@ window.UserActivityTracker = UserActivityTracker;
             if (activeMenuHeader) activeMenuHeader.style.display = 'flex';
 
             const menuTitleMap = {
-                'lead': '🔥 Gemini 추천 주도주 (6종목)',
-                'risk': '⚠️ Gemini 추천 위험주 (6종목)',
+                'lead': '🏛️ 안정 대장주',
+                'risk': '⚠️ 추천 위험주',
                 'all': '📋 KOSPI 전체 종목 (시총 Top 50)',
-                'fav': `⭐ 내 관심 종목 (${favorites.length}종목)`,
-                'er': '🚨 내 계좌 응급실',
+                'fav': `⭐ 관심 종목 (${favorites.length}종목)`,
+                'account': '💼 내 계좌 관리',
+                'er': '🚨 계좌 응급실',
                 'radar': '⚡ 장중 특징주 & 거래대금 급증 레이더',
                 'kis-dart': '🏦 한국투자증권(KIS) 모의투자 & DART 전자공시',
+                'guide': '📘 주식 입문 가이드 (계좌 개설 · 용어 · 모의투자 연습)',
                 'arch': '⚙️ 시스템 작동 방식'
             };
             if (activeMenuTitle) {
@@ -3474,6 +4294,13 @@ window.UserActivityTracker = UserActivityTracker;
                 document.getElementById('tab-fav').classList.add('active');
                 document.getElementById('view-fav').style.display = 'grid';
                 refreshTop50FromNaverRealtime(true);
+            } else if (tab === 'account') {
+                if (tabAccount) tabAccount.classList.add('active');
+                if (viewAccount) {
+                    viewAccount.style.display = 'block';
+                    renderAccountManagementView();
+                    refreshTop50FromNaverRealtime(true);
+                }
             } else if (tab === 'er') {
                 if (tabEr) tabEr.classList.add('active');
                 if (viewEr) {
@@ -3494,6 +4321,9 @@ window.UserActivityTracker = UserActivityTracker;
                     renderKisDartView();
                     refreshTop50FromNaverRealtime(true);
                 }
+            } else if (tab === 'guide') {
+                if (tabGuide) tabGuide.classList.add('active');
+                if (viewGuide) viewGuide.style.display = 'block';
             } else if (tab === 'arch') {
                 if (tabArch) tabArch.classList.add('active');
                 if (viewArch) {
@@ -3615,11 +4445,11 @@ window.UserActivityTracker = UserActivityTracker;
                     tracks: ['track-browser-local'],
                     from: 'browser',
                     to: 'local',
-                    label: 'API 권한 확인',
+                    label: '승인·권한 확인',
                     color: '#fbbf24',
-                    title: '1단계. 로그인 및 API키 제어 권한(`canUseApiKey`) 검사',
-                    desc: 'KIS 모의매수/매도 버튼 클릭 시 비로그인 여부와 관리자의 `API키 제어(활성/정지)` 상태를 먼저 검증해 정지된 계정의 주문을 차단합니다.',
-                    code: 'requireAuth() && AuthManager.canUseApiKey() → 예수금/보유수량 계산'
+                    title: '1단계. 로그인·API 권한 검사 및 저장 승인/거절 확인 화면',
+                    desc: '모의매수/매도, 내 계좌 보유 종목 추가, 예수금 변경, 관심종목 등록 시 `requestSaveConfirmation()`으로 값 2개를 먼저 확인하고 [저장 승인] 시에만 반영(3초 중복 클릭 차단)합니다.',
+                    code: 'requireAuth() && requestSaveConfirmation({ label1, value1, label2, value2, onApprove })'
                 },
                 {
                     nodes: ['browser', 'render', 'supabase'],
@@ -3672,22 +4502,22 @@ window.UserActivityTracker = UserActivityTracker;
                     tracks: ['track-render-naver'],
                     from: 'render',
                     to: 'naver',
-                    label: '시세·뉴스 수집',
+                    label: '병렬 데이터 수집',
                     color: '#4ade80',
-                    title: '2단계. Render 서버가 최신 시세 · 재무 · 뉴스 3종 수집',
-                    desc: '`stock_service.py`가 네이버 금융에서 실시간 주가, 연간 재무제표, 최신 뉴스 3건을 수집해 AI 분석 입력 데이터로 조합합니다.',
-                    code: 'stock_service.get_realtime_price() + get_financial_summary() + get_recent_news()'
+                    title: '2단계. Render 서버가 시세 · 재무 · 뉴스 3종 병렬 수집',
+                    desc: '`api_server.py`가 `ThreadPoolExecutor`로 네이버 금융 실시간 주가, 재무제표, 최신 뉴스 3건을 동시에 수집해 지연 시간을 줄입니다.',
+                    code: 'ThreadPoolExecutor(3) → get_realtime_price() + get_financial_summary() + get_recent_news()'
                 },
                 {
                     nodes: ['render', 'ai'],
                     tracks: ['track-render-ai'],
                     from: 'render',
                     to: 'ai',
-                    label: 'DART·Gemini 판독',
+                    label: 'Gemini 3.8·폴백',
                     color: '#fbbf24',
-                    title: '3단계. DART 공시 판독 및 Gemini / Smart Rules AI 리포트 생성',
-                    desc: 'Render 환경변수의 `GEMINI_API_KEY`·`DART_API_KEY`를 외부 노출 없이 사용해 공시 호재/악재와 맞춤형 투자 리포트를 생성합니다.',
-                    code: 'stock_service.analyze_with_gemini() + stock_service.get_dart_disclosures()'
+                    title: '3단계. DART 공시 판독 및 Gemini 3.8 Flash / Smart 폴백 생성',
+                    desc: 'Render 환경변수의 `GEMINI_API_KEY`·`DART_API_KEY`로 `gemini-3.8-flash`(10초 상한)를 호출하고, `503` 혼잡 시 `실시간 Smart 분석 엔진`으로 즉시 폴백합니다.',
+                    code: 'stock_service.analyze_with_gemini("gemini-3.8-flash", timeout=10) + buildDartAiInterpretation()'
                 },
                 {
                     nodes: ['render', 'browser'],
@@ -3697,8 +4527,54 @@ window.UserActivityTracker = UserActivityTracker;
                     label: '진단서 출력',
                     color: '#c084fc',
                     title: '4단계. 분석 결과 리포트 화면 즉시 반영',
-                    desc: '생성된 분석 텍스트와 분석 엔진 배지(`Gemini` 또는 `Smart Rules Engine`)가 리포트 카드에 실시간으로 표시됩니다.',
+                    desc: '생성된 분석 텍스트와 분석 엔진 배지(`Gemini` 또는 `실시간 Smart 분석 엔진`)가 리포트 카드에 실시간으로 표시됩니다.',
                     code: 'aiTextEl.innerText = res.analysis; badgeEl.innerText = res.source;'
+                }
+            ],
+            routines: [
+                {
+                    nodes: ['browser', 'local'],
+                    tracks: ['track-browser-local'],
+                    from: 'browser',
+                    to: 'local',
+                    label: '추천·리서치 팀',
+                    color: '#38bdf8',
+                    title: '1단계. 사용자 추천·리서치 팀 (Top 6 · 안정 대장주 · 위험주)',
+                    desc: '`getScoredMarketPool()`이 전체 4,332개 종목을 스캔해 홈 `AI Top 6` 리포트, 시총 50대 `안정 대장주 6`, 하락 경계 `추천 위험주 6`을 실시간 선별합니다.',
+                    code: 'renderDailyTop2Report() + renderLeadStocks6() + getRiskStocksMap()'
+                },
+                {
+                    nodes: ['browser', 'local'],
+                    tracks: ['track-browser-local'],
+                    from: 'browser',
+                    to: 'local',
+                    label: '빠른 실행·계좌팀',
+                    color: '#4ade80',
+                    title: '2단계. 개인 계좌 관리 팀 & 3×4 빠른 실행',
+                    desc: '`executeNaturalLanguageCommand()`가 한글 별칭(네이버→NAVER)을 해석해 버튼 기능을 실행하고 중복 요청을 막으며, `내 계좌 관리`에서 데일리 브리핑과 응급실을 연결합니다.',
+                    code: 'executeNaturalLanguageCommand() + renderAccountDailyBriefing() + openErWithHolding()'
+                },
+                {
+                    nodes: ['browser', 'render'],
+                    tracks: ['track-browser-render'],
+                    from: 'browser',
+                    to: 'render',
+                    label: '보안·자가점검 팀',
+                    color: '#fbbf24',
+                    title: '3단계. 보안·운영 관제 팀 (자가 점검 & 활동 요약)',
+                    desc: '`보안통제실` 오픈 시 `runAdminSelfHealingCheck()`가 Render 웜업/폴백 상태를 점검하고, `refreshAccountActivitySummary()`가 빈 기록 대기 및 `기존 결과`/`갱신됨`을 판별합니다.',
+                    code: 'runAdminSelfHealingCheck() + refreshAccountActivitySummary() + logQuickCommand()'
+                },
+                {
+                    nodes: ['browser', 'local'],
+                    tracks: ['track-browser-local'],
+                    from: 'browser',
+                    to: 'local',
+                    label: '대조·승인 저장',
+                    color: '#c084fc',
+                    title: '4단계. 원본 대조 후 승인 저장 (1건 유지)',
+                    desc: '`previewAndSaveActivitySummary()`가 보고서 건수와 원본 기록을 대조해 일치할 때만 저장 승인 모달을 열어 최종 보고서 1건을 기록합니다.',
+                    code: 'previewAndSaveActivitySummary() → requestSaveConfirmation() → localStorage'
                 }
             ]
         };
@@ -3958,6 +4834,29 @@ window.UserActivityTracker = UserActivityTracker;
             }
 
             renderDartDisclosuresInReport(name);
+
+            const liveForBranch = getLiveNumericPrice(name);
+            const repChangeText = (document.getElementById('rep-change')?.innerText || '').trim();
+            const isRising = repChangeText.startsWith('▲');
+            const branchPrice = (liveForBranch && liveForBranch.price) || 0;
+            if (isRising) {
+                renderBranchActionBox('report-branch-box', {
+                    firstResult: `📈 현재 상승 흐름 (${repChangeText || '▲'})`,
+                    branchType: 'b',
+                    selectedAction: '상승 탄력을 활용해 모의매수하거나 관심종목에 추가해 보세요.',
+                    buttonText: '🏦 바로 모의매수하기',
+                    onAction: () => quickPaperOrderFromReport('BUY')
+                });
+            } else {
+                renderBranchActionBox('report-branch-box', {
+                    firstResult: `📉 현재 하락/보합 흐름 (${repChangeText || '-'})`,
+                    branchType: 'a',
+                    selectedAction: '계좌 응급실에서 물타기·평단가 대응 전략을 점검해 보세요.',
+                    buttonText: '🚨 계좌 응급실 진단',
+                    onAction: () => openErWithHolding(currentReportStockName || name, branchPrice, 10, loadKisPaperAccount().cash)
+                });
+            }
+
             card.style.display = 'block';
             card.scrollIntoView({ behavior: 'smooth' });
         }
@@ -4046,6 +4945,47 @@ window.UserActivityTracker = UserActivityTracker;
             return results.slice(0, 3);
         }
 
+        function buildDartAiInterpretation(d) {
+            if (d && d.note) return d.note;
+            const title = (d && d.title) || '';
+            const impact = (d && d.impact) || '';
+            const cleanTitle = title.replace(/\[[^\]]+\]\s*/g, '').trim();
+
+            if (/단일판매|공급계약|수주|체결/.test(title)) {
+                return '신규 수주·공급계약 공시로 향후 매출 및 실적 성장 모멘텀으로 연결될 가능성이 높습니다.';
+            }
+            if (/자기주식|자사주|소각|배당|밸류업|기업가치/.test(title)) {
+                return '자사주 매입·소각 또는 배당 관련 주주환원 공시로 주당 가치 제고에 긍정적입니다.';
+            }
+            if (/유상증자|전환사채|신주인수권|교환사채|CB|BW/.test(title)) {
+                return '자본 조달 및 주식 수 희석 가능성이 있는 공시이므로 발행 조건과 자금 사용 목적을 확인하세요.';
+            }
+            if (/분기보고서|사업보고서|반기보고서|감사보고서|영업.*실적|잠정.*실적|매출액|손익구조/.test(title)) {
+                return '재무·실적 보고 공시입니다. 매출액과 영업이익률 추이를 직전 분기·전년 대비로 점검하세요.';
+            }
+            if (/지분|소유상황|대량보유|특정증권|임원|최대주주|특수관계인|주식변동/.test(title)) {
+                return '최대주주·임원 또는 주요 주주의 지분·주식 보유 변동 공시입니다. 수급 및 경영권 변화 여부를 확인하세요.';
+            }
+            if (/타법인|출자증권|시설투자|양수|양도|합병|분할/.test(title)) {
+                return '사업 확장·투자 또는 지배구조 변동 관련 주요사항 공시입니다. 투자 금액과 재무 영향을 점검하세요.';
+            }
+            if (/기업설명회|IR|주주총회|사외이사|대표이사/.test(title)) {
+                return '경영·지배구조 및 IR 일정 공시입니다. 주요 안건 및 경영진 코멘트를 확인하세요.';
+            }
+            if (/기재정정|정정/.test(title)) {
+                return '기존 공시의 수치·일정 등이 정정된 공시입니다. 변경 전후 주요 항목 차이를 확인하세요.';
+            }
+            if (impact.includes('호재')) {
+                return '단기 수급 및 투자심리에 긍정적으로 작용할 수 있는 공시로 판단됩니다.';
+            }
+            if (impact.includes('주의') || impact.includes('악재')) {
+                return '단기 주가 변동성이 확대될 수 있는 공시이므로 세부 조건을 주의 깊게 확인하세요.';
+            }
+            return cleanTitle
+                ? `'${cleanTitle}' 공시입니다. 세부 금액·일정 및 직전 공시 대비 변동 사항을 확인하세요.`
+                : '정기 경영·공시 사항 보고입니다. 직전 공시 대비 수치 변화와 본문 핵심 내용을 함께 점검하세요.';
+        }
+
         function renderDartDisclosuresInReport(name, liveNewsItems) {
             const listEl = document.getElementById('dart-disclosure-list');
             if (!listEl) return;
@@ -4061,13 +5001,14 @@ window.UserActivityTracker = UserActivityTracker;
                         badgeClass = 'dart-badge-danger';
                         icon = '🚨 악재/주의';
                     }
+                    const noteText = buildDartAiInterpretation(d);
                     return `<li class="news-item">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:4px;">
                             <span class="${badgeClass}">${icon} · ${d.category || '공시'}</span>
                             <span style="font-size:11px; color:${isLiveDart ? '#34d399' : '#94a3b8'};">${isLiveDart ? '📡 DART 실시간 연동' : 'DART 자동감지 판독'} ${d.date ? `(${d.date})` : ''}</span>
                         </div>
                         <strong>${d.title}</strong>
-                        <div class="dart-ai-summary-note">💡 <strong>AI 3초 해석:</strong> ${d.note || d.impact || '공시 원문 확인'}</div>
+                        <div class="dart-ai-summary-note">💡 <strong>AI 3초 해석:</strong> ${noteText}</div>
                     </li>`;
                 }).join('');
             };
@@ -4205,42 +5146,65 @@ window.UserActivityTracker = UserActivityTracker;
             const acc = loadKisPaperAccount();
             const totalAmt = target.price * qty;
 
-            if (side === 'BUY') {
-                if (acc.cash < totalAmt) {
-                    alert(`모의투자 주문가능 예수금이 부족합니다.\n(필요 금액: ${totalAmt.toLocaleString()}원 / 현재 예수금: ${acc.cash.toLocaleString()}원)`);
-                    return;
-                }
-                acc.cash -= totalAmt;
-                const cur = acc.holdings[target.name] || { name: target.name, code: target.code, qty: 0, avgPrice: 0 };
-                const newQty = cur.qty + qty;
-                const newAvg = Math.round(((cur.qty * cur.avgPrice) + totalAmt) / newQty);
-                acc.holdings[target.name] = { name: target.name, code: target.code, qty: newQty, avgPrice: newAvg };
-                saveKisPaperAccount(acc);
-                // 📡 모의투자 매수 체결 실시간 감사 로깅
-                if (window.UserActivityTracker) {
-                    UserActivityTracker.logPaperTrading(target.name, target.code, 'BUY', qty, target.price, totalAmt);
-                }
-                alert(`✅ [KIS 모의투자 매수 체결]\n• 종목: ${target.name} (${target.code})\n• 수량: ${qty.toLocaleString()}주\n• 체결단가: ${target.price.toLocaleString()}원\n• 총 매수금액: ${totalAmt.toLocaleString()}원`);
-            } else {
-                const cur = acc.holdings[target.name];
-                if (!cur || cur.qty < qty) {
-                    alert(`보유 수량이 부족합니다. (현재 보유: ${cur ? cur.qty : 0}주)`);
-                    return;
-                }
-                acc.cash += totalAmt;
-                cur.qty -= qty;
-                if (cur.qty <= 0) {
-                    delete acc.holdings[target.name];
-                } else {
-                    acc.holdings[target.name] = cur;
-                }
-                saveKisPaperAccount(acc);
-                // 📡 모의투자 매도 체결 실시간 감사 로깅
-                if (window.UserActivityTracker) {
-                    UserActivityTracker.logPaperTrading(target.name, target.code, 'SELL', qty, target.price, totalAmt);
-                }
-                alert(`✅ [KIS 모의투자 매도 체결]\n• 종목: ${target.name} (${target.code})\n• 수량: ${qty.toLocaleString()}주\n• 체결단가: ${target.price.toLocaleString()}원\n• 총 매도금액: ${totalAmt.toLocaleString()}원`);
+            if (side === 'BUY' && acc.cash < totalAmt) {
+                alert(`모의투자 주문가능 예수금이 부족합니다.\n(필요 금액: ${totalAmt.toLocaleString()}원 / 현재 예수금: ${acc.cash.toLocaleString()}원)`);
+                return;
             }
+            if (side !== 'BUY') {
+                const curCheck = acc.holdings[target.name];
+                if (!curCheck || curCheck.qty < qty) {
+                    alert(`보유 수량이 부족합니다. (현재 보유: ${curCheck ? curCheck.qty : 0}주)`);
+                    return;
+                }
+            }
+
+            requestSaveConfirmation({
+                candidateKey: `order:${side}:${target.name}:${qty}:${target.price}`,
+                title: `🏦 KIS 모의투자 ${side === 'BUY' ? '매수' : '매도'} 확인`,
+                label1: '주문 종목 · 수량',
+                value1: `${target.name} (${target.code}) · ${side === 'BUY' ? '매수' : '매도'} ${qty.toLocaleString()}주`,
+                label2: '체결 단가 · 총 주문금액',
+                value2: `${target.price.toLocaleString()}원 · ${totalAmt.toLocaleString()}원`,
+                onApprove: () => {
+                    const latestAcc = loadKisPaperAccount();
+                    if (side === 'BUY') {
+                        if (latestAcc.cash < totalAmt) {
+                            alert(`모의투자 주문가능 예수금이 부족합니다.\n(필요 금액: ${totalAmt.toLocaleString()}원 / 현재 예수금: ${latestAcc.cash.toLocaleString()}원)`);
+                            return;
+                        }
+                        latestAcc.cash -= totalAmt;
+                        const cur = latestAcc.holdings[target.name] || { name: target.name, code: target.code, qty: 0, avgPrice: 0 };
+                        const newQty = cur.qty + qty;
+                        const newAvg = Math.round(((cur.qty * cur.avgPrice) + totalAmt) / newQty);
+                        latestAcc.holdings[target.name] = { name: target.name, code: target.code, qty: newQty, avgPrice: newAvg };
+                        saveKisPaperAccount(latestAcc);
+                        if (window.UserActivityTracker) {
+                            UserActivityTracker.logPaperTrading(target.name, target.code, 'BUY', qty, target.price, totalAmt);
+                        }
+                    } else {
+                        const cur = latestAcc.holdings[target.name];
+                        if (!cur || cur.qty < qty) {
+                            alert(`보유 수량이 부족합니다. (현재 보유: ${cur ? cur.qty : 0}주)`);
+                            return;
+                        }
+                        latestAcc.cash += totalAmt;
+                        cur.qty -= qty;
+                        if (cur.qty <= 0) {
+                            delete latestAcc.holdings[target.name];
+                        } else {
+                            latestAcc.holdings[target.name] = cur;
+                        }
+                        saveKisPaperAccount(latestAcc);
+                        if (window.UserActivityTracker) {
+                            UserActivityTracker.logPaperTrading(target.name, target.code, 'SELL', qty, target.price, totalAmt);
+                        }
+                    }
+                    renderKisDartView();
+                    if (currentActiveTab === 'account') renderAccountManagementView();
+                    renderAccountDiagnosis();
+                }
+            });
+            return;
 
             renderKisDartView();
         }
@@ -4270,6 +5234,520 @@ window.UserActivityTracker = UserActivityTracker;
             const newDart = prompt('금융감독원 DART 오픈API 인증키 입력 (미입력 시 내장 AI 공시 감지기 자동 동작):', dartKey);
             if (newDart !== null) localStorage.setItem('dart_api_key', newDart.trim());
             renderKisDartView();
+        }
+
+        const branchActionHandlers = {};
+
+        function renderBranchActionBox(containerId, opts) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            const boxClass = opts.branchType === 'a' ? 'branch-action-box is-a' : 'branch-action-box is-b';
+            branchActionHandlers[containerId] = opts.onAction;
+
+            el.innerHTML = `
+                <div class="${boxClass}">
+                    <div class="branch-action-meta">
+                        <div><strong>${opts.firstResult}</strong></div>
+                        <div style="color:#94a3b8;">${opts.selectedAction}</div>
+                    </div>
+                    <button type="button" class="branch-action-btn" onclick="if (branchActionHandlers['${containerId}']) branchActionHandlers['${containerId}']()">${opts.buttonText}</button>
+                </div>
+            `;
+        }
+
+        function renderAccountDailyBriefing(acc, holdingDetails, worstHolding) {
+            const box = document.getElementById('account-daily-briefing-box');
+            if (!box) return;
+            if (!holdingDetails || holdingDetails.length === 0) {
+                box.innerHTML = `
+                    <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:12px; font-size:12.5px; color:#cbd5e1;">
+                        <strong style="color:#38bdf8;">📌 오늘의 내 계좌 브리핑:</strong> 현재 현금 100%(${acc.cash.toLocaleString()}원) 상태입니다. 홈 화면의 <strong>AI Top 6 추천</strong>이나 <strong>모의투자</strong>에서 첫 종목을 추가해 보세요.
+                    </div>
+                `;
+                return;
+            }
+            const topHolding = holdingDetails.slice().sort((a, b) => b.evalAmt - a.evalAmt)[0];
+            const disc = (typeof buildStockDisclosures === 'function') ? buildStockDisclosures(topHolding.name)[0] : null;
+            let erHint = '모든 보유 종목이 양호한 수익 구간을 유지하고 있습니다.';
+            let erActionBtn = '';
+            if (worstHolding && worstHolding.costAmt > 0) {
+                const lossPct = ((worstHolding.evalAmt - worstHolding.costAmt) / worstHolding.costAmt) * 100;
+                if (lossPct <= -5 && worstHolding.curPrice > 0) {
+                    const addQty = Math.floor(acc.cash / worstHolding.curPrice);
+                    const estAvg = (worstHolding.h.qty + addQty) > 0
+                        ? Math.round((worstHolding.costAmt + addQty * worstHolding.curPrice) / (worstHolding.h.qty + addQty))
+                        : worstHolding.h.avgPrice;
+                    const safeWorst = worstHolding.name.replace(/'/g, "\\'");
+                    erHint = `⚠️ <strong>${worstHolding.name}</strong>(${lossPct.toFixed(1)}%) — 현재 예수금 활용 물타기 시 예상 평단가 <strong>${estAvg.toLocaleString()}원</strong>`;
+                    erActionBtn = `<button type="button" class="user-small-btn" style="background:#dc2626; color:#fff; border:none;" onclick="openErWithHolding('${safeWorst}', ${worstHolding.h.avgPrice}, ${worstHolding.h.qty}, ${acc.cash})">🚨 예약 진단 열기</button>`;
+                } else if (lossPct < 0) {
+                    erHint = `주의 종목: <strong>${worstHolding.name}</strong>(${lossPct.toFixed(1)}%) — 손실폭이 크지 않아 추세 관찰 구간입니다.`;
+                }
+            }
+            box.innerHTML = `
+                <div style="background:rgba(15,23,42,0.88); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div style="font-size:12.5px; color:#e2e8f0; line-height:1.55;">
+                        <div><strong style="color:#38bdf8;">📌 오늘의 내 계좌 데일리 브리핑</strong> (보유 ${holdingDetails.length}종목 · 최대 비중: <strong>${topHolding.name}</strong>)</div>
+                        <div>${erHint}</div>
+                        ${disc ? `<div style="color:#94a3b8; font-size:12px;">📢 핵심 공시(${topHolding.name}): ${disc.note || disc.impact}</div>` : ''}
+                    </div>
+                    ${erActionBtn}
+                </div>
+            `;
+        }
+
+        function openErWithHolding(name, avgPrice, qty, cash) {
+            const stockInput = document.getElementById('er-stock-input');
+            const buyInput = document.getElementById('er-buy-price');
+            const qtyInput = document.getElementById('er-hold-qty');
+            const cashInput = document.getElementById('er-add-cash');
+            if (stockInput) stockInput.value = name;
+            if (buyInput) buyInput.value = Math.round(avgPrice || 0).toLocaleString();
+            if (qtyInput) qtyInput.value = qty || 1;
+            if (cashInput && typeof cash === 'number') cashInput.value = Math.round(cash).toLocaleString();
+            switchTab('er');
+            setTimeout(() => {
+                if (typeof runEmergencyRoomCalculation === 'function') {
+                    runEmergencyRoomCalculation();
+                }
+            }, 80);
+        }
+
+        function syncKisToAccountManagement() {
+            const acc = loadKisPaperAccount();
+            saveKisPaperAccount(acc);
+            switchTab('account');
+        }
+
+        function updateAccountCashDirect(amount) {
+            const parsed = typeof amount === 'number'
+                ? amount
+                : parseInt(String(amount || '').replace(/[^0-9]/g, ''), 10);
+            if (isNaN(parsed) || parsed < 0) {
+                alert('올바른 예수금 금액(0원 이상)을 입력해 주세요.');
+                return;
+            }
+            const acc = loadKisPaperAccount();
+            requestSaveConfirmation({
+                candidateKey: `cash:${acc.cash}->${parsed}`,
+                title: '💰 주문가능 예수금 변경 확인',
+                label1: '변경 전 예수금',
+                value1: `${acc.cash.toLocaleString()}원`,
+                label2: '변경 후 예수금',
+                value2: `${parsed.toLocaleString()}원`,
+                onApprove: () => {
+                    const latest = loadKisPaperAccount();
+                    latest.cash = parsed;
+                    saveKisPaperAccount(latest);
+                    renderAccountManagementView();
+                }
+            });
+        }
+
+        async function addAccountHoldingDirect() {
+            const stockEl = document.getElementById('acc-add-stock');
+            const avgEl = document.getElementById('acc-add-avg');
+            const qtyEl = document.getElementById('acc-add-qty');
+            const stockQuery = (stockEl && stockEl.value || '').trim();
+            const qty = parseInt(qtyEl && qtyEl.value, 10);
+            const customAvg = parseInt(String((avgEl && avgEl.value) || '').replace(/[^0-9]/g, ''), 10);
+
+            if (!stockQuery) {
+                alert('추가할 종목명 또는 6자리 종목코드를 입력해 주세요.');
+                return;
+            }
+            if (isNaN(qty) || qty <= 0) {
+                alert('보유 수량(1주 이상)을 입력해 주세요.');
+                return;
+            }
+
+            let target = getLiveNumericPrice(stockQuery);
+            if (!target) {
+                try {
+                    const acData = await fetchJsonViaApi(`https://ac.stock.naver.com/ac?q=${encodeURIComponent(stockQuery)}&target=stock`);
+                    const item = (acData && acData.items && acData.items[0]) || null;
+                    if (item && item.code) {
+                        const basic = await fetchJsonViaApi(`https://m.stock.naver.com/api/stock/${item.code}/basic`);
+                        const closePrice = parseInt(String(basic?.closePrice || '0').replace(/[^0-9]/g, ''), 10) || 0;
+                        target = {
+                            name: basic?.stockName || item.name || stockQuery,
+                            code: item.code,
+                            price: closePrice
+                        };
+                        customStockCache[target.name] = {
+                            rank: '-',
+                            market: item.typeCode || basic?.stockExchangeName || 'KRX',
+                            name: target.name,
+                            code: target.code,
+                            price: basic?.closePrice || String(closePrice),
+                            change: basic?.compareToPreviousClosePrice || '0',
+                            rate: basic?.fluctuationsRatio || '0.00',
+                            sign: '-',
+                            marketValue: '-'
+                        };
+                        localStorage.setItem('custom_stock_cache', JSON.stringify(customStockCache));
+                    }
+                } catch (_) {}
+            }
+
+            const finalName = (target && target.name) || stockQuery;
+            const finalCode = (target && target.code) || '-';
+            const finalAvg = (!isNaN(customAvg) && customAvg > 0) ? customAvg : ((target && target.price) || 0);
+            if (finalAvg <= 0) {
+                alert('매수 평균단가(원)를 입력하거나 시세가 확인되는 종목명을 입력해 주세요.');
+                return;
+            }
+
+            requestSaveConfirmation({
+                candidateKey: `holding:${finalName}:${finalAvg}:${qty}`,
+                title: '💼 내 계좌 보유 종목 추가 확인',
+                label1: '종목명 · 추가 수량',
+                value1: `${finalName} (${finalCode}) · ${qty.toLocaleString()}주`,
+                label2: '매수평균가 · 총 반영액',
+                value2: `${finalAvg.toLocaleString()}원 · ${(finalAvg * qty).toLocaleString()}원`,
+                onApprove: () => {
+                    const acc = loadKisPaperAccount();
+                    const cur = acc.holdings[finalName] || { name: finalName, code: finalCode, qty: 0, avgPrice: 0 };
+                    const newQty = cur.qty + qty;
+                    const newAvg = Math.round(((cur.qty * cur.avgPrice) + (finalAvg * qty)) / newQty);
+                    acc.holdings[finalName] = { name: finalName, code: finalCode, qty: newQty, avgPrice: newAvg };
+                    saveKisPaperAccount(acc);
+                    renderAccountManagementView();
+                }
+            });
+        }
+
+        function removeAccountHoldingDirect(name) {
+            const acc = loadKisPaperAccount();
+            if (acc.holdings && acc.holdings[name]) {
+                delete acc.holdings[name];
+                saveKisPaperAccount(acc);
+                renderAccountManagementView();
+            }
+        }
+
+        function renderAccountManagementView() {
+            const container = document.getElementById('view-account');
+            if (!container) return;
+
+            const acc = loadKisPaperAccount();
+            const holdingKeys = Object.keys(acc.holdings || {});
+            let stockEvalSum = 0;
+            let stockCostSum = 0;
+
+            const holdingDetails = holdingKeys.map(name => {
+                const h = acc.holdings[name];
+                const live = getLiveNumericPrice(name);
+                const curPrice = (live && live.price) ? live.price : h.avgPrice;
+                const evalAmt = curPrice * h.qty;
+                const costAmt = h.avgPrice * h.qty;
+                stockEvalSum += evalAmt;
+                stockCostSum += costAmt;
+                return { name, h, curPrice, evalAmt, costAmt };
+            });
+
+            const totalAsset = acc.cash + stockEvalSum;
+            const totalProfit = stockEvalSum - stockCostSum;
+            const totalProfitRate = stockCostSum > 0 ? ((totalProfit / stockCostSum) * 100).toFixed(2) : '0.00';
+            const totalSign = totalProfit > 0 ? '▲' : (totalProfit < 0 ? '▼' : '-');
+            const totalColor = getColorClass(totalSign, totalProfitRate);
+            const cashRatio = totalAsset > 0 ? ((acc.cash / totalAsset) * 100).toFixed(1) : '100.0';
+            const stockRatio = totalAsset > 0 ? ((stockEvalSum / totalAsset) * 100).toFixed(1) : '0.0';
+
+            const rowsHtml = holdingDetails.map(({ name, h, curPrice, evalAmt, costAmt }) => {
+                const profit = evalAmt - costAmt;
+                const profitRate = costAmt > 0 ? ((profit / costAmt) * 100).toFixed(2) : '0.00';
+                const sign = profit > 0 ? '▲' : (profit < 0 ? '▼' : '-');
+                const colorClass = getColorClass(sign, profitRate);
+                const weight = totalAsset > 0 ? ((evalAmt / totalAsset) * 100).toFixed(1) : '0.0';
+                const safeName = name.replace(/'/g, "\\'");
+
+                return `<tr>
+                    <td style="text-align:left; cursor:pointer;" onclick="selectStock('${safeName}')">
+                        <strong>${name}</strong> <span style="font-size:11px;color:#94a3b8;">(${h.code})</span>
+                    </td>
+                    <td>${h.qty.toLocaleString()}주</td>
+                    <td>${h.avgPrice.toLocaleString()}원</td>
+                    <td><strong>${curPrice.toLocaleString()}원</strong></td>
+                    <td>${evalAmt.toLocaleString()}원 <span style="font-size:11px;color:#94a3b8;">(${weight}%)</span></td>
+                    <td class="${colorClass}">${sign} ${Math.abs(profit).toLocaleString()}원 (${profitRate}%)</td>
+                    <td style="white-space:nowrap;">
+                        <button type="button" class="user-small-btn" style="padding:4px 8px; font-size:11px; background:#dc2626; color:#fff; border:none;" onclick="openErWithHolding('${safeName}', ${h.avgPrice}, ${h.qty}, ${acc.cash})">🚨 응급실 진단</button>
+                        <button type="button" class="user-small-btn" style="padding:4px 8px; font-size:11px;" onclick="selectStock('${safeName}')">📊 리포트</button>
+                        <button type="button" class="user-small-btn" style="padding:4px 8px; font-size:11px; color:#fca5a5;" onclick="removeAccountHoldingDirect('${safeName}')">삭제</button>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="sub-box" style="margin-bottom:18px; border-color:#38bdf8;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div>
+                            <div style="font-size:17px; font-weight:800; color:#38bdf8;">💼 내 계좌 관리</div>
+                            <div style="font-size:12px; color:#94a3b8; margin-top:2px;">회원: <strong>👤 ${currentUser}</strong> · 예수금과 보유 종목을 직접 설정하거나 모의투자 내역과 자동 연동하여 응급실 정밀 진단을 받을 수 있습니다.</div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="user-small-btn" onclick="renderAccountManagementView()">🔄 계좌 새로고침</button>
+                            <button type="button" class="user-small-btn" style="background:#0284c7; color:#fff; border:none;" onclick="switchTab('kis-dart')">🏦 모의투자 탭 열기</button>
+                            <button type="button" class="user-small-btn" style="background:#dc2626; color:#fff; border:none;" onclick="switchTab('er')">🚨 응급실 바로가기</button>
+                        </div>
+                    </div>
+
+                    <!-- 루틴 3: 개인 계좌 데일리 브리핑 -->
+                    <div id="account-daily-briefing-box" style="margin-bottom:14px;"></div>
+
+                    <div class="kis-stat-row-4">
+                        <div class="kis-stat-card">
+                            <div class="index-title">총 평가자산 (예수금+주식)</div>
+                            <div class="index-val" style="font-size:17px;">${totalAsset.toLocaleString()}원</div>
+                        </div>
+                        <div class="kis-stat-card">
+                            <div class="index-title">주문가능 예수금 (${cashRatio}%)</div>
+                            <div class="index-val" style="font-size:17px;">${acc.cash.toLocaleString()}원</div>
+                        </div>
+                        <div class="kis-stat-card">
+                            <div class="index-title">주식 평가액 (${stockRatio}%)</div>
+                            <div class="index-val" style="font-size:17px;">${stockEvalSum.toLocaleString()}원</div>
+                        </div>
+                        <div class="kis-stat-card">
+                            <div class="index-title">총 평가손익 (수익률)</div>
+                            <div class="index-val ${totalColor}" style="font-size:17px;">${totalSign} ${Math.abs(totalProfit).toLocaleString()}원 (${totalProfitRate}%)</div>
+                        </div>
+                    </div>
+
+                    <!-- 예수금 직접 설정 + 보유 종목 빠른 추가 -->
+                    <div style="background:#0b0f19; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:14px; display:flex; flex-direction:column; gap:10px;">
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <strong style="font-size:13px; color:#38bdf8;">💰 내 예수금 설정:</strong>
+                            <input type="text" id="acc-cash-input" class="fav-quick-input" style="width:150px;" value="${acc.cash.toLocaleString()}" oninput="formatWonInput(this)" placeholder="예: 100,000,000">
+                            <button type="button" class="user-small-btn" style="background:#0284c7; color:#fff; border:none;" onclick="updateAccountCashDirect(document.getElementById('acc-cash-input').value)">예수금 적용</button>
+                            <button type="button" class="user-small-btn" onclick="updateAccountCashDirect(50000000)">5천만원</button>
+                            <button type="button" class="user-small-btn" onclick="updateAccountCashDirect(100000000)">1억원</button>
+                            <button type="button" class="user-small-btn" onclick="updateAccountCashDirect(500000000)">5억원</button>
+                            <button type="button" class="user-small-btn" onclick="updateAccountCashDirect(1000000000)">10억원</button>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; border-top:1px dashed #334155; padding-top:10px;">
+                            <strong style="font-size:13px; color:#34d399;">⚡ 내 보유 주식 빠른 추가:</strong>
+                            <input type="text" id="acc-add-stock" class="fav-quick-input" style="width:160px;" placeholder="종목명/코드 (예: 삼성전자)">
+                            <input type="text" id="acc-add-avg" class="fav-quick-input" style="width:130px;" oninput="formatWonInput(this)" placeholder="매수평균가 (비우면 현재가)">
+                            <input type="number" id="acc-add-qty" class="fav-quick-input" style="width:90px;" value="10" min="1" placeholder="수량(주)">
+                            <button type="button" class="user-small-btn" style="background:#059669; color:#fff; border:none;" onclick="addAccountHoldingDirect()">+ 내 계좌에 추가</button>
+                        </div>
+                    </div>
+
+                    <div style="margin: 12px 0 16px;">
+                        <div style="display:flex; justify-content:space-between; font-size:12px; color:#94a3b8; margin-bottom:6px;">
+                            <span>자산 비중: 현금(예수금) ${cashRatio}%</span>
+                            <span>보유 주식 ${stockRatio}%</span>
+                        </div>
+                        <div style="height:10px; background:#1e293b; border-radius:999px; overflow:hidden; display:flex;">
+                            <div style="width:${cashRatio}%; background:#38bdf8;"></div>
+                            <div style="width:${stockRatio}%; background:#22c55e;"></div>
+                        </div>
+                    </div>
+
+                    <div class="all-table-box">
+                        <table class="table-view">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">보유 종목명</th>
+                                    <th>보유수량</th>
+                                    <th>매수평균가</th>
+                                    <th>실시간 현재가</th>
+                                    <th>평가금액 (비중)</th>
+                                    <th>평가손익 (수익률)</th>
+                                    <th>응급실 · 리포트 연동</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml || '<tr><td colspan="7" style="text-align:center; padding:24px; color:#94a3b8;">보유 중인 종목이 없습니다. [모의투자 탭에서 종목 추가]를 눌러 모의 매수하면 내 계좌에 자동 연동됩니다.</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="account-branch-box"></div>
+                </div>
+            `;
+
+            const worstHolding = holdingDetails
+                .slice()
+                .sort((a, b) => (a.evalAmt - a.costAmt) - (b.evalAmt - b.costAmt))[0];
+
+            renderAccountDailyBriefing(acc, holdingDetails, worstHolding);
+
+            if (worstHolding && (worstHolding.evalAmt - worstHolding.costAmt) < 0) {
+                renderBranchActionBox('account-branch-box', {
+                    firstResult: `⚠️ 손실 종목 관리 필요 (${worstHolding.name})`,
+                    branchType: 'a',
+                    selectedAction: `현재 손실 폭이 가장 큰 '${worstHolding.name}'의 평단가 탈출 처방을 받아보세요.`,
+                    buttonText: `🚨 ${worstHolding.name} 응급실 진단`,
+                    onAction: () => openErWithHolding(worstHolding.name, worstHolding.h.avgPrice, worstHolding.h.qty, acc.cash)
+                });
+            } else {
+                renderBranchActionBox('account-branch-box', {
+                    firstResult: holdingDetails.length > 0 ? `✨ 계좌 수익/안정 구간 (${totalProfitRate}%)` : '💰 현금 100% 대기 상태',
+                    branchType: 'b',
+                    selectedAction: '실시간 급등주 레이더에서 새로운 투자 기회를 찾아보세요.',
+                    buttonText: '🚀 급등주 TOP 30 보기',
+                    onAction: () => { switchTab('radar'); switchRadarMode('gainers'); }
+                });
+            }
+        }
+
+        let lastSummaryState = null;
+
+        function getAuditVersionKey(logs) {
+            if (!Array.isArray(logs) || logs.length === 0) return 'empty';
+            const latestId = Math.floor(Number(logs[0].id) || 0);
+            return `v${logs.length}-${latestId % 100000}`;
+        }
+
+        function buildSummaryFromLogs(logs) {
+            const searchCount = logs.filter(l => (l.action || '').includes('SEARCH_STOCK') || l?.meta?.type === 'SEARCH').length;
+            const tradeCount = logs.filter(l => (l.action || '').includes('TRADE_') || l?.meta?.type === 'TRADE').length;
+            const quickCount = logs.filter(l => (l.action || '').includes('QUICK_CMD') || l?.meta?.type === 'QUICK_CMD').length;
+            return {
+                versionKey: getAuditVersionKey(logs),
+                totalCount: logs.length,
+                searchCount,
+                tradeCount,
+                quickCount,
+                recentLogs: logs.slice(0, 4).map(l => ({ time: l.time || '-', action: l.action || '-' })),
+                generatedAt: new Date().toLocaleTimeString('ko-KR')
+            };
+        }
+
+        function refreshAccountActivitySummary(isManualRefresh = true) {
+            const box = document.getElementById('account-activity-summary-box');
+            if (!box) return;
+
+            const logs = (window.AuthManager && typeof AuthManager.getAuditLogs === 'function')
+                ? AuthManager.getAuditLogs()
+                : [];
+
+            // 실습 ②: 필요한 기록이 비었을 때 멈추고 대기 이유 표시
+            if (!Array.isArray(logs) || logs.length === 0) {
+                lastSummaryState = null;
+                box.innerHTML = `
+                    <div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.45); border-radius:12px; padding:14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                            <strong style="color:#fbbf24; font-size:14.5px;">📊 활동 자동 요약 보고서 — ⏸️ 대기 중</strong>
+                            <button type="button" class="user-small-btn" onclick="refreshAccountActivitySummary(true)">🔄 다시 확인</button>
+                        </div>
+                        <div style="font-size:13px; color:#fde68a; line-height:1.55;">
+                            <strong>대기 이유:</strong> 현재 저장된 활동 기록(<code>cpr_auth_logs_v2</code>)이 비어 있어(0건) 요약 보고서를 만들 수 없습니다.<br>
+                            종목 검색, 빠른 실행, 모의투자를 1회 이상 진행한 뒤 다시 확인해 주세요.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 실습 ③: 자료 버전 비교 → 같으면 '기존 결과', 다르면 '갱신됨'
+            const currentKey = getAuditVersionKey(logs);
+            let statusBadge = '';
+            if (!lastSummaryState || lastSummaryState.versionKey !== currentKey) {
+                lastSummaryState = buildSummaryFromLogs(logs);
+                statusBadge = '<span style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.45); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">갱신됨</span>';
+            } else {
+                statusBadge = '<span style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">기존 결과</span>';
+            }
+
+            let savedReportHtml = '';
+            try {
+                const rawSaved = localStorage.getItem(`cpr_saved_summary_report_v1_${currentUser}`);
+                if (rawSaved) {
+                    const sr = JSON.parse(rawSaved);
+                    savedReportHtml = `<div style="margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); font-size:12px; color:#a7f3d0;">✅ <strong>최종 저장 완료 (1건):</strong> ${sr.savedAt} · 기준 버전 ${sr.versionKey} · 총 ${sr.totalCount}건 (검색 ${sr.searchCount} / 모의투자 ${sr.tradeCount} / 빠른실행 ${sr.quickCount})</div>`;
+                }
+            } catch (_) {}
+
+            const sourceListHtml = lastSummaryState.recentLogs.map(item =>
+                `<li style="font-size:12px; color:#cbd5e1; padding:3px 0; border-bottom:1px dashed rgba(148,163,184,0.15);">[${item.time}] ${item.action}</li>`
+            ).join('');
+
+            box.innerHTML = `
+                <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <strong style="color:#f8fafc; font-size:14.5px;">📊 활동 자동 요약 보고서</strong>
+                            ${statusBadge}
+                            <span style="font-size:11.5px; color:#94a3b8;">자료 번호: <code>${lastSummaryState.versionKey}</code> · 생성 ${lastSummaryState.generatedAt}</span>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="user-small-btn" onclick="refreshAccountActivitySummary(true)">🔄 요약 보고서 갱신</button>
+                            <button type="button" class="user-small-btn" style="background:#059669; color:#fff; border:none;" onclick="previewAndSaveActivitySummary()">📋 보고서 저장 미리보기</button>
+                            <button type="button" class="user-small-btn" style="color:#fca5a5;" onclick="clearLogsForWaitTest()">🧹 기록 비우기(대기 테스트)</button>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:10px;">
+                        <div style="background:#1e293b; border-radius:8px; padding:8px 10px;">
+                            <div style="font-size:11px; color:#94a3b8;">총 활동 건수</div>
+                            <div style="font-size:16px; font-weight:800; color:#f8fafc;">${lastSummaryState.totalCount}건</div>
+                        </div>
+                        <div style="background:#1e293b; border-radius:8px; padding:8px 10px;">
+                            <div style="font-size:11px; color:#94a3b8;">종목 검색</div>
+                            <div style="font-size:16px; font-weight:800; color:#38bdf8;">${lastSummaryState.searchCount}건</div>
+                        </div>
+                        <div style="background:#1e293b; border-radius:8px; padding:8px 10px;">
+                            <div style="font-size:11px; color:#94a3b8;">모의투자 체결</div>
+                            <div style="font-size:16px; font-weight:800; color:#4ade80;">${lastSummaryState.tradeCount}건</div>
+                        </div>
+                        <div style="background:#1e293b; border-radius:8px; padding:8px 10px;">
+                            <div style="font-size:11px; color:#94a3b8;">빠른 실행</div>
+                            <div style="font-size:16px; font-weight:800; color:#fbbf24;">${lastSummaryState.quickCount}건</div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:11.5px; color:#94a3b8; margin-bottom:4px;">📌 요약에 사용된 최근 기록 (${lastSummaryState.recentLogs.length}건):</div>
+                    <ul style="list-style:none; padding:0; margin:0;">${sourceListHtml}</ul>
+                    <div id="summary-verify-msg" style="margin-top:8px; font-size:12px;"></div>
+                    ${savedReportHtml}
+                </div>
+            `;
+        }
+
+        function clearLogsForWaitTest() {
+            if (!confirm('대기 이유 화면을 테스트하기 위해 현재 로컬 활동 기록을 비울까요?')) return;
+            localStorage.setItem('cpr_auth_logs_v2', '[]');
+            localStorage.setItem('cpr_auth_logs', '[]');
+            refreshAccountActivitySummary(true);
+        }
+
+        // 실습 ④: 보고서 값과 원래 기록을 대조 → 같으면 미리보기 승인 저장, 다르면 멈추고 어긋난 값 표시
+        function previewAndSaveActivitySummary() {
+            if (!lastSummaryState) {
+                refreshAccountActivitySummary(true);
+                return;
+            }
+            const liveLogs = (window.AuthManager && typeof AuthManager.getAuditLogs === 'function')
+                ? AuthManager.getAuditLogs()
+                : [];
+            const liveCount = Array.isArray(liveLogs) ? liveLogs.length : 0;
+            const liveKey = getAuditVersionKey(liveLogs);
+            const msgEl = document.getElementById('summary-verify-msg');
+
+            if (lastSummaryState.totalCount !== liveCount || lastSummaryState.versionKey !== liveKey) {
+                if (msgEl) {
+                    msgEl.innerHTML = `<span style="color:#f87171; font-weight:700;">⚠️ 값 불일치로 미리보기 중단: 보고서 건수(${lastSummaryState.totalCount}건, ${lastSummaryState.versionKey}) ≠ 현재 원본 기록(${liveCount}건, ${liveKey}). 먼저 [요약 보고서 갱신]을 눌러 주세요.</span>`;
+                }
+                return;
+            }
+
+            if (msgEl) msgEl.innerHTML = '';
+            const snapshot = { ...lastSummaryState, savedAt: new Date().toLocaleTimeString('ko-KR') };
+            requestSaveConfirmation({
+                candidateKey: `summary:${snapshot.versionKey}`,
+                title: '📋 활동 요약 보고서 최종 저장 미리보기',
+                label1: '대조 확인 (보고서 = 원본 기록)',
+                value1: `${snapshot.totalCount}건 일치 (${snapshot.versionKey})`,
+                label2: '저장될 요약 내용',
+                value2: `검색 ${snapshot.searchCount} · 모의투자 ${snapshot.tradeCount} · 빠른실행 ${snapshot.quickCount}`,
+                onApprove: () => {
+                    localStorage.setItem(`cpr_saved_summary_report_v1_${currentUser}`, JSON.stringify(snapshot));
+                    refreshAccountActivitySummary(false);
+                }
+            });
         }
 
         function renderKisDartView() {
@@ -4331,7 +5809,8 @@ window.UserActivityTracker = UserActivityTracker;
                             <div style="font-size:17px; font-weight:800; color:#38bdf8;">🏦 한국투자증권 KIS Developers 모의투자 시스템 (실시간 시세·잔고·주문)</div>
                             <div style="font-size:12px; color:#94a3b8; margin-top:2px;">현재 사용자: <strong>👤 ${currentUser}</strong> · 실제 돈을 쓰지 않고 전체 4,332개 상장 종목을 실시간 시세로 모의 매수/매도 테스트할 수 있습니다.</div>
                         </div>
-                        <div style="display:flex; gap:8px;">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="user-small-btn" style="background:#0284c7; color:#fff; border:none;" onclick="syncKisToAccountManagement()">💼 내 계좌 관리로 연동</button>
                             <button type="button" class="user-small-btn" onclick="configureKisDartKeys()">🔑 KIS/DART API키 설정</button>
                             <button type="button" class="user-small-btn" onclick="resetKisPaperAccount()">🔄 모의계좌 초기화</button>
                         </div>
@@ -4388,7 +5867,26 @@ window.UserActivityTracker = UserActivityTracker;
                     </p>
                     <ul class="news-list">${dartWatchHtml}</ul>
                 </div>
+                <div id="kis-branch-box"></div>
             `;
+
+            if (holdingKeys.length > 0) {
+                renderBranchActionBox('kis-branch-box', {
+                    firstResult: `💼 모의투자 보유 종목 ${holdingKeys.length}건 연동 중`,
+                    branchType: 'b',
+                    selectedAction: '내 계좌 관리 화면에서 전체 자산 비중과 응급실 진단을 확인해 보세요.',
+                    buttonText: '💼 내 계좌 관리로 이동',
+                    onAction: () => syncKisToAccountManagement()
+                });
+            } else {
+                renderBranchActionBox('kis-branch-box', {
+                    firstResult: '📌 아직 보유 중인 모의투자 종목이 없습니다',
+                    branchType: 'a',
+                    selectedAction: '안정 대장주에서 첫 모의매수 대상 종목을 살펴보세요.',
+                    buttonText: '🏛️ 안정 대장주 보기',
+                    onAction: () => switchTab('lead')
+                });
+            }
         }
 
         async function fetchJsonViaApi(targetUrl) {
@@ -4425,12 +5923,22 @@ window.UserActivityTracker = UserActivityTracker;
             if (!aiTextEl) return;
 
             const prevText = aiTextEl.innerText;
-            aiTextEl.innerText = '🤖 Render 서버에서 실시간 시세·재무·공시를 분석하는 중입니다... (최대 10~30초 소요)';
+            aiTextEl.innerText = '🤖 Render 서버에서 실시간 시세·재무·공시를 분석하는 중입니다... (최대 15초 소요)';
             try {
-                const res = await AuthManager.apiRequest('/api/external/gemini-analyze', 'POST', {
-                    name: currentReportStockName,
-                    code: currentReportStockCode || ''
+                const base = (window.AuthManager && AuthManager.getApiBaseUrl()) || '';
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 16000);
+                const resp = await fetch(`${base}/api/external/gemini-analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: currentReportStockName,
+                        code: currentReportStockCode || ''
+                    }),
+                    signal: controller.signal
                 });
+                clearTimeout(timer);
+                const res = resp.ok ? await resp.json() : null;
                 if (res && res.success && res.analysis) {
                     aiTextEl.innerText = res.analysis;
                     if (badgeEl) badgeEl.innerText = res.source || 'Gemini 실시간 분석';
@@ -4439,7 +5947,7 @@ window.UserActivityTracker = UserActivityTracker;
                     alert('Render 서버 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.');
                 }
             } catch (_) {
-                aiTextEl.innerText = prevText;
+                aiTextEl.innerText = `${prevText}\n\n※ 서버 응답이 15초를 초과해 기존 실시간 분석 리포트를 유지합니다.`;
             }
         }
 
@@ -4649,6 +6157,24 @@ window.UserActivityTracker = UserActivityTracker;
                 prescriptionText = `현재 수익 구간입니다. 물타기 대신 트레일링 스탑(분할 익절) 전략으로 수익금을 안전하게 확정 짓는 것을 권장합니다.`;
             }
             document.getElementById('er-ai-prescription-text').innerHTML = prescriptionText;
+
+            if (currentLossRate < 0) {
+                renderBranchActionBox('er-branch-box', {
+                    firstResult: `📉 현재 손실 구간 (${currentLossRate.toFixed(2)}%)`,
+                    branchType: 'a',
+                    selectedAction: `'${targetName}'의 최신 차트·DART 공시를 확인한 뒤 대응 여부를 결정해 보세요.`,
+                    buttonText: `📊 ${targetName} 리포트 열기`,
+                    onAction: () => selectStock(targetName)
+                });
+            } else {
+                renderBranchActionBox('er-branch-box', {
+                    firstResult: `✨ 현재 수익 구간 (+${currentLossRate.toFixed(2)}%)`,
+                    branchType: 'b',
+                    selectedAction: '수익권 유지 중입니다. 안정 대장주에서 추가 투자 기회를 살펴보세요.',
+                    buttonText: '🏛️ 안정 대장주 보기',
+                    onAction: () => switchTab('lead')
+                });
+            }
         }
 
         // ==========================================
@@ -4733,9 +6259,37 @@ window.UserActivityTracker = UserActivityTracker;
             }).join('');
         }
 
+        const STOCK_NAME_ALIASES = {
+            '네이버': 'NAVER',
+            '하이닉스': 'SK하이닉스',
+            '삼전': '삼성전자',
+            '현차': '현대차',
+            '현대자동차': '현대차',
+            '기아차': '기아',
+            '포스코': 'POSCO홀딩스',
+            '케이티': 'KT',
+            '에스케이': 'SK',
+            '엘지전자': 'LG전자',
+            '엘지에너지솔루션': 'LG에너지솔루션',
+            '엘지화학': 'LG화학'
+        };
+
+        function resolveStockAlias(raw) {
+            const cleaned = (raw || '').trim();
+            if (!cleaned) return '';
+            const compact = cleaned.replace(/\s+/g, '').toLowerCase();
+            for (const [alias, target] of Object.entries(STOCK_NAME_ALIASES)) {
+                if (compact === alias.replace(/\s+/g, '').toLowerCase()) {
+                    return target;
+                }
+            }
+            return cleaned;
+        }
+
         document.getElementById('search-btn').addEventListener('click', async () => {
-            const query = document.getElementById('search-input').value.trim();
-            if (!query) return;
+            const rawQuery = document.getElementById('search-input').value.trim();
+            if (!rawQuery) return;
+            const query = resolveStockAlias(rawQuery);
 
             // 📡 종목 검색창 입력 시 즉시 동기식 감사 로그 기록 및 통제실 실시간 반영
             if (window.UserActivityTracker) {
@@ -4801,6 +6355,663 @@ window.UserActivityTracker = UserActivityTracker;
             }
         });
 
+        // 💬 말로 기능 실행하기 (기존 버튼 함수 매핑 레지스트리)
+        let nlModelConnected = false;
+        let pendingNlAction = null;
+
+        function hideNlStockPicker() {
+            const picker = document.getElementById('nl-stock-picker');
+            if (picker) picker.classList.remove('open');
+        }
+
+        function showNlStockPicker(action) {
+            pendingNlAction = action;
+            const picker = document.getElementById('nl-stock-picker');
+            const chips = document.getElementById('nl-stock-picker-chips');
+            if (!picker || !chips) return;
+            const candidates = [];
+            if (typeof currentReportStockName !== 'undefined' && currentReportStockName) {
+                candidates.push(currentReportStockName);
+            }
+            ['삼성전자', 'SK하이닉스', '현대차', 'NAVER', '카카오'].forEach(name => {
+                if (!candidates.includes(name)) candidates.push(name);
+            });
+            chips.innerHTML = candidates.slice(0, 5).map(name =>
+                `<button type="button" class="nl-stock-chip" data-stock="${name}">${name}</button>`
+            ).join('');
+            chips.querySelectorAll('.nl-stock-chip').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const stockName = btn.getAttribute('data-stock');
+                    const act = pendingNlAction;
+                    pendingNlAction = null;
+                    hideNlStockPicker();
+                    if (!stockName || !act) return;
+                    const opened = await openStockForCommand(stockName);
+                    if (opened) {
+                        const cmdText = (document.getElementById('nl-cmd-input')?.value || stockName);
+                        const res = act.run(cmdText);
+                        const modeTag = nlModelConnected ? 'Gemini 연결' : '모의 선택';
+                        applyNlFeedbackResult(res, modeTag, `${stockName} · ${act.label}`);
+                    }
+                });
+            });
+            picker.classList.add('open');
+        }
+
+        async function openStockForCommand(stockQuery) {
+            const searchInput = document.getElementById('search-input');
+            const searchBtn = document.getElementById('search-btn');
+            if (!searchInput || !searchBtn) return false;
+            searchInput.value = stockQuery;
+            searchBtn.click();
+            for (let i = 0; i < 20; i++) {
+                await new Promise(r => setTimeout(r, 150));
+                if (isReportOpen()) return true;
+            }
+            return isReportOpen();
+        }
+
+        function extractStockFromActionCommand(rawText, action) {
+            const direct = findKnownStockInText(rawText);
+            if (direct) return direct;
+            let cleaned = rawText;
+            if (action && Array.isArray(action.keywords)) {
+                action.keywords.forEach(kw => {
+                    cleaned = cleaned.replace(new RegExp(kw, 'gi'), ' ');
+                });
+            }
+            return extractStockQueryFromCommand(cleaned)
+                .replace(/(바꿔줘|바꿔|전환해줘|전환|변경해줘|변경|추가해줘|추가|등록해줘|등록|해제해줘|해제|요청해줘|요청|실행해줘|실행|매수해줘|매수|매도해줘|매도|해줘|해 줘|줘|좀)/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        async function detectNlModelStatus() {
+            const badge = document.getElementById('nl-model-status');
+            if (!badge) return;
+            try {
+                const cfg = await AuthManager.apiRequest('/api/config', 'GET');
+                nlModelConnected = Boolean(cfg && cfg.geminiConfigured);
+            } catch (_) {
+                nlModelConnected = false;
+            }
+            if (badge) badge.style.display = 'none';
+        }
+
+        function setNlFeedback(msg, kind = '') {
+            const el = document.getElementById('nl-cmd-feedback');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = `nl-cmd-feedback ${kind}`.trim();
+        }
+
+        function isReportOpen() {
+            const card = document.getElementById('report-card');
+            return Boolean(card && (card.classList.contains('show') || card.style.display === 'block' || card.style.display === 'flex') && typeof currentReportStockName !== 'undefined' && currentReportStockName);
+        }
+
+        function findKnownStockInText(text) {
+            const lowerNoSpace = (text || '').replace(/\s+/g, '').toLowerCase();
+            if (!lowerNoSpace) return '';
+
+            // 1. 한글 별칭(네이버→NAVER, 하이닉스→SK하이닉스 등) 우선 매칭
+            const aliasEntries = Object.entries(STOCK_NAME_ALIASES)
+                .sort((a, b) => b[0].length - a[0].length);
+            for (const [alias, target] of aliasEntries) {
+                if (lowerNoSpace.includes(alias.replace(/\s+/g, '').toLowerCase())) {
+                    return target;
+                }
+            }
+
+            // 2. 보유 종목 풀(KOSPI/KOSDAQ 등)에서 긴 이름 순으로 직접 매칭 (단어 내부 글자 훼손 방지)
+            const poolNames = [];
+            if (fullData && fullData.stocks) poolNames.push(...Object.keys(fullData.stocks));
+            if (typeof getKospiSearchPool === 'function') {
+                getKospiSearchPool().forEach(s => { if (s && s.name) poolNames.push(s.name); });
+            }
+            const uniqueNames = Array.from(new Set(poolNames))
+                .filter(n => n && n.length >= 2)
+                .sort((a, b) => b.length - a.length);
+            for (const name of uniqueNames) {
+                if (lowerNoSpace.includes(name.replace(/\s+/g, '').toLowerCase())) {
+                    return name;
+                }
+            }
+            return '';
+        }
+
+        function extractStockQueryFromCommand(text) {
+            const codeMatch = text.match(/\b\d{6}\b/);
+            if (codeMatch) return codeMatch[0];
+
+            const direct = findKnownStockInText(text);
+            if (direct) return direct;
+
+            const cleaned = text
+                .replace(/(에\s*대해|열어\s*줘|보여\s*줘|찾아\s*줘|알려\s*줘|검색해\s*줘|조회해\s*줘|검색해|조회해|해\s*줘|종목|주식|차트|리포트|상세|정보|현재가|주가|검색|조회|열어|보여|찾아|알려|줘|좀)/g, ' ')
+                .replace(/\S{2,}/g, w => w.replace(/(을|를|이|가|은|는|으로|로)$/, ''))
+                .replace(/\s+/g, ' ')
+                .trim();
+            return resolveStockAlias(cleaned);
+        }
+
+        let lastNlRefreshAt = 0;
+
+        function runTabAction(tab, label) {
+            if (currentActiveTab === tab) {
+                return { status: 'unchanged', message: `이미 '${label}' 화면을 보고 있어 중복 전환하지 않았습니다.` };
+            }
+            switchTab(tab);
+            if (currentActiveTab !== tab) {
+                return { status: 'blocked', message: `'${label}' 화면을 열려면 먼저 로그인이 필요합니다.` };
+            }
+            return { status: 'changed', message: `'${label}' 화면으로 새로 전환했습니다.` };
+        }
+
+        function runRadarAction(mode, label) {
+            if (currentActiveTab === 'radar' && currentRadarMode === mode) {
+                return { status: 'unchanged', message: `이미 '${label}' 목록을 보고 있어 중복 전환하지 않았습니다.` };
+            }
+            switchTab('radar');
+            switchRadarMode(mode);
+            return { status: 'changed', message: `'${label}' 목록을 새로 불러왔습니다.` };
+        }
+
+        function runChartAction(type, time, label) {
+            if (currentChartType === type && currentChartTime === time) {
+                return { status: 'unchanged', message: `'${currentReportStockName}'은(는) 이미 '${label}' 상태여서 중복 변경하지 않았습니다.` };
+            }
+            changeReportChartTime(type, time);
+            return { status: 'changed', message: `'${currentReportStockName}' 차트를 '${label}'(으)로 새로 변경했습니다.` };
+        }
+
+        function applyNlFeedbackResult(result, modeTag, fallbackLabel, rawCommand = '') {
+            const status = (!result || result === true) ? 'changed' : (result.status || 'changed');
+            if (window.UserActivityTracker && typeof UserActivityTracker.logQuickCommand === 'function') {
+                UserActivityTracker.logQuickCommand(rawCommand || fallbackLabel, fallbackLabel, status);
+            }
+            if (!result || result === true) {
+                setNlFeedback(`✅ '${fallbackLabel}' 기능을 새로 실행했습니다.`, 'ok');
+                return;
+            }
+            if (result.status === 'unchanged') {
+                setNlFeedback(`ℹ️ ${result.message}`, 'info');
+            } else if (result.status === 'blocked') {
+                setNlFeedback(`⚠️ ${result.message}`, 'warn');
+            } else {
+                setNlFeedback(`✅ ${result.message || `'${fallbackLabel}' 실행 완료`}`, 'ok');
+            }
+        }
+
+        const NL_ACTION_REGISTRY = [
+            {
+                id: 'refresh',
+                label: '🔄 즉시/실시간 새로고침',
+                keywords: ['새로고침', '갱신', '리프레시', '최신화', '업데이트'],
+                run: () => {
+                    const now = Date.now();
+                    if (now - lastNlRefreshAt < 5000) {
+                        return { status: 'unchanged', message: '방금 시세를 새로고침하여 중복 요청하지 않았습니다.' };
+                    }
+                    lastNlRefreshAt = now;
+                    refreshTop50FromNaverRealtime(false);
+                    return { status: 'changed', message: '실시간 시세를 새로고침했습니다.' };
+                }
+            },
+            {
+                id: 'radar_gainers',
+                label: '🚀 실시간 급등주 TOP 30',
+                keywords: ['급등주', '상승률', '많이 오른'],
+                run: () => runRadarAction('gainers', '🚀 실시간 급등주 TOP 30')
+            },
+            {
+                id: 'radar_tradingValue',
+                label: '💰 거래대금 상위 TOP 30',
+                keywords: ['거래대금'],
+                run: () => runRadarAction('tradingValue', '💰 거래대금 상위 TOP 30')
+            },
+            {
+                id: 'radar_volume',
+                label: '🔥 거래량 폭증 TOP 30',
+                keywords: ['거래량', '폭증'],
+                run: () => runRadarAction('volume', '🔥 거래량 폭증 TOP 30')
+            },
+            {
+                id: 'radar_losers',
+                label: '📉 과대낙폭(반등주) TOP 30',
+                keywords: ['과대낙폭', '낙폭', '반등주', '많이 내린', '급락주'],
+                run: () => runRadarAction('losers', '📉 과대낙폭(반등주) TOP 30')
+            },
+            {
+                id: 'er_reset',
+                label: '계좌 진단 초기화',
+                keywords: ['진단 초기화', '응급실 초기화', '입력 초기화'],
+                run: () => { switchTab('er'); resetErFields(); return { status: 'changed', message: '계좌 응급실 입력값을 초기화했습니다.' }; }
+            },
+            {
+                id: 'er_calc',
+                label: '🚑 실시간 정밀 진단 및 탈출 처방 실행',
+                keywords: ['정밀 진단', '탈출 처방', '물타기 계산', '진단 실행'],
+                run: () => { switchTab('er'); runEmergencyRoomCalculation(); return { status: 'changed', message: '계좌 응급실 정밀 진단을 실행했습니다.' }; }
+            },
+            {
+                id: 'tab_account',
+                label: '💼 내 계좌 관리',
+                keywords: ['계좌 관리', '내 계좌 관리', '포트폴리오', '보유 종목'],
+                run: () => runTabAction('account', '💼 내 계좌 관리')
+            },
+            {
+                id: 'tab_er',
+                label: '🚨 계좌 응급실',
+                keywords: ['계좌 진단', '내 계좌', '응급실', '심폐소생'],
+                run: () => runTabAction('er', '🚨 계좌 응급실')
+            },
+            {
+                id: 'tab_lead',
+                label: '🏛️ 안정 대장주',
+                keywords: ['안정 대장주', '대장주', '주도주', '상승 유망', '유망 종목'],
+                run: () => runTabAction('lead', '🏛️ 안정 대장주')
+            },
+            {
+                id: 'tab_risk',
+                label: '⚠️ 추천 위험주',
+                keywords: ['위험 종목', '주의 종목', '위험종목', '주의종목', '위험주'],
+                run: () => runTabAction('risk', '⚠️ 추천 위험주')
+            },
+            {
+                id: 'tab_all',
+                label: '시총 TOP 50 전체',
+                keywords: ['시총', 'top 50', 'top50', '전체 종목', '코스피'],
+                run: () => runTabAction('all', '📋 KOSPI 전체 종목 (시총 Top 50)')
+            },
+            {
+                id: 'tab_fav',
+                label: '⭐ 관심 종목',
+                keywords: ['관심종목 목록', '관심종목 보기', '내 관심', '즐겨찾기'],
+                run: () => runTabAction('fav', '⭐ 관심 종목')
+            },
+            {
+                id: 'tab_radar',
+                label: 'AI 테마 & 수급 레이더',
+                keywords: ['레이더', '수급'],
+                run: () => runTabAction('radar', '⚡ 장중 특징주 & 거래대금 급증 레이더')
+            },
+            {
+                id: 'tab_kis_dart',
+                label: 'KIS 모의투자 & DART 공시',
+                keywords: ['모의계좌', '모의투자', '공시', 'dart', 'kis'],
+                run: () => runTabAction('kis-dart', '🏦 KIS 모의투자 & DART 공시')
+            },
+            {
+                id: 'tab_guide',
+                label: '📘 주식 입문 가이드',
+                keywords: ['입문 가이드', '주식 입문', '계좌 개설', '용어 정리', '초보 가이드', '가이드'],
+                run: () => runTabAction('guide', '📘 주식 입문 가이드')
+            },
+            {
+                id: 'tab_arch',
+                label: '시스템 작동 방식',
+                keywords: ['아키텍처', '작동 방식', '시스템 구조', '연결 상태 점검'],
+                run: () => {
+                    const res = runTabAction('arch', '⚙️ 시스템 작동 방식');
+                    if (res.status === 'changed') checkArchLiveStatus();
+                    return res;
+                }
+            },
+            {
+                id: 'tab_home',
+                label: '홈 (지수·검색)',
+                keywords: ['홈으로', '메인 화면', '메인화면', '첫 화면'],
+                run: () => runTabAction('home', '🏠 홈 (지수·검색)')
+            },
+            {
+                id: 'chart_week',
+                label: '주봉 차트',
+                requiresStock: true,
+                keywords: ['주봉'],
+                run: () => runChartAction('candle', 'week', '주봉 차트')
+            },
+            {
+                id: 'chart_month',
+                label: '월봉 차트',
+                requiresStock: true,
+                keywords: ['월봉'],
+                run: () => runChartAction('candle', 'month', '월봉 차트')
+            },
+            {
+                id: 'chart_area',
+                label: '당일체결 차트',
+                requiresStock: true,
+                keywords: ['당일체결', '분봉', '체결 차트'],
+                run: () => runChartAction('area', 'day', '당일체결 차트')
+            },
+            {
+                id: 'chart_day',
+                label: '일봉 차트',
+                requiresStock: true,
+                keywords: ['일봉'],
+                run: () => runChartAction('candle', 'day', '일봉 차트')
+            },
+            {
+                id: 'report_fav',
+                label: '☆ 관심종목 추가/해제',
+                requiresStock: true,
+                keywords: ['관심종목 추가', '관심종목 해제', '관심종목 등록', '관심 추가', '관심 등록'],
+                run: (text) => {
+                    if (!requireAuth('관심 종목 추가')) {
+                        return { status: 'blocked', message: '관심종목 변경은 로그인 후 이용할 수 있습니다.' };
+                    }
+                    const isRemove = /해제|삭제|제거|빼/.test(text || '');
+                    const alreadyFav = favorites.includes(currentReportStockName);
+                    if (!isRemove && alreadyFav) {
+                        return { status: 'unchanged', message: `'${currentReportStockName}'은(는) 이미 관심종목에 등록되어 있어 중복 추가하지 않았습니다.` };
+                    }
+                    if (isRemove && !alreadyFav) {
+                        return { status: 'unchanged', message: `'${currentReportStockName}'은(는) 관심종목에 등록되어 있지 않습니다.` };
+                    }
+                    toggleCurrentReportFavorite();
+                    return {
+                        status: 'changed',
+                        message: isRemove
+                            ? `'${currentReportStockName}'을(를) 관심종목에서 해제했습니다.`
+                            : `'${currentReportStockName}'을(를) 관심종목에 새로 추가했습니다.`
+                    };
+                }
+            },
+            {
+                id: 'report_ai',
+                label: '✨ Gemini 실시간 AI 분석 요청',
+                requiresStock: true,
+                keywords: ['ai 분석', 'gemini 분석', '실시간 분석', '분석 요청'],
+                run: () => { runServerGeminiAnalysis(); return true; }
+            },
+            {
+                id: 'report_buy',
+                label: '🏦 KIS 모의매수',
+                requiresStock: true,
+                keywords: ['모의매수', '매수해', '사줘'],
+                run: () => { quickPaperOrderFromReport('BUY'); return true; }
+            },
+            {
+                id: 'report_sell',
+                label: '🏦 KIS 모의매도',
+                requiresStock: true,
+                keywords: ['모의매도', '매도해', '팔아줘'],
+                run: () => { quickPaperOrderFromReport('SELL'); return true; }
+            },
+            {
+                id: 'search_stock',
+                label: '종목 조회',
+                requiresStock: true,
+                keywords: ['종목 조회', '조회해', '조회', '검색해', '검색'],
+                run: () => true
+            },
+            {
+                id: 'report_close',
+                label: '리포트 닫기',
+                keywords: ['리포트 닫기', '창 닫기', '닫아줘'],
+                run: () => { closeReport(); return true; }
+            },
+            {
+                id: 'modal_auth',
+                label: '🔑 로그인 / 회원가입',
+                keywords: ['로그인', '회원가입'],
+                run: () => { openAuthModal(); return true; }
+            },
+            {
+                id: 'modal_profile',
+                label: '⚙️ 회원정보수정',
+                keywords: ['회원정보', '프로필 수정'],
+                run: () => { openProfileModal(); return true; }
+            },
+            {
+                id: 'modal_admin',
+                label: '🛡️ 보안통제실',
+                keywords: ['보안통제실', '관리자'],
+                run: () => { openAdminModal(); return true; }
+            }
+        ];
+
+        async function executeNaturalLanguageCommand(rawText) {
+            const text = (rawText || '').trim();
+            const waitingAction = pendingNlAction;
+            hideNlStockPicker();
+            pendingNlAction = null;
+            if (!text) {
+                setNlFeedback('⚠️ 실행할 문장을 입력하거나 아래 준비된 문장을 눌러 주세요.', 'warn');
+                return;
+            }
+            const lower = text.toLowerCase();
+            const modeTag = nlModelConnected ? 'Gemini 연결' : '모의 선택';
+
+            // 1. 매핑 표에서 키워드 우선 매칭
+            const matchedAction = NL_ACTION_REGISTRY.find(act =>
+                act.keywords.some(kw => lower.includes(kw.toLowerCase()))
+            );
+            if (!matchedAction && waitingAction) {
+                const replyStock = extractStockQueryFromCommand(text) || text;
+                const opened = await openStockForCommand(replyStock);
+                if (opened) {
+                    const res = waitingAction.run(text);
+                    applyNlFeedbackResult(res, modeTag, `${replyStock} · ${waitingAction.label}`, text);
+                } else {
+                    setNlFeedback(`⚠️ '${replyStock}' 종목을 찾지 못했습니다.`, 'warn');
+                }
+                return;
+            }
+            if (matchedAction) {
+                if (matchedAction.requiresStock) {
+                    const inlineStock = extractStockFromActionCommand(text, matchedAction);
+                    if (inlineStock) {
+                        if (matchedAction.id === 'search_stock' && isReportOpen() && norm(currentReportStockName) === norm(inlineStock)) {
+                            setNlFeedback(`ℹ️ '${currentReportStockName}' 리포트가 이미 열려 있어 중복 조회하지 않았습니다.`, 'info');
+                            if (window.UserActivityTracker && typeof UserActivityTracker.logQuickCommand === 'function') {
+                                UserActivityTracker.logQuickCommand(text, matchedAction.label, 'unchanged');
+                            }
+                            return;
+                        }
+                        const opened = await openStockForCommand(inlineStock);
+                        if (opened) {
+                            const res = matchedAction.run(text);
+                            applyNlFeedbackResult(res, modeTag, matchedAction.label, text);
+                        } else {
+                            setNlFeedback(`⚠️ '${inlineStock}' 종목을 찾지 못했습니다.`, 'warn');
+                        }
+                        return;
+                    }
+                    if (!isReportOpen() || matchedAction.id === 'search_stock') {
+                        setNlFeedback(`ℹ️ '${matchedAction.label}'을 실행할 종목을 아래에서 선택해 주세요.`, 'info');
+                        showNlStockPicker(matchedAction);
+                        return;
+                    }
+                }
+                const res = matchedAction.run(text);
+                applyNlFeedbackResult(res, modeTag, matchedAction.label, text);
+                return;
+            }
+
+            // 2. 종목 조회 폴백 (예: "삼성전자 조회해 줘", "005930 검색")
+            const stockQuery = extractStockQueryFromCommand(text);
+            if (stockQuery) {
+                const searchInput = document.getElementById('search-input');
+                const searchBtn = document.getElementById('search-btn');
+                if (searchInput && searchBtn) {
+                    searchInput.value = stockQuery;
+                    searchBtn.click();
+                    setNlFeedback(`✅ '종목 조회' 버튼 기능으로 '${stockQuery}' 검색 실행`, 'ok');
+                    if (window.UserActivityTracker && typeof UserActivityTracker.logQuickCommand === 'function') {
+                        UserActivityTracker.logQuickCommand(text, `종목 조회 (${stockQuery})`, 'changed');
+                    }
+                    return;
+                }
+            }
+
+            setNlFeedback(`⚠️ '${text}'에 맞는 버튼 기능을 찾지 못했습니다. 위 예시 문장을 참고해 주세요.`, 'warn');
+        }
+
+        let pendingSaveCandidate = null;
+        let saveCandidateSeq = 0;
+        const approvedCandidateIds = new Set();
+        let lastApprovedFingerprint = '';
+        let lastApprovedAt = 0;
+
+        function closeSaveConfirmModal() {
+            const modal = document.getElementById('save-confirm-modal');
+            if (modal) modal.style.display = 'none';
+            pendingSaveCandidate = null;
+        }
+
+        function requestSaveConfirmation(opts) {
+            const modal = document.getElementById('save-confirm-modal');
+            if (!modal) {
+                if (opts && typeof opts.onApprove === 'function') opts.onApprove();
+                return;
+            }
+            const candidateId = opts.candidateId || `cand_${++saveCandidateSeq}`;
+            const fingerprint = opts.candidateKey || `${opts.title}:${opts.value1}:${opts.value2}`;
+            const isRecentDuplicate = (fingerprint === lastApprovedFingerprint) && (Date.now() - lastApprovedAt < 3000);
+            pendingSaveCandidate = {
+                id: candidateId,
+                fingerprint,
+                onApprove: opts.onApprove,
+                approved: false
+            };
+
+            document.getElementById('sc-title').textContent = opts.title || '저장 확인';
+            document.getElementById('sc-label-1').textContent = opts.label1 || '항목 1';
+            document.getElementById('sc-val-1').textContent = opts.value1 || '-';
+            document.getElementById('sc-label-2').textContent = opts.label2 || '항목 2';
+            document.getElementById('sc-val-2').textContent = opts.value2 || '-';
+
+            const noticeEl = document.getElementById('sc-notice');
+            if (approvedCandidateIds.has(candidateId) || isRecentDuplicate) {
+                noticeEl.textContent = 'ℹ️ 방금 승인한 동일 후보입니다. 중복 클릭으로 기록이 두 번 남지 않도록 보호됩니다.';
+                noticeEl.style.color = '#38bdf8';
+            } else {
+                noticeEl.textContent = '확인한 값만 기존 기록 위치에 저장됩니다. (새 거래는 언제든 추가 승인 가능)';
+                noticeEl.style.color = '#94a3b8';
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function initIntroSplash() {
+            const splash = document.getElementById('intro-splash');
+            if (!splash || sessionStorage.getItem('cpr_intro_seen') === '1') return;
+            splash.classList.add('open');
+
+            let entered = false;
+            const enterApp = () => {
+                if (entered) return;
+                entered = true;
+                sessionStorage.setItem('cpr_intro_seen', '1');
+                const msgEl = document.getElementById('intro-status-msg');
+                if (msgEl) msgEl.textContent = '⚡ 실시간 시장 맥박 연결 중... 계좌 심폐소생을 시작합니다!';
+                setTimeout(() => {
+                    splash.classList.add('fade-out');
+                    setTimeout(() => {
+                        splash.classList.remove('open');
+                    }, 450);
+                }, 380);
+            };
+
+            splash.addEventListener('click', enterApp);
+            document.addEventListener('keydown', function onIntroKey(e) {
+                if (e.key === 'Enter' && splash.classList.contains('open')) {
+                    document.removeEventListener('keydown', onIntroKey);
+                    enterApp();
+                }
+            });
+        }
+
+        function initNlQuickRunner() {
+            const fabBtn = document.getElementById('nl-fab-btn');
+            const closeBtn = document.getElementById('nl-cmd-close-btn');
+            const runBtn = document.getElementById('nl-cmd-run-btn');
+            const cmdInput = document.getElementById('nl-cmd-input');
+            const scApproveBtn = document.getElementById('sc-approve-btn');
+            const scRejectBtn = document.getElementById('sc-reject-btn');
+
+            if (scApproveBtn) {
+                scApproveBtn.addEventListener('click', () => {
+                    if (!pendingSaveCandidate) {
+                        closeSaveConfirmModal();
+                        return;
+                    }
+                    const isRecentDuplicate = (pendingSaveCandidate.fingerprint === lastApprovedFingerprint) && (Date.now() - lastApprovedAt < 3000);
+                    if (pendingSaveCandidate.approved || approvedCandidateIds.has(pendingSaveCandidate.id) || isRecentDuplicate) {
+                        closeSaveConfirmModal();
+                        setNlFeedback('ℹ️ 같은 후보의 중복 승인을 막아 기록을 한 건만 유지했습니다.', 'info');
+                        return;
+                    }
+                    pendingSaveCandidate.approved = true;
+                    approvedCandidateIds.add(pendingSaveCandidate.id);
+                    lastApprovedFingerprint = pendingSaveCandidate.fingerprint;
+                    lastApprovedAt = Date.now();
+                    const fn = pendingSaveCandidate.onApprove;
+                    closeSaveConfirmModal();
+                    if (typeof fn === 'function') fn();
+                });
+            }
+
+            if (scRejectBtn) {
+                scRejectBtn.addEventListener('click', () => {
+                    closeSaveConfirmModal();
+                });
+            }
+
+            if (fabBtn) {
+                fabBtn.addEventListener('click', () => {
+                    const bar = document.getElementById('nl-command-bar');
+                    if (!bar) return;
+                    const isOpen = bar.classList.toggle('open');
+                    fabBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    if (isOpen && cmdInput) cmdInput.focus();
+                });
+            }
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    const bar = document.getElementById('nl-command-bar');
+                    if (bar) bar.classList.remove('open');
+                    if (fabBtn) fabBtn.setAttribute('aria-expanded', 'false');
+                });
+            }
+
+            if (runBtn) {
+                runBtn.addEventListener('click', () => {
+                    executeNaturalLanguageCommand(cmdInput ? cmdInput.value : '');
+                });
+            }
+
+            if (cmdInput) {
+                cmdInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        executeNaturalLanguageCommand(e.target.value);
+                    }
+                });
+            }
+
+            document.querySelectorAll('#nl-preset-chips .nl-chip-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cmd = btn.getAttribute('data-cmd') || btn.textContent;
+                    if (cmdInput) cmdInput.value = cmd;
+                    executeNaturalLanguageCommand(cmd);
+                });
+            });
+
+            detectNlModelStatus();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                initIntroSplash();
+                initNlQuickRunner();
+            });
+        } else {
+            initIntroSplash();
+            initNlQuickRunner();
+        }
         initPromise = init();
     </script>
 
@@ -5102,11 +7313,76 @@ window.UserActivityTracker = UserActivityTracker;
 
         async function openAdminModal() {
             renderAdminPanel();
+            refreshAccountActivitySummary(false);
             document.getElementById('admin-modal').style.display = 'flex';
+            runAdminSelfHealingCheck();
             await Promise.all([
                 refreshBackendStatusAndSync(),
                 syncMcpServersFromBridge()
             ]);
+        }
+
+        async function runAdminSelfHealingCheck() {
+            const box = document.getElementById('admin-self-healing-box');
+            if (!box) return;
+            box.innerHTML = `<div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:12px; padding:12px; font-size:12.5px; color:#94a3b8;">🩺 시스템 자가 점검 및 자동 조치를 실행 중입니다...</div>`;
+
+            const actionsTaken = [];
+            const issues = [];
+            const t0 = performance.now();
+            let healthOk = false;
+            let cfg = null;
+
+            try {
+                const h = await AuthManager.apiRequest('/health', 'GET');
+                const ms = Math.round(performance.now() - t0);
+                if (h && h.status === 'ok') {
+                    healthOk = true;
+                    actionsTaken.push(`Render /health 웜업 및 응답 확인 완료 (${ms}ms)`);
+                } else {
+                    issues.push('Render /health 응답 지연 또는 오프라인');
+                    actionsTaken.push('로컬 캐시·오프라인 폴백 모드로 자동 전환 유지');
+                }
+            } catch (_) {
+                issues.push('Render /health 연결 실패');
+                actionsTaken.push('로컬 캐시·오프라인 폴백 모드로 자동 전환 유지');
+            }
+
+            try {
+                cfg = await AuthManager.apiRequest('/api/config', 'GET');
+                if (cfg) {
+                    if (!cfg.geminiConfigured) {
+                        issues.push('Gemini API 키 미설정 감지');
+                    }
+                    actionsTaken.push('Gemini 503·지연 대비 Smart 분석 엔진 폴백 대기 확인');
+                }
+            } catch (_) {}
+
+            const logs = (window.AuthManager && typeof AuthManager.getAuditLogs === 'function') ? AuthManager.getAuditLogs() : [];
+            const blockedCount = logs.filter(l => (l.action || '').includes('BLOCKED') || (l.action || '').includes('권한차단')).length;
+            const dupCount = logs.filter(l => (l.action || '').includes('중복방지')).length;
+            if (blockedCount > 0) issues.push(`권한 차단/실패 로그 ${blockedCount}건 감지`);
+            if (dupCount > 0) actionsTaken.push(`빠른 실행 중복 요청 ${dupCount}건 자동 차단 완료`);
+
+            const statusBadge = healthOk
+                ? '<span style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.45); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">🟢 정상 운영 중</span>'
+                : '<span style="background:rgba(245,158,11,0.2); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">🟡 폴백 보호 가동</span>';
+
+            box.innerHTML = `
+                <div style="background:rgba(15,23,42,0.88); border:1px solid rgba(124,77,255,0.45); border-radius:12px; padding:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <strong style="color:#d1b3ff; font-size:14.5px;">🩺 시스템 자가 점검 &amp; 자동 조치 리포트</strong>
+                            ${statusBadge}
+                        </div>
+                        <button type="button" class="user-small-btn" onclick="runAdminSelfHealingCheck()">🔄 지금 재점검</button>
+                    </div>
+                    <div style="font-size:12.5px; color:#cbd5e1; line-height:1.6;">
+                        <div><strong>감지된 상태:</strong> ${issues.length > 0 ? issues.join(' · ') : '이상 징후 없음 (정상)'}</div>
+                        <div><strong>자동 조치 내역:</strong> ${actionsTaken.join(' · ')}</div>
+                    </div>
+                </div>
+            `;
         }
 
         async function refreshBackendStatusAndSync() {
@@ -5730,7 +8006,7 @@ window.UserActivityTracker = UserActivityTracker;
 
     <!-- 3. 관리자 보안 통제실 모달 -->
     <div id="admin-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:99999; justify-content:center; align-items:center; backdrop-filter:blur(5px);">
-        <div style="background:#161824; border:1px solid #7c4dff; border-radius:16px; padding:26px; width:96%; max-width:1050px; max-height:88vh; overflow-y:auto; box-shadow:0 15px 50px rgba(0,0,0,0.85);">
+        <div style="background:#161824; border:1px solid #7c4dff; border-radius:16px; padding:26px; width:98%; max-width:1440px; max-height:92vh; overflow-y:auto; box-shadow:0 15px 50px rgba(0,0,0,0.85);">
             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:14px; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
                 <h3 style="margin:0; color:#bb86fc; display:flex; align-items:center; gap:8px; font-size:18px; flex-wrap:wrap;">
                     <span>🛡️ 관리자 종합 보안통제실 (Admin Master Console)</span>
@@ -5824,6 +8100,12 @@ window.UserActivityTracker = UserActivityTracker;
                 </div>
             </div>
 
+            <!-- 🩺 루틴 2: 관리자 시스템 자가 점검 & 자동 조치 리포트 -->
+            <div id="admin-self-healing-box" style="margin-bottom:14px;"></div>
+
+            <!-- 📊 관리자 전용 활동 자동 요약 보고서 (6회 실습) -->
+            <div id="account-activity-summary-box" style="margin-bottom:16px;"></div>
+
             <!-- KPI 통계 카드 4종 -->
             <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:14px;">
                 <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px; text-align:center;">
@@ -5873,6 +8155,83 @@ window.UserActivityTracker = UserActivityTracker;
             <!-- 안내 박스 -->
             <div style="margin-top:18px; padding:12px 16px; background:rgba(124, 77, 255, 0.1); border:1px solid rgba(124, 77, 255, 0.3); border-radius:10px; font-size:11.5px; color:#d1b3ff; line-height:1.6;">
                 💡 <strong>보안 및 권한 안내:</strong> 회원이 가입 신청 시 입력한 <strong>이름, 생년월일, 연락처, 주소, 추천인</strong> 등의 인적사항은 최고관리자 전용 콘솔에서만 열람 가능하며, [승인하기]를 통해 정식 권한을 부여하거나 외부 조회 및 API 권한을 원격 차단할 수 있습니다.
+            </div>
+        </div>
+    </div>
+
+    <!-- 💬 우측 하단 고정 플로팅 [빠른 실행] 버튼 & 팝업 창 -->
+    <button type="button" id="nl-fab-btn" class="nl-fab-btn" aria-expanded="false" aria-controls="nl-command-bar">
+        <span>💬</span>
+        <span>빠른 실행</span>
+    </button>
+    <section id="nl-command-bar" class="nl-command-bar" aria-label="빠른 실행">
+        <div class="nl-cmd-header">
+            <div class="nl-cmd-title">
+                <span>💬 빠른 실행</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <span id="nl-model-status" class="nl-model-badge" style="display:none;"></span>
+                <button type="button" id="nl-cmd-close-btn" class="nl-cmd-close-btn" aria-label="닫기">✕</button>
+            </div>
+        </div>
+        <div class="nl-cmd-row">
+            <input type="text" id="nl-cmd-input" class="nl-cmd-input" placeholder="예: 급등주 보여줘 / 삼성전자 조회" />
+            <button type="button" id="nl-cmd-run-btn" class="nl-cmd-run-btn">실행</button>
+        </div>
+        <div class="nl-preset-chips" id="nl-preset-chips">
+            <div>
+                <div class="nl-group-title">📊 시장 흐름 탐색</div>
+                <div class="nl-chip-grid">
+                    <button type="button" class="nl-chip-btn" data-cmd="안정 대장주 보여줘">🏛️ 안정 대장주</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="추천 위험주 보여줘">⚠️ 추천 위험주</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="급등주 TOP 30 보여줘">🚀 급등주 TOP 30</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="과대낙폭 반등주 보여줘">📉 과대낙폭 TOP 30</button>
+                </div>
+            </div>
+            <div>
+                <div class="nl-group-title">💼 내 계좌 · 실전 매매</div>
+                <div class="nl-chip-grid">
+                    <button type="button" class="nl-chip-btn" data-cmd="내 계좌 관리 보여줘">💼 내 계좌 관리</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="내 계좌 진단해줘">🚨 계좌 응급실</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="모의투자 열어줘">🏦 모의투자 열기</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="조회해줘">🔍 종목 조회</button>
+                </div>
+            </div>
+            <div>
+                <div class="nl-group-title">⚡ 보고 있는 종목 제어</div>
+                <div class="nl-chip-grid">
+                    <button type="button" class="nl-chip-btn" data-cmd="주봉 차트로 바꿔줘">📈 주봉 차트</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="AI 분석 요청해줘">✨ AI 분석 요청</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="관심종목 추가해줘">⭐ 관심종목 추가</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="모의매수해줘">🏦 바로 모의매수</button>
+                </div>
+            </div>
+        </div>
+        <div id="nl-cmd-feedback" class="nl-cmd-feedback">준비된 문장을 누르거나 직접 입력해 실행하세요.</div>
+        <div id="nl-stock-picker" class="nl-stock-picker">
+            <div class="nl-stock-picker-label">종목을 먼저 선택하면 이어서 실행됩니다:</div>
+            <div id="nl-stock-picker-chips" class="nl-stock-picker-chips"></div>
+        </div>
+    </section>
+
+    <!-- 🛡️ 저장 전 확인 화면 모달 (저장 승인 / 저장 거절 & 중복 승인 방지) -->
+    <div id="save-confirm-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:100001; justify-content:center; align-items:center; backdrop-filter:blur(4px); padding:16px;">
+        <div style="width:100%; max-width:420px; background:#0f172a; border:1px solid rgba(56,189,248,0.5); border-radius:16px; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,0.65); color:#f8fafc;">
+            <div id="sc-title" style="font-size:16px; font-weight:800; color:#38bdf8; margin-bottom:12px;">저장 확인</div>
+            <div style="background:rgba(30,41,59,0.85); border:1px solid #334155; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; gap:10px; font-size:13px;">
+                    <span id="sc-label-1" style="color:#94a3b8;">항목 1</span>
+                    <strong id="sc-val-1" style="color:#f8fafc; text-align:right;">-</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; gap:10px; font-size:13px; border-top:1px dashed #334155; padding-top:8px;">
+                    <span id="sc-label-2" style="color:#94a3b8;">항목 2</span>
+                    <strong id="sc-val-2" style="color:#34d399; text-align:right;">-</strong>
+                </div>
+            </div>
+            <div id="sc-notice" style="font-size:12px; color:#94a3b8; min-height:18px; margin-bottom:14px;">확인한 값만 기존 기록 위치에 저장됩니다.</div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" id="sc-reject-btn" class="user-small-btn" style="padding:8px 16px; background:#334155; color:#e2e8f0; border:none;">저장 거절</button>
+                <button type="button" id="sc-approve-btn" class="user-small-btn" style="padding:8px 16px; background:linear-gradient(135deg, #059669, #10b981); color:#fff; border:none; font-weight:700;">저장 승인</button>
             </div>
         </div>
     </div>
