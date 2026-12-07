@@ -6902,7 +6902,7 @@ window.UserActivityTracker = UserActivityTracker;
             const badge = document.getElementById('kis-connect-status-badge');
             const apiBase = (window.AuthManager && AuthManager.getApiBaseUrl()) || '';
             if (!apiBase || !currentUser || currentUser === 'guest') {
-                if (badge) badge.textContent = '미연동 (가상 모의투자 모드)';
+                if (badge) badge.textContent = '⚪ 한국투자증권 미연동';
                 currentUserKisStatus = { connected: false };
                 return;
             }
@@ -6918,12 +6918,12 @@ window.UserActivityTracker = UserActivityTracker;
                         badge.style.background = 'rgba(0,229,163,0.12)';
                         badge.style.borderColor = 'rgba(0,229,163,0.4)';
                     } else {
-                        badge.textContent = '⚪ 미연동 (가상 모의투자 모드)';
+                        badge.textContent = '⚪ 한국투자증권 미연동';
                         badge.style.color = '#94a3b8';
                     }
                 }
             } catch (_) {
-                if (badge) badge.textContent = '⚪ 서버 확인 대기 (가상 모드)';
+                if (badge) badge.textContent = '⚪ 한국투자증권 미연동';
             }
         }
 
