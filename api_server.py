@@ -907,7 +907,7 @@ def api_save_kis_config(req: KisConfigReq) -> Dict[str, Any]:
     if req.broker.strip() != "한국투자증권":
         raise HTTPException(status_code=400, detail="현재 한국투자증권(KIS)만 연동을 지원합니다.")
     clean = req.username.strip().lower()
-    mode = "real" if req.mode == "real" else "virtual"
+    mode = req.mode if req.mode in ("virtual", "real", "demo") else "virtual"
     acc = req.accountNo.strip()
     app_key = req.appKey.strip()
     app_secret = req.appSecret.strip()
@@ -952,6 +952,15 @@ def api_kis_order(req: KisOrderReq) -> Dict[str, Any]:
     conn.close()
     if not row:
         raise HTTPException(status_code=400, detail="한국투자증권 계좌가 아직 연동되지 않았습니다.")
+
+    if row["mode"] == "demo":
+        order_no = f"KIS-DEMO-{datetime.now(timezone.utc).strftime('%H%M%S')}"
+        return {
+            "success": True,
+            "mode": "demo",
+            "message": "[시연용 KIS 응답] 매수/매도 주문이 정상 접수되었습니다 (실전 미전송)",
+            "orderNo": order_no,
+        }
 
     is_virtual = row["mode"] != "real"
     base_url = "https://openapivts.koreainvestment.com:29443" if is_virtual else "https://openapi.koreainvestment.com:9443"

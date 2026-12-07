@@ -6155,7 +6155,8 @@ window.UserActivityTracker = UserActivityTracker;
                                     alert(`⚠️ [한국투자증권 주문 거절]\n${ordData.detail || ordData.message || '주문 처리에 실패했습니다.'}`);
                                     return;
                                 }
-                                alert(`✅ [한국투자증권 ${ordData.mode === 'real' ? '실전' : '모의'} 주문 접수]\n종목: ${target.name} ${qty}주\n주문번호: ${ordData.orderNo || '-'}\n메시지: ${ordData.message}`);
+                                const modeLabel = ordData.mode === 'real' ? '실전' : (ordData.mode === 'demo' ? '시연' : '모의');
+                                alert(`✅ [한국투자증권 ${modeLabel} 주문 접수]\n종목: ${target.name} ${qty}주\n주문번호: ${ordData.orderNo || '-'}\n메시지: ${ordData.message}`);
                             } catch (_) {
                                 alert('⚠️ 한국투자증권 서버 연결 중 오류가 발생했습니다.');
                                 return;
@@ -6872,6 +6873,7 @@ window.UserActivityTracker = UserActivityTracker;
                             <select id="kis-cfg-mode" class="fav-quick-input" style="width:100%;">
                                 <option value="virtual">모의투자 (권장)</option>
                                 <option value="real">실전투자</option>
+                                <option value="demo">🧪 시연용 KIS 테스트 (발표용)</option>
                             </select>
                         </div>
                         <div>
@@ -6887,6 +6889,7 @@ window.UserActivityTracker = UserActivityTracker;
                             <input type="password" id="kis-cfg-appsecret" class="fav-quick-input" style="width:100%;" placeholder="KIS App Secret 입력">
                         </div>
                         <div style="display:flex; gap:6px;">
+                            <button type="button" class="user-small-btn" style="padding:7px 8px; font-size:11px; color:#fbbf24;" onclick="fillDemoKisFields()">🧪 시연값</button>
                             <button type="button" class="user-small-btn" style="flex:1; padding:7px 10px; background:linear-gradient(135deg,#0284c7,#1d4ed8); color:#fff; border:none; font-weight:700;" onclick="saveUserKisConfig()">🔗 연동 저장</button>
                             <button type="button" class="user-small-btn" style="padding:7px 10px; color:#fca5a5;" onclick="deleteUserKisConfig()">해제</button>
                         </div>
@@ -6942,7 +6945,8 @@ window.UserActivityTracker = UserActivityTracker;
                 currentUserKisStatus = data || { connected: false };
                 if (badge) {
                     if (data.connected) {
-                        badge.textContent = `🟢 한국투자증권 연동됨 (${data.mode === 'real' ? '실전' : '모의'} · ${data.accountNoMasked})`;
+                        const modeLabel = data.mode === 'real' ? '실전' : (data.mode === 'demo' ? '시연' : '모의');
+                        badge.textContent = `🟢 한국투자증권 연동됨 (${modeLabel} · ${data.accountNoMasked})`;
                         badge.style.color = '#00e5a3';
                         badge.style.background = 'rgba(0,229,163,0.12)';
                         badge.style.borderColor = 'rgba(0,229,163,0.4)';
@@ -6954,6 +6958,17 @@ window.UserActivityTracker = UserActivityTracker;
             } catch (_) {
                 if (badge) badge.textContent = '⚪ 한국투자증권 미연동';
             }
+        }
+
+        function fillDemoKisFields() {
+            const modeEl = document.getElementById('kis-cfg-mode');
+            const accEl = document.getElementById('kis-cfg-account');
+            const keyEl = document.getElementById('kis-cfg-appkey');
+            const secEl = document.getElementById('kis-cfg-appsecret');
+            if (modeEl) modeEl.value = 'demo';
+            if (accEl) accEl.value = '50123456-01';
+            if (keyEl) keyEl.value = 'DEMO_KIS_APP_KEY_01';
+            if (secEl) secEl.value = 'DEMO_KIS_SECRET_01';
         }
 
         async function saveUserKisConfig() {
@@ -6984,7 +6999,8 @@ window.UserActivityTracker = UserActivityTracker;
                 }
                 document.getElementById('kis-cfg-appkey').value = '';
                 document.getElementById('kis-cfg-appsecret').value = '';
-                alert(`✅ 한국투자증권(${mode === 'real' ? '실전' : '모의'}) 계좌 연동이 저장되었습니다.\n계좌: ${data.accountNoMasked}`);
+                const modeLabel = mode === 'real' ? '실전' : (mode === 'demo' ? '시연' : '모의');
+                alert(`✅ 한국투자증권(${modeLabel}) 계좌 연동이 저장되었습니다.\n계좌: ${data.accountNoMasked}`);
                 loadUserKisConfig();
             } catch (_) {
                 alert('서버 통신 중 오류가 발생했습니다.');
