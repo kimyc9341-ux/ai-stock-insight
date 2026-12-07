@@ -4394,7 +4394,7 @@ window.UserActivityTracker = UserActivityTracker;
                 });
                 const tradeHtml = buildUserTradeAlertsHtml();
                 const crashHtml = crashItems.length === 0
-                    ? `<div class="sub-box" style="padding:12px 14px; font-size:12.5px; color:#94a3b8;">🔔 현재 보유·관심 종목 중 <strong>-5% 이상 급락</strong>이 감지된 항목이 없습니다. (로컬 8808 우편함 연동은 PC <code>localhost:8808</code> 에서 동작합니다.)</div>`
+                    ? `<div class="sub-box" style="padding:12px 14px; font-size:12.5px; color:#94a3b8;">🔔 현재 보유·관심 종목 중 <strong>-5% 이상 급락</strong>이 감지된 항목이 없습니다.</div>`
                     : `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:8px;">
                         ${crashItems.map(it => `
                             <div style="background:#101826; border:1px solid rgba(251,191,36,0.35); border-radius:9px; padding:10px 12px; font-size:12px; display:flex; flex-direction:column; gap:6px;">
@@ -4470,7 +4470,7 @@ window.UserActivityTracker = UserActivityTracker;
                     <div class="sub-box" style="padding:10px 14px; border-color:rgba(56,189,248,0.35);">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <strong style="font-size:13.5px; color:#38bdf8;">🔔 로컬 자동화 알림·점검 구역 (localhost 전용)</strong>
+                                <strong style="font-size:13.5px; color:#38bdf8;">🔔 자동화 알림·점검 현황</strong>
                                 ${heartbeatHtml}
                                 ${stalledBadge}
                             </div>
@@ -9564,7 +9564,7 @@ window.UserActivityTracker = UserActivityTracker;
     <div id="local-alerts-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.76); z-index:100000; justify-content:center; align-items:center; backdrop-filter:blur(4px); padding:16px;" onclick="if(event.target===this) closeLocalAlertsModal();">
         <div style="width:100%; max-width:960px; max-height:86vh; overflow-y:auto; background:#0b111e; border:1px solid rgba(56,189,248,0.45); border-radius:14px; padding:18px; box-shadow:0 20px 55px rgba(0,0,0,0.75);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.16); padding-bottom:8px;">
-                <strong style="font-size:15px; color:#38bdf8;">🔔 로컬 자동화 알림·점검 우편함 (8808)</strong>
+                <strong style="font-size:15px; color:#38bdf8;">🔔 내 알림 &amp; 주문 체결함</strong>
                 <button type="button" class="user-small-btn" style="padding:4px 10px; font-size:12px;" onclick="closeLocalAlertsModal()">✕ 닫기</button>
             </div>
             <div id="local-alerts-section"></div>
