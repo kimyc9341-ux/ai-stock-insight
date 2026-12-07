@@ -72,19 +72,6 @@ const AuthManager = (() => {
     async function resolvePublicIp() {
         if (cachedClientIpInfo) return cachedClientIpInfo;
         try {
-            const res = await fetch('https://ipapi.co/json/');
-            if (res.ok) {
-                const data = await res.json();
-                cachedClientIpInfo = {
-                    ip: data.ip || '127.0.0.1',
-                    city: data.city || data.region || '대한민국',
-                    display: `${data.ip} (${data.city || data.region || '대한민국'})`
-                };
-                return cachedClientIpInfo;
-            }
-        } catch (_) {}
-
-        try {
             const res = await fetch('https://api.ipify.org?format=json');
             if (res.ok) {
                 const data = await res.json();
@@ -5720,42 +5707,42 @@ window.UserActivityTracker = UserActivityTracker;
                     to: 'supabase',
                     label: 'KIS 키 등록',
                     color: '#38bdf8',
-                    title: '1단계. 회원별 한국투자증권(KIS) 계좌·키 직접 등록',
-                    desc: '관리자가 대신 넣을 수 없는 개인 증권사 키(App Key · Secret · 계좌번호)를 각 회원이 직접 입력하면 뒷단 서버에 가려서 안전하게 보관합니다.',
-                    code: '한국투자증권(KIS) 전용 연동: 모의/실전 선택 + 계좌번호 + 본인 키 저장'
+                    title: '1단계. 회원별 한국투자증권(KIS) 직접 연동 (모의 · 실전 · 시연)',
+                    desc: '각 회원이 모의·실전 또는 발표용 시연(🧪) 키를 직접 입력하면 뒷단 서버에 가려서 안전하게 보관하며, 미연동 시 가상 모의투자 모드로 동작합니다.',
+                    code: '한국투자증권 전용: 모의 / 실전 / 시연(🧪) 선택 + 계좌번호 · 키 저장'
                 },
                 {
                     nodes: ['browser', 'local'],
                     tracks: ['track-browser-local'],
                     from: 'browser',
                     to: 'local',
-                    label: '2분 급락 감시',
+                    label: '2분 통합 감시',
                     color: '#fbbf24',
-                    title: '2단계. 2분마다 보유·관심 종목 급락(-5% 이하) 및 이상 감시',
-                    desc: '자동화 도구가 2분마다 계좌와 시장 기록을 살펴, 급락 종목이나 오류가 없으면 조용히 넘어가고 확인이 필요한 건만 알림 카드를 만듭니다.',
-                    code: '2분 자동 점검 → 정상은 조용히 통과 · 급락(-5% 이하) 시 알림 카드 생성'
+                    title: '2단계. 2분마다 급락(-5%) · 목표(+10%) · 손절(-7%) · 보유뉴스 자동 점검',
+                    desc: '자동화 예약(Publish)이 2분마다 보유·관심 종목의 급락, 목표 수익률, 손절 기준과 보유 종목 뉴스를 한 번에 점검합니다. (미보유 시 해당 없음 안내)',
+                    code: '2분 자동 점검 → 급락·목표·손절·보유뉴스·성적표를 통합 리포트로 정리'
                 },
                 {
                     nodes: ['render', 'ai'],
                     tracks: ['track-render-ai'],
                     from: 'render',
                     to: 'ai',
-                    label: '주인 메일 발송',
+                    label: '통합 메일 발송',
                     color: '#4ade80',
-                    title: '3단계. 해당 계좌 주인의 이메일(네이버·다음·Gmail)로 알림 전송',
-                    desc: '이상이 감지되면 등록된 그 계좌 주인의 이메일 주소로만 급락 내용과 확인 안내 메일을 자동으로 보내 줍니다.',
-                    code: '알림 발송: 로그인한 회원의 이메일(네이버 · 다음 · Gmail)로 즉시 안내'
+                    title: '3단계. 계좌 주인 이메일(네이버·다음·Gmail)로 통합 리포트 1통 발송',
+                    desc: '모닝 브리핑 + 보유 종목 뉴스 + 목표·손절·급락 알림 + 계좌 성적표를 한 통의 메일로 묶어, 로그인한 회원의 이메일로 자동 전송합니다.',
+                    code: '통합 메일 발송: 브리핑 · 뉴스 · 목표/손절/급락 · 성적표 → 주인 이메일'
                 },
                 {
                     nodes: ['browser', 'render', 'naver'],
                     tracks: ['track-browser-render', 'track-render-naver'],
                     from: 'browser',
                     to: 'naver',
-                    label: '승인 후 KIS 주문',
+                    label: '승인·체결함 반영',
                     color: '#00e5a3',
-                    title: '4단계. 사람이 [저장 승인]을 눌렀을 때만 한국투자증권 매수 전송',
-                    desc: '계좌 주인이 알림 팝업에서 [승인 후 1주 모의매수] → [저장 승인]을 눌러야만 서버가 해당 회원의 키로 한국투자증권 주문(미연동 시 가상 모의매수)을 실행합니다.',
-                    code: '사람 승인(저장 승인) 확인 → 회원 KIS 키로 한국투자증권 매수 주문'
+                    title: '4단계. 사람 [저장 승인] 시 KIS 주문 접수 및 [내 알림·내 계좌] 즉시 반영',
+                    desc: '계좌 주인이 [저장 승인]을 누르면 서버가 회원 키로 한국투자증권 주문(시연/모의/실전)을 접수하고, [🔔 내 알림 & 주문 체결함]과 [내 계좌 관리]에 바로 기록합니다.',
+                    code: '저장 승인 → KIS 주문번호 발급 → [🔔 내 알림] 체결함 & 계좌 새로고침 반영'
                 }
             ]
         };
@@ -6643,23 +6630,53 @@ window.UserActivityTracker = UserActivityTracker;
                 value2: `${finalAvg.toLocaleString()}원 · ${(finalAvg * qty).toLocaleString()}원`,
                 onApprove: () => {
                     const acc = loadKisPaperAccount();
-                    const cur = acc.holdings[finalName] || { name: finalName, code: finalCode, qty: 0, avgPrice: 0 };
+                    const cur = acc.holdings[finalName] || { name: finalName, code: finalCode, qty: 0, avgPrice: 0, manualAdded: true };
                     const newQty = cur.qty + qty;
                     const newAvg = Math.round(((cur.qty * cur.avgPrice) + (finalAvg * qty)) / newQty);
-                    acc.holdings[finalName] = { name: finalName, code: finalCode, qty: newQty, avgPrice: newAvg };
+                    acc.holdings[finalName] = { name: finalName, code: finalCode, qty: newQty, avgPrice: newAvg, manualAdded: cur.manualAdded !== false };
                     saveKisPaperAccount(acc);
                     renderAccountManagementView();
                 }
             });
         }
 
+        let lastLocalPortfolioMutationAt = 0;
+
         function removeAccountHoldingDirect(name) {
             const acc = loadKisPaperAccount();
             if (acc.holdings && acc.holdings[name]) {
+                const h = acc.holdings[name];
+                if (!h.manualAdded && h.avgPrice > 0 && h.qty > 0) {
+                    acc.cash = Math.round((acc.cash || 0) + (h.avgPrice * h.qty));
+                }
                 delete acc.holdings[name];
+                lastLocalPortfolioMutationAt = Date.now();
                 saveKisPaperAccount(acc);
                 renderAccountManagementView();
             }
+        }
+
+        let lastAccountRefreshStamp = '';
+
+        async function refreshAccountManagementView() {
+            const btn = document.getElementById('account-refresh-btn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '🔄 갱신 중...';
+            }
+            try {
+                if (Date.now() - lastLocalPortfolioMutationAt > 3000 && window.AuthManager && typeof AuthManager.syncUserPortfolioFromServer === 'function') {
+                    const remote = await AuthManager.syncUserPortfolioFromServer();
+                    if (remote && remote.success && remote.paperAccount && typeof remote.paperAccount.cash === 'number') {
+                        localStorage.setItem(getKisPaperAccountKey(), JSON.stringify(remote.paperAccount));
+                    }
+                }
+                if (typeof refreshTop50FromNaverRealtime === 'function') {
+                    await refreshTop50FromNaverRealtime(false);
+                }
+            } catch (_) {}
+            lastAccountRefreshStamp = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+            renderAccountManagementView();
         }
 
         function renderAccountManagementView() {
@@ -6722,8 +6739,9 @@ window.UserActivityTracker = UserActivityTracker;
                             <div style="font-size:17px; font-weight:800; color:#38bdf8;">💼 내 계좌 관리</div>
                             <div style="font-size:12px; color:#94a3b8; margin-top:2px;">회원: <strong>👤 ${currentUser}</strong> · 예수금과 보유 종목을 직접 설정하거나 모의투자 내역과 자동 연동하여 응급실 정밀 진단을 받을 수 있습니다.</div>
                         </div>
-                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                            <button type="button" class="user-small-btn" onclick="renderAccountManagementView()">🔄 계좌 새로고침</button>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            ${lastAccountRefreshStamp ? `<span style="font-size:11px; color:#00e5a3;">✅ 갱신됨 (${lastAccountRefreshStamp})</span>` : ''}
+                            <button type="button" id="account-refresh-btn" class="user-small-btn" onclick="refreshAccountManagementView()">🔄 계좌 새로고침</button>
                             <button type="button" class="user-small-btn" style="background:#0284c7; color:#fff; border:none;" onclick="switchTab('kis-dart')">🏦 모의투자 탭 열기</button>
                             <button type="button" class="user-small-btn" style="background:#dc2626; color:#fff; border:none;" onclick="switchTab('er')">🚨 응급실 바로가기</button>
                         </div>
@@ -7919,6 +7937,19 @@ window.UserActivityTracker = UserActivityTracker;
 
         const NL_ACTION_REGISTRY = [
             {
+                id: 'refresh_account_now',
+                label: '🔄 내 계좌 새로고침',
+                keywords: ['계좌 새로고침', '잔고 새로고침', '자산 갱신'],
+                run: () => {
+                    if (!requireAuth('내 계좌 새로고침')) {
+                        return { status: 'blocked', message: '계좌 새로고침은 로그인 후 이용할 수 있습니다.' };
+                    }
+                    switchTab('account');
+                    if (typeof refreshAccountManagementView === 'function') refreshAccountManagementView();
+                    return { status: 'changed', message: '내 계좌 잔고와 실시간 시세를 최신으로 갱신했습니다.' };
+                }
+            },
+            {
                 id: 'refresh',
                 label: '🔄 즉시/실시간 새로고침',
                 keywords: ['새로고침', '갱신', '리프레시', '최신화', '업데이트'],
@@ -8021,6 +8052,34 @@ window.UserActivityTracker = UserActivityTracker;
                 label: '📘 주식 입문 가이드',
                 keywords: ['입문 가이드', '주식 입문', '계좌 개설', '용어 정리', '초보 가이드', '가이드'],
                 run: () => runTabAction('guide', '📘 주식 입문 가이드')
+            },
+            {
+                id: 'open_alerts_modal',
+                label: '🔔 내 알림 & 주문 체결함',
+                keywords: ['내 알림', '알림함', '체결함', '알림 열어', '급락 알림'],
+                run: () => {
+                    if (typeof openLocalAlertsModal === 'function') openLocalAlertsModal();
+                    return { status: 'changed', message: '내 알림 & 주문 체결함 팝업을 열었습니다.' };
+                }
+            },
+            {
+                id: 'send_unified_digest',
+                label: '📧 통합 리포트 미리보기/발송',
+                keywords: ['통합 리포트', '브리핑 메일', '성적표 메일', '리포트 발송', '리포트 미리보기'],
+                run: () => {
+                    if (typeof sendUnifiedAccountDigest === 'function') sendUnifiedAccountDigest();
+                    return { status: 'changed', message: '통합 계좌 리포트(브리핑·목표/손절·성적표)를 실행했습니다.' };
+                }
+            },
+            {
+                id: 'open_automation_arch',
+                label: '🤖 자동화 구동방식',
+                keywords: ['자동화 구동', '자동화 방식', 'n8n 구조', 'KIS 연동 방식'],
+                run: () => {
+                    const res = runTabAction('arch', '⚙️ 시스템 작동 방식');
+                    if (typeof archSelectScenario === 'function') archSelectScenario('automation');
+                    return res;
+                }
             },
             {
                 id: 'tab_arch',
@@ -9692,6 +9751,15 @@ window.UserActivityTracker = UserActivityTracker;
                     <button type="button" class="nl-chip-btn" data-cmd="AI 분석 요청해줘">✨ AI 분석 요청</button>
                     <button type="button" class="nl-chip-btn" data-cmd="관심종목 추가해줘">⭐ 관심종목 추가</button>
                     <button type="button" class="nl-chip-btn" data-cmd="모의매수해줘">🏦 바로 모의매수</button>
+                </div>
+            </div>
+            <div>
+                <div class="nl-group-title">🤖 자동화 · 알림 · 리포트</div>
+                <div class="nl-chip-grid">
+                    <button type="button" class="nl-chip-btn" data-cmd="내 알림 열어줘">🔔 내 알림함</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="통합 리포트 미리보기해줘">📧 통합 리포트</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="계좌 새로고침해줘">🔄 계좌 새로고침</button>
+                    <button type="button" class="nl-chip-btn" data-cmd="자동화 구동방식 보여줘">🤖 자동화 구동방식</button>
                 </div>
             </div>
         </div>
