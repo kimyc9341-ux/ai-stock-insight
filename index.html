@@ -2504,6 +2504,359 @@ window.UserActivityTracker = UserActivityTracker;
             filter: brightness(1.1);
         }
 
+        /* 🖥️ 금융 터미널 다크 분위기 + 한 화면 콤팩트 레이아웃 + 호버 애니메이션 + 전 메뉴 톤 통일 */
+        body {
+            background-color: #070b12 !important;
+            color: #f1f5f9;
+            padding: 54px 20px 10px !important;
+        }
+        .container {
+            max-width: 1660px !important;
+        }
+        .top-left-nav {
+            background: rgba(7, 11, 18, 0.94) !important;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+            padding: 6px 18px !important;
+            backdrop-filter: blur(12px);
+        }
+        .index-grid {
+            gap: 8px !important;
+            margin-bottom: 6px !important;
+        }
+        .index-card,
+        .sub-box,
+        .card,
+        .search-section,
+        .report-card,
+        .all-table-box,
+        .account-panel,
+        .dart-box,
+        .ai-analysis-box,
+        .active-menu-header,
+        .side-menu-drawer,
+        .modal-box {
+            background: #0c121c !important;
+            border: 1px solid rgba(148, 163, 184, 0.15) !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+        }
+        .index-card {
+            padding: 7px 12px !important;
+        }
+        .index-val {
+            font-size: 18px !important;
+            font-variant-numeric: tabular-nums;
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .card-price,
+        .table-view td {
+            font-variant-numeric: tabular-nums;
+        }
+        .search-section {
+            padding: 6px 10px !important;
+            margin-bottom: 6px !important;
+        }
+        .search-input {
+            background: #101826 !important;
+            border: 1px solid rgba(148, 163, 184, 0.18) !important;
+            border-radius: 8px !important;
+            padding: 8px 12px !important;
+            font-size: 13.5px !important;
+        }
+        .search-input:focus {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16) !important;
+        }
+        .search-btn,
+        .user-small-btn,
+        .nav-top-btn,
+        .drawer-tab-btn,
+        .home-news-chip,
+        .kis-order-btn-buy,
+        .kis-order-btn-sell {
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease !important;
+        }
+        .search-btn {
+            background: linear-gradient(135deg, #0284c7, #1d4ed8) !important;
+            border: 1px solid rgba(56, 189, 248, 0.35) !important;
+            border-radius: 8px !important;
+            padding: 8px 16px !important;
+            font-size: 13.5px !important;
+        }
+        .user-small-btn,
+        .nav-top-btn {
+            background: #101826 !important;
+            border: 1px solid rgba(148, 163, 184, 0.2) !important;
+            color: #e2e8f0 !important;
+            border-radius: 7px !important;
+        }
+        .drawer-tab-btn {
+            background: #101826 !important;
+            border: 1px solid rgba(148, 163, 184, 0.14) !important;
+            border-radius: 8px !important;
+        }
+        .drawer-tab-btn.active {
+            background: rgba(56, 189, 248, 0.14) !important;
+            border-color: rgba(56, 189, 248, 0.5) !important;
+            color: #38bdf8 !important;
+        }
+        .index-card,
+        .card,
+        .top6-card,
+        .home-news-card {
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease !important;
+        }
+        .index-card:hover,
+        .card:hover,
+        .top6-card:hover,
+        .home-news-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(56, 189, 248, 0.5) !important;
+            background: #121c2c !important;
+            box-shadow: 0 6px 20px rgba(2, 132, 199, 0.14) !important;
+        }
+        .search-btn:hover,
+        .user-small-btn:hover,
+        .nav-top-btn:hover,
+        .drawer-tab-btn:hover,
+        .home-news-chip:hover,
+        .kis-order-btn-buy:hover,
+        .kis-order-btn-sell:hover {
+            transform: translateY(-1px);
+            border-color: rgba(56, 189, 248, 0.55) !important;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.16);
+        }
+        .search-btn:active,
+        .user-small-btn:active,
+        .nav-top-btn:active,
+        .drawer-tab-btn:active,
+        .home-news-chip:active,
+        .top6-card:active,
+        .card:active {
+            transform: translateY(0) scale(0.988);
+        }
+        .table-view tbody tr {
+            transition: background-color 0.15s ease;
+        }
+        .table-view tbody tr:hover {
+            background-color: rgba(56, 189, 248, 0.08) !important;
+        }
+
+        /* Top 6 터미널 콤팩트 카드 스타일 (3행 x 2열, 한 화면 최적화) */
+        .daily-top6-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 6px !important;
+        }
+        @media (max-width: 640px) {
+            .daily-top6-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+        .top6-card {
+            background: #101826;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 9px;
+            padding: 8px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+            overflow: hidden;
+        }
+        .top6-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            padding-bottom: 4px;
+        }
+        .top6-rank-badge {
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #38bdf8;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-right: 4px;
+        }
+        .top6-score-pill {
+            font-size: 10.5px;
+            color: #00e5a3;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+        }
+        .top6-metric-box {
+            background: #090e17;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 6px;
+            padding: 3px 6px;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .top6-btn-detail {
+            flex: 1;
+            padding: 4px 8px;
+            font-size: 11px;
+            background: #0c121c !important;
+            color: #e2e8f0 !important;
+            border: 1px solid rgba(148, 163, 184, 0.22) !important;
+        }
+        .top6-btn-gemini {
+            flex: 1;
+            padding: 4px 8px;
+            font-size: 11px;
+            background: linear-gradient(135deg, #0284c7, #1d4ed8) !important;
+            color: #fff !important;
+            border: 1px solid rgba(56, 189, 248, 0.4) !important;
+        }
+
+        .home-split-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+            gap: 14px;
+            align-items: stretch;
+            margin-top: 6px;
+        }
+        #daily-top2-section {
+            display: flex;
+            flex-direction: column;
+        }
+        #daily-top2-section > .sub-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        #daily-top2-section .daily-top6-grid {
+            flex: 1;
+            align-content: stretch;
+        }
+        .home-news-sidebar {
+            background: linear-gradient(180deg, rgba(12, 18, 28, 0.98), rgba(8, 13, 21, 0.98));
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+        }
+        .home-news-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+        .home-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(0, 229, 163, 0.12);
+            border: 1px solid rgba(0, 229, 163, 0.35);
+            color: #00e5a3;
+            font-size: 10px;
+            font-weight: 800;
+        }
+        .home-news-filters {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+        .home-news-chip {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #101826;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            color: #94a3b8;
+            cursor: pointer;
+        }
+        .home-news-chip.active {
+            background: rgba(56, 189, 248, 0.16);
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+        .home-news-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
+        @media (max-width: 768px) {
+            .home-news-list {
+                grid-template-columns: 1fr;
+            }
+        }
+        .home-news-card {
+            background: #101826;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 8px;
+            padding: 7px 9px;
+            cursor: pointer;
+        }
+        .home-news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10.5px;
+            margin-bottom: 3px;
+        }
+        .home-news-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.35;
+            margin-bottom: 3px;
+        }
+        .home-news-summary {
+            font-size: 11px;
+            color: #94a3b8;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .home-news-card.expanded .home-news-summary {
+            -webkit-line-clamp: unset;
+        }
+        .home-news-footer {
+            margin-top: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            color: #64748b;
+        }
+        .home-news-impact {
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+        .home-news-impact.pos {
+            color: #00e5a3;
+            background: rgba(0, 229, 163, 0.12);
+        }
+        .home-news-impact.neg {
+            color: #ff5c72;
+            background: rgba(255, 92, 114, 0.12);
+        }
+        @media (max-width: 1180px) {
+            .home-split-layout {
+                grid-template-columns: 1fr;
+            }
+            .home-news-sidebar {
+                max-height: 460px;
+            }
+        }
+
         /* 📱 모바일 전용 반응형 최적화 (PC 화면은 그대로 유지) */
         .guide-terms-grid {
             display: grid;
@@ -2699,8 +3052,27 @@ window.UserActivityTracker = UserActivityTracker;
                 </div>
             </div>
 
-            <!-- 3. 루틴 1: 전 종목(4,332개) AI 자동 선별 Top 6 상세 추천 리포트 -->
-            <div id="daily-top2-section" style="margin-top:8px;"></div>
+            <!-- 3. 루틴 1: 전 종목(4,332개) AI 자동 선별 Top 6 + 우측 실시간 시장 뉴스 -->
+            <div class="home-split-layout">
+                <div id="daily-top2-section" style="min-width:0;"></div>
+                <aside class="home-news-sidebar" aria-label="실시간 시장 뉴스">
+                    <div class="home-news-header">
+                        <div style="display:flex; align-items:center; gap:7px;">
+                            <strong style="font-size:14px; color:#f8fafc;">📰 실시간 시장 뉴스</strong>
+                            <span class="home-live-pill"><span class="live-dot"></span>LIVE</span>
+                        </div>
+                        <button type="button" class="user-small-btn" style="padding:2px 8px; font-size:11px;" onclick="refreshHomeLiveNews()">↻ 갱신</button>
+                    </div>
+                    <div class="home-news-filters" id="home-news-filters">
+                        <button type="button" class="home-news-chip active" onclick="filterHomeLiveNews('ALL', this)">전체</button>
+                        <button type="button" class="home-news-chip" onclick="filterHomeLiveNews('증시', this)">증시</button>
+                        <button type="button" class="home-news-chip" onclick="filterHomeLiveNews('AI·반도체', this)">AI·반도체</button>
+                        <button type="button" class="home-news-chip" onclick="filterHomeLiveNews('거시경제', this)">거시경제</button>
+                    </div>
+                    <div id="home-live-news-list" class="home-news-list"></div>
+                    <div id="home-news-updated" style="margin-top:auto; padding-top:8px; font-size:10.5px; color:#64748b; text-align:right;">카드 클릭 시 전체 요약 펼치기</div>
+                </aside>
+            </div>
         </div>
 
         <!-- 5개 메뉴 선택 시 상단에 표시되는 와이드 화면 헤더 -->
@@ -3280,12 +3652,15 @@ window.UserActivityTracker = UserActivityTracker;
                 renderLeadStocks6();
                 renderRiskStocks6();
                 renderDailyTop2Report();
+                renderHomeLiveNews();
                 renderKospiTop50();
                 renderFavorites();
                 updateFavCount();
                 renderDailyTop2Report();
                 setTimeout(() => refreshTop50FromNaverRealtime(true), 100);
                 setInterval(() => refreshTop50FromNaverRealtime(true), 10000);
+                setTimeout(() => fetchHomeLiveMarketNews(), 350);
+                setInterval(() => fetchHomeLiveMarketNews(), 60000);
             } catch (err) {
                 console.error("데이터 로드 실패:", err);
                 document.getElementById('last-updated').innerText = "오프라인 모드";
@@ -3453,78 +3828,232 @@ window.UserActivityTracker = UserActivityTracker;
                     : `현재가 부근 <strong>1차 분할 매수 후 직전 저점 이탈 여부</strong>를 기준선으로 삼는 전략이 유효합니다.`;
 
                 return `
-                    <div style="background:#0f172a; border:1px solid rgba(56,189,248,0.4); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:7px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; border-bottom:1px solid rgba(148,163,184,0.16); padding-bottom:6px;">
-                            <div style="min-width:0;">
-                                <span style="background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; font-size:10px; font-weight:800; padding:2px 6px; border-radius:999px; margin-right:4px;">AI #${idx + 1}</span>
-                                <span style="font-size:10.5px; color:#34d399; font-weight:700;">${aiScore}점</span>
-                                <div style="margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                    <strong style="font-size:14.5px; color:#f8fafc;">${st.name}</strong>
-                                    <span style="font-size:11px; color:#94a3b8; margin-left:3px;">${st.code}</span>
-                                </div>
+                    <div class="top6-card">
+                        <div class="top6-card-head">
+                            <div style="min-width:0; display:flex; align-items:center; gap:5px; overflow:hidden;">
+                                <span class="top6-rank-badge">#${idx + 1}</span>
+                                <span class="top6-score-pill">${aiScore}점</span>
+                                <strong style="font-size:13.5px; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${st.name}</strong>
+                                <span style="font-size:10.5px; color:#64748b; flex-shrink:0;">${st.code}</span>
                             </div>
-                            <div style="text-align:right; flex-shrink:0;">
-                                <div style="font-size:14.5px; font-weight:800; color:#f8fafc;">${st.price}원</div>
-                                <div class="${colorClass}" style="font-size:11.5px; font-weight:700;">${st.sign} ${rate.toFixed(2)}%</div>
+                            <div style="text-align:right; flex-shrink:0; font-variant-numeric:tabular-nums; display:flex; align-items:baseline; gap:5px;">
+                                <span style="font-size:13.5px; font-weight:800; color:#f8fafc;">${st.price}원</span>
+                                <span class="${colorClass}" style="font-size:11px; font-weight:700;">${st.sign} ${rate.toFixed(2)}%</span>
                             </div>
                         </div>
 
-                        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px;">
-                            <div style="background:#1e293b; border-radius:6px; padding:4px 6px;">
-                                <div style="font-size:10px; color:#94a3b8;">시총</div>
-                                <div style="font-size:11px; font-weight:700; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${mcapDisplay}</div>
+                        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; font-variant-numeric:tabular-nums;">
+                            <div class="top6-metric-box">
+                                <span style="font-size:10px; color:#64748b;">시총 </span>
+                                <span style="font-size:11px; font-weight:700; color:#e2e8f0;">${mcapDisplay}</span>
                             </div>
-                            <div style="background:#1e293b; border-radius:6px; padding:4px 6px;">
-                                <div style="font-size:10px; color:#94a3b8;">거래대금</div>
-                                <div style="font-size:11px; font-weight:700; color:#fbbf24; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${tvDisplay}</div>
+                            <div class="top6-metric-box">
+                                <span style="font-size:10px; color:#64748b;">거래 </span>
+                                <span style="font-size:11px; font-weight:700; color:#fbbf24;">${tvDisplay}</span>
                             </div>
-                            <div style="background:#1e293b; border-radius:6px; padding:4px 6px;">
-                                <div style="font-size:10px; color:#94a3b8;">순위</div>
-                                <div style="font-size:11px; font-weight:700; color:#38bdf8;">${rank < 999 ? `#${rank}위` : marketLabel}</div>
+                            <div class="top6-metric-box">
+                                <span style="font-size:10px; color:#64748b;">순위 </span>
+                                <span style="font-size:11px; font-weight:700; color:#38bdf8;">${rank < 999 ? `#${rank}위` : marketLabel}</span>
                             </div>
                         </div>
 
-                        <div style="font-size:11.5px; color:#cbd5e1; line-height:1.4;">
-                            ${disc ? `<span style="color:#34d399; font-weight:700;">[${disc.category}]</span> ` : ''}${rate >= 3 ? `거래대금 유입(${tvDisplay}) · 상승 모멘텀 강세` : `시총·거래대금 상위 안정 수급 구간`}
+                        <div style="font-size:11px; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            ${disc ? `<span style="color:#00e5a3; font-weight:700;">[${disc.category}]</span> ` : ''}${rate >= 3 ? `거래대금 유입(${tvDisplay}) · 상승 모멘텀 강세` : `시총·거래대금 상위 안정 수급 구간`}
                         </div>
 
-                        <details style="font-size:11.5px; color:#cbd5e1;" ${openTop6Codes.has(st.code) ? 'open' : ''} ontoggle="toggleTop6Detail('${st.code}', this.open)">
+                        <details style="width:100%; display:block; font-size:11px; color:#cbd5e1;" ${openTop6Codes.has(st.code) ? 'open' : ''} ontoggle="toggleTop6Detail('${st.code}', this.open)">
                             <summary style="cursor:pointer; color:#38bdf8; font-weight:700; user-select:none;">상세 3단 분석 펼치기 ▾</summary>
-                            <div style="display:flex; flex-direction:column; gap:5px; margin-top:6px; line-height:1.45;">
-                                <div style="background:rgba(30,41,59,0.55); border-left:3px solid #38bdf8; padding:5px 7px; border-radius:0 6px 6px 0;">
+                            <div style="display:flex; flex-direction:column; gap:4px; margin-top:5px; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere;">
+                                <div style="background:rgba(16,24,38,0.85); border-left:3px solid #38bdf8; padding:4px 7px; border-radius:0 5px 5px 0;">
                                     <strong style="color:#38bdf8;">1. 수급·모멘텀:</strong> ${momentumNote}
                                 </div>
-                                <div style="background:rgba(30,41,59,0.55); border-left:3px solid #4ade80; padding:5px 7px; border-radius:0 6px 6px 0;">
-                                    <strong style="color:#4ade80;">2. 재무·밸류:</strong> ${financeNote}
+                                <div style="background:rgba(16,24,38,0.85); border-left:3px solid #00e5a3; padding:4px 7px; border-radius:0 5px 5px 0;">
+                                    <strong style="color:#00e5a3;">2. 재무·밸류:</strong> ${financeNote}
                                 </div>
-                                <div style="background:rgba(30,41,59,0.55); border-left:3px solid #fbbf24; padding:5px 7px; border-radius:0 6px 6px 0;">
+                                <div style="background:rgba(16,24,38,0.85); border-left:3px solid #fbbf24; padding:4px 7px; border-radius:0 5px 5px 0;">
                                     <strong style="color:#fbbf24;">3. 공시·대응:</strong> ${disc ? `<span style="color:#a7f3d0;">[${disc.category}]</span> ` : ''}${strategyNote}
                                 </div>
                             </div>
                         </details>
 
                         <div style="display:flex; gap:6px; margin-top:auto;">
-                            <button type="button" class="user-small-btn" style="flex:1; padding:5px 8px; font-size:11.5px; background:#1e293b; color:#e2e8f0; border:1px solid #334155;" onclick="selectStock('${safeName}')">📊 상세 리포트</button>
-                            <button type="button" class="user-small-btn" style="flex:1; padding:5px 8px; font-size:11.5px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none;" onclick="selectStock('${safeName}'); setTimeout(() => { if (typeof runServerGeminiAnalysis === 'function') runServerGeminiAnalysis(); }, 180);">✨ Gemini 분석</button>
+                            <button type="button" class="user-small-btn top6-btn-detail" onclick="selectStock('${safeName}')">📊 상세 리포트</button>
+                            <button type="button" class="user-small-btn top6-btn-gemini" onclick="selectStock('${safeName}'); setTimeout(() => { if (typeof runServerGeminiAnalysis === 'function') runServerGeminiAnalysis(); }, 180);">✨ Gemini 분석</button>
                         </div>
                     </div>
                 `;
             }).join('');
 
             box.innerHTML = `
-                <div class="sub-box" style="border-color:rgba(56,189,248,0.45);">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <div class="sub-box" style="padding:8px 11px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
                         <div>
-                            <strong style="font-size:16px; color:#38bdf8;">🏆 오늘의 AI 자동 선정 Top 6 리서치 리포트</strong>
-                            <span style="font-size:12px; color:#94a3b8; margin-left:6px;">전체 ${poolLen.toLocaleString()}개 종목 스캔 완료 (${nowTime} 기준)</span>
+                            <strong style="font-size:13.5px; color:#38bdf8;">🏆 오늘의 AI 자동 선정 Top 6 리서치 리포트</strong>
+                            <span style="font-size:11px; color:#64748b; margin-left:5px;">전체 ${poolLen.toLocaleString()}개 스캔 (${nowTime})</span>
                         </div>
-                        <button type="button" class="user-small-btn" onclick="renderDailyTop2Report()">🔄 Top 6 다시 선정</button>
+                        <button type="button" class="user-small-btn" style="font-size:11px; padding:3px 9px;" onclick="renderDailyTop2Report()">🔄 Top 6 다시 선정</button>
                     </div>
                     <div class="daily-top6-grid">
                         ${cardsHtml}
                     </div>
                 </div>
             `;
+        }
+
+        const HOME_MARKET_NEWS = [
+            {
+                cat: '증시',
+                time: '방금 전',
+                title: '코스피, 외국인·기관 동반 매수세에 대형주 중심 강세 흐름',
+                summary: '외국인과 기관 투자자의 동반 순매수가 유입되면서 반도체·자동차 등 시가총액 상위 종목을 중심으로 지수 하단이 견조하게 지지되고 있습니다.',
+                source: '연합뉴스',
+                impact: '강세 요인',
+                pos: true
+            },
+            {
+                cat: 'AI·반도체',
+                time: '15분 전',
+                title: 'AI 반도체 수요 급증, HBM 및 후공정 장비 밸류체인 수혜 전망',
+                summary: '글로벌 빅테크 기업들의 AI 서버 증설이 이어지면서 고대역폭메모리(HBM)와 패키징 장비 업체들의 실적 가시성이 높아지고 있습니다.',
+                source: '한국경제',
+                impact: '섹터 모멘텀',
+                pos: true
+            },
+            {
+                cat: '거시경제',
+                time: '35분 전',
+                title: '원·달러 환율 안정 흐름… 외국인 수급 부담 완화 기대',
+                summary: '미국 금리 인하 기대감과 국내 수출 호조가 맞물리며 환율 변동성이 진정되는 모습을 보여 외국인 자금 유입 여건이 개선되고 있습니다.',
+                source: '매일경제',
+                impact: '수급 우호',
+                pos: true
+            },
+            {
+                cat: '증시',
+                time: '1시간 전',
+                title: '전기차·배터리 및 신재생 에너지 테마 장중 순환매 유입',
+                summary: '유럽 시장 공략 본격화 소식과 저가 매수세가 맞물리며 2차전지·소재 관련주에 거래대금이 집중되고 있습니다.',
+                source: '서울경제',
+                impact: '변동성 확대',
+                pos: true
+            },
+            {
+                cat: 'AI·반도체',
+                time: '2시간 전',
+                title: '단기 급등 업종 차익 실현 매물 출회… 실적 기반 선별 대응 필요',
+                summary: '최근 단기 상승폭이 컸던 일부 종목에서는 차익 실현 매물이 출회되고 있어 거래대금과 분기 실적 개선 여부를 함께 점검해야 합니다.',
+                source: '이데일리',
+                impact: '단기 경계',
+                pos: false
+            }
+        ];
+        let currentHomeNewsCategory = 'ALL';
+        let liveMarketNewsCache = [];
+        let isLiveNewsLoadedFromApi = false;
+
+        function classifyMarketNews(title) {
+            if (/반도체|HBM|AI|엔비디아|파운드리|메모리|칩/i.test(title)) return 'AI·반도체';
+            if (/금리|환율|달러|연준|물가|수출|경기|FOMC|한은/i.test(title)) return '거시경제';
+            return '증시';
+        }
+
+        function formatNaverNewsTime(rawDt) {
+            const s = String(rawDt || '');
+            if (/^\d{12}/.test(s)) return `${s.slice(8, 10)}:${s.slice(10, 12)}`;
+            return s || '실시간';
+        }
+
+        async function fetchHomeLiveMarketNews() {
+            const stampEl = document.getElementById('home-news-updated');
+            const seedStocks = [
+                { code: '005930', name: '삼성전자' },
+                { code: '000660', name: 'SK하이닉스' },
+                { code: '005380', name: '현대차' },
+                { code: '035420', name: 'NAVER' },
+                { code: '247540', name: '에코프로비엠' }
+            ];
+            if (typeof fetchJsonViaApi !== 'function') {
+                renderHomeLiveNews();
+                return;
+            }
+            try {
+                const results = await Promise.allSettled(
+                    seedStocks.map(s => fetchJsonViaApi(`https://m.stock.naver.com/api/news/stock/${s.code}?pageSize=3`))
+                );
+                const seen = new Set();
+                const collected = [];
+                results.forEach((res, idx) => {
+                    if (res.status !== 'fulfilled' || !Array.isArray(res.value)) return;
+                    const stockName = seedStocks[idx].name;
+                    res.value.forEach(group => {
+                        (group.items || []).forEach(sub => {
+                            const rawTitle = (sub.titleFull || sub.title || '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+                            if (!rawTitle || seen.has(rawTitle)) return;
+                            seen.add(rawTitle);
+                            const body = (sub.body || '').replace(/<[^>]+>/g, '').trim();
+                            collected.push({
+                                cat: classifyMarketNews(rawTitle),
+                                time: formatNaverNewsTime(sub.datetime),
+                                title: rawTitle,
+                                summary: body || `${stockName} 관련 네이버 증권 실시간 속보입니다.`,
+                                source: sub.officeName || '네이버 증권',
+                                impact: /상승|강세|호조|급등|수주|개선|돌파/.test(rawTitle) ? '긍정 모멘텀' : (/하락|약세|우려|급락|적자/.test(rawTitle) ? '변동성 경계' : stockName),
+                                pos: !/하락|약세|우려|급락|적자/.test(rawTitle)
+                            });
+                        });
+                    });
+                });
+
+                if (collected.length > 0) {
+                    liveMarketNewsCache = collected.slice(0, 8);
+                    isLiveNewsLoadedFromApi = true;
+                    if (stampEl) {
+                        stampEl.innerHTML = `<span style="color:#00e5a3;">● 네이버 증권 실시간 수신</span> (${new Date().toLocaleTimeString('ko-KR', { hour12: false })})`;
+                    }
+                } else if (stampEl) {
+                    stampEl.textContent = '로컬 백업 뉴스 표시 중 (카드 클릭 시 펼치기)';
+                }
+            } catch (_) {
+                if (stampEl) stampEl.textContent = '오프라인 백업 뉴스 표시 중';
+            }
+            renderHomeLiveNews();
+        }
+
+        function renderHomeLiveNews() {
+            const listEl = document.getElementById('home-live-news-list');
+            if (!listEl) return;
+
+            const sourceList = (isLiveNewsLoadedFromApi && liveMarketNewsCache.length > 0)
+                ? liveMarketNewsCache
+                : HOME_MARKET_NEWS;
+            const filtered = sourceList.filter(n => currentHomeNewsCategory === 'ALL' || n.cat === currentHomeNewsCategory);
+            listEl.innerHTML = filtered.map(n => `
+                <article class="home-news-card" onclick="this.classList.toggle('expanded')">
+                    <div class="home-news-meta">
+                        <span style="color:#38bdf8; font-weight:700;">${n.cat}</span>
+                        <span style="color:#64748b;">🕒 ${n.time}</span>
+                    </div>
+                    <div class="home-news-title">${n.title}</div>
+                    <div class="home-news-summary">${n.summary}</div>
+                    <div class="home-news-footer">
+                        <span>${n.source}</span>
+                        <span class="home-news-impact ${n.pos ? 'pos' : 'neg'}">${n.impact}</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function filterHomeLiveNews(cat, btnEl) {
+            currentHomeNewsCategory = cat || 'ALL';
+            document.querySelectorAll('#home-news-filters .home-news-chip').forEach(c => c.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderHomeLiveNews();
+        }
+
+        function refreshHomeLiveNews() {
+            const stampEl = document.getElementById('home-news-updated');
+            if (stampEl) stampEl.textContent = '🔄 네이버 증권 실시간 뉴스 수신 중...';
+            fetchHomeLiveMarketNews();
         }
 
         const DEFAULT_RISK_STOCKS_6 = [
@@ -3865,6 +4394,7 @@ window.UserActivityTracker = UserActivityTracker;
                 renderLeadStocks6();
                 renderRiskStocks6();
                 renderDailyTop2Report();
+                renderHomeLiveNews();
                 renderKospiTop50();
 
                 // 내 관심 종목 탭 입력창에 포커스가 없을 때만 재렌더링
@@ -5890,6 +6420,9 @@ window.UserActivityTracker = UserActivityTracker;
         }
 
         async function fetchJsonViaApi(targetUrl) {
+            if (localStorage.getItem('cpr_mcp_enabled') === 'false' || (typeof isMcpServerEnabled === 'function' && !isMcpServerEnabled('stock-cpr'))) {
+                throw new Error('MCP_STOCK_CPR_DISABLED');
+            }
             if (window.AuthManager && !AuthManager.canUseExternalQuery()) {
                 throw new Error('EXTERNAL_QUERY_BLOCKED');
             }
@@ -5914,6 +6447,10 @@ window.UserActivityTracker = UserActivityTracker;
 
         async function runServerGeminiAnalysis() {
             if (!currentReportStockName) return;
+            if (localStorage.getItem('cpr_mcp_enabled') === 'false') {
+                alert('🔴 [MCP 연동 OFF]\n보안통제실에서 MCP·외부 실시간 분석 연동이 비활성화되어 있습니다.');
+                return;
+            }
             if (window.AuthManager && !AuthManager.canUseApiKey()) {
                 alert('🚫 [API 키 제어 차단]\n관리자에 의해 현재 계정의 Gemini AI 분석 API 권한이 정지되었습니다.');
                 return;
@@ -7311,8 +7848,101 @@ window.UserActivityTracker = UserActivityTracker;
             }
         }
 
+        const MCP_SERVERS_CATALOG = [
+            { id: 'stock-cpr', icon: '📈', name: 'stock-cpr', desc: '실시간 주식 시세·시장 요약 및 뉴스 연동' },
+            { id: 'supabase', icon: '🗄️', name: 'supabase', desc: '원격 회원·감사로그 DB 동기화 (Read-Only)' },
+            { id: 'playwright', icon: '🎭', name: 'playwright', desc: '웹 브라우저 자동화 및 화면 점검' },
+            { id: 'figma', icon: '🎨', name: 'figma', desc: 'Figma 디자인 시안·컴포넌트 조회' },
+            { id: 'context7', icon: '📚', name: 'context7', desc: '라이브러리 공식 문서 및 AI 컨텍스트 보조' }
+        ];
+
+        function getMcpServersState() {
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem('cpr_mcp_servers_state') || '{}') || {};
+            } catch (_) {}
+            const globalOff = localStorage.getItem('cpr_mcp_enabled') === 'false';
+            const state = {};
+            MCP_SERVERS_CATALOG.forEach(s => {
+                state[s.id] = globalOff ? false : (saved[s.id] !== false);
+            });
+            return state;
+        }
+
+        function isMcpServerEnabled(serverId) {
+            const st = getMcpServersState();
+            return st[serverId] !== false;
+        }
+
+        function toggleSingleMcpServer(serverId) {
+            const state = getMcpServersState();
+            state[serverId] = !state[serverId];
+            localStorage.setItem('cpr_mcp_servers_state', JSON.stringify(state));
+            const anyOn = Object.values(state).some(Boolean);
+            localStorage.setItem('cpr_mcp_enabled', anyOn ? 'true' : 'false');
+            renderAdminMcpSwitch();
+            if (window.AuthManager && typeof AuthManager.appendAuditLog === 'function') {
+                AuthManager.appendAuditLog('ADMIN_MCP_TOGGLE', `MCP [${serverId}] ${state[serverId] ? 'ON' : 'OFF'} 전환`);
+            }
+        }
+
+        function renderAdminMcpSwitch() {
+            const state = getMcpServersState();
+            const onCount = MCP_SERVERS_CATALOG.filter(s => state[s.id]).length;
+            const btn = document.getElementById('admin-mcp-toggle-btn');
+            if (btn) {
+                if (onCount === MCP_SERVERS_CATALOG.length) {
+                    btn.innerHTML = `🟢 MCP 전체 ON (${onCount}/5)`;
+                    btn.style.background = 'rgba(0,229,163,0.14)';
+                    btn.style.color = '#00e5a3';
+                    btn.style.borderColor = 'rgba(0,229,163,0.4)';
+                } else if (onCount === 0) {
+                    btn.innerHTML = '🔴 MCP 전체 OFF (0/5)';
+                    btn.style.background = 'rgba(255,92,114,0.14)';
+                    btn.style.color = '#ff5c72';
+                    btn.style.borderColor = 'rgba(255,92,114,0.4)';
+                } else {
+                    btn.innerHTML = `🟡 MCP 일부 가동 (${onCount}/5)`;
+                    btn.style.background = 'rgba(251,191,36,0.14)';
+                    btn.style.color = '#fbbf24';
+                    btn.style.borderColor = 'rgba(251,191,36,0.4)';
+                }
+            }
+
+            const grid = document.getElementById('admin-mcp-server-grid');
+            if (grid) {
+                grid.innerHTML = MCP_SERVERS_CATALOG.map(s => {
+                    const isOn = state[s.id];
+                    return `
+                        <div style="background:#0c121c; border:1px solid ${isOn ? 'rgba(0,229,163,0.35)' : 'rgba(255,92,114,0.3)'}; border-radius:9px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; justify-content:space-between;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                <span style="font-size:12.5px; font-weight:800; color:#f8fafc;">${s.icon} ${s.name}</span>
+                                <button type="button" class="user-small-btn" style="padding:3px 9px; font-size:10.5px; font-weight:800; background:${isOn ? 'rgba(0,229,163,0.16)' : 'rgba(255,92,114,0.16)'}; color:${isOn ? '#00e5a3' : '#ff5c72'}; border:1px solid ${isOn ? 'rgba(0,229,163,0.45)' : 'rgba(255,92,114,0.45)'};" onclick="toggleSingleMcpServer('${s.id}')">${isOn ? 'ON' : 'OFF'}</button>
+                            </div>
+                            <div style="font-size:11px; color:#94a3b8; line-height:1.35;">${s.desc}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function toggleAdminMcpSwitch() {
+            const state = getMcpServersState();
+            const allOn = MCP_SERVERS_CATALOG.every(s => state[s.id]);
+            const nextVal = !allOn;
+            const nextState = {};
+            MCP_SERVERS_CATALOG.forEach(s => { nextState[s.id] = nextVal; });
+            localStorage.setItem('cpr_mcp_servers_state', JSON.stringify(nextState));
+            localStorage.setItem('cpr_mcp_enabled', nextVal ? 'true' : 'false');
+            renderAdminMcpSwitch();
+            if (window.AuthManager && typeof AuthManager.appendAuditLog === 'function') {
+                AuthManager.appendAuditLog('ADMIN_MCP_TOGGLE', `보안통제실 전체 MCP 연동 ${nextVal ? 'ON' : 'OFF'} 전환`);
+            }
+        }
+
         async function openAdminModal() {
             renderAdminPanel();
+            renderAdminMcpSwitch();
             refreshAccountActivitySummary(false);
             document.getElementById('admin-modal').style.display = 'flex';
             runAdminSelfHealingCheck();
@@ -8013,7 +8643,8 @@ window.UserActivityTracker = UserActivityTracker;
                     <span style="font-size:11px; background:rgba(187,134,252,0.15); border:1px solid rgba(187,134,252,0.4); padding:3px 10px; border-radius:12px; color:#d1b3ff;">RLS & Audit Guard</span>
                     <span id="admin-backend-status" style="font-size:11px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.2); padding:3px 10px; border-radius:12px; color:#aaa;">로컬 모드</span>
                 </h3>
-                <div style="display:flex; align-items:center; gap:10px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="admin-mcp-toggle-btn" class="user-small-btn" style="padding:5px 11px; font-size:11.5px; background:rgba(0,229,163,0.14); color:#00e5a3; border:1px solid rgba(0,229,163,0.4); font-weight:700;" onclick="toggleAdminMcpSwitch()">🟢 MCP 연동 ON</button>
                     <button type="button" class="user-small-btn" style="padding:5px 10px; font-size:11.5px; background:rgba(0,188,212,0.18); color:#80deea; border:1px solid rgba(0,188,212,0.4);" onclick="configureRenderBackend()">🔌 Render/Supabase 연결</button>
                     <span style="cursor:pointer; font-size:24px; color:#aaa;" onclick="closeAdminModal()">✕</span>
                 </div>
