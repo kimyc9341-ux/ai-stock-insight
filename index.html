@@ -6489,11 +6489,12 @@ window.UserActivityTracker = UserActivityTracker;
         function renderAccountDailyBriefing(acc, holdingDetails, worstHolding) {
             const box = document.getElementById('account-daily-briefing-box');
             if (!box) return;
+            const digestBtnLabel = (typeof isLocalBoxHost === 'function' && isLocalBoxHost()) ? '📧 통합 리포트 메일 발송' : '📋 통합 리포트 미리보기';
             if (!holdingDetails || holdingDetails.length === 0) {
                 box.innerHTML = `
                     <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:12px; font-size:12.5px; color:#cbd5e1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                         <div><strong style="color:#38bdf8;">📌 오늘의 내 계좌 브리핑:</strong> 현재 현금 100%(${acc.cash.toLocaleString()}원) 상태입니다. 홈 화면의 <strong>AI Top 6 추천</strong>이나 <strong>모의투자</strong>에서 첫 종목을 추가해 보세요.</div>
-                        <button type="button" class="user-small-btn" style="background:rgba(0,229,163,0.14); color:#00e5a3; border:1px solid rgba(0,229,163,0.4);" onclick="sendUnifiedAccountDigest()">📧 통합 리포트 메일 확인</button>
+                        <button type="button" class="user-small-btn" style="background:rgba(0,229,163,0.14); color:#00e5a3; border:1px solid rgba(0,229,163,0.4);" onclick="sendUnifiedAccountDigest()">${digestBtnLabel}</button>
                     </div>
                 `;
                 return;
@@ -6524,7 +6525,7 @@ window.UserActivityTracker = UserActivityTracker;
                         ${disc ? `<div style="color:#94a3b8; font-size:12px;">📢 핵심 공시(${topHolding.name}): ${disc.note || disc.impact}</div>` : ''}
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button type="button" class="user-small-btn" style="background:rgba(0,229,163,0.14); color:#00e5a3; border:1px solid rgba(0,229,163,0.4);" onclick="sendUnifiedAccountDigest()">📧 통합 리포트 메일 발송</button>
+                        <button type="button" class="user-small-btn" style="background:rgba(0,229,163,0.14); color:#00e5a3; border:1px solid rgba(0,229,163,0.4);" onclick="sendUnifiedAccountDigest()">${digestBtnLabel}</button>
                         ${erActionBtn}
                     </div>
                 </div>
