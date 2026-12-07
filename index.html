@@ -4333,8 +4333,39 @@ window.UserActivityTracker = UserActivityTracker;
                 return;
             }
             if (!isLocalBoxHost()) {
-                box.style.display = 'none';
-                box.innerHTML = '';
+                box.style.display = 'block';
+                const acc = (typeof loadKisPaperAccount === 'function') ? loadKisPaperAccount() : { holdings: {} };
+                const watchNames = Array.from(new Set([
+                    ...Object.keys((acc && acc.holdings) || {}),
+                    ...(Array.isArray(favorites) ? favorites : []),
+                    '삼성전자'
+                ]));
+                const crashItems = [];
+                watchNames.forEach((name, idx) => {
+                    const live = (typeof getLiveNumericPrice === 'function') ? getLiveNumericPrice(name) : null;
+                    if (live && typeof live.rate === 'number' && live.rate <= -5) {
+                        crashItems.push({
+                            no: `WEB-${idx + 1}`,
+                            name,
+                            rate: live.rate.toFixed(2),
+                            price: Number(live.price || 0).toLocaleString()
+                        });
+                    }
+                });
+                box.innerHTML = crashItems.length === 0
+                    ? `<div class="sub-box" style="padding:12px 14px; font-size:12.5px; color:#94a3b8;">🔔 현재 보유·관심 종목 중 <strong>-5% 이상 급락</strong>이 감지된 항목이 없습니다. (로컬 8808 우편함 연동은 PC <code>localhost:8808</code> 에서 동작합니다.)</div>`
+                    : `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:8px;">
+                        ${crashItems.map(it => `
+                            <div style="background:#101826; border:1px solid rgba(251,191,36,0.35); border-radius:9px; padding:10px 12px; font-size:12px; display:flex; flex-direction:column; gap:6px;">
+                                <div style="display:flex; justify-content:space-between;">
+                                    <strong style="color:#fbbf24;">[${it.no}] 급락 감지</strong>
+                                    <span style="color:#ff5c72; font-weight:800;">${it.rate}%</span>
+                                </div>
+                                <div style="color:#f8fafc; font-weight:700;">${it.name} (${it.price}원)</div>
+                                <button type="button" class="user-small-btn" style="padding:5px 10px; font-size:11px; background:rgba(0,229,163,0.14); color:#00e5a3; border:1px solid rgba(0,229,163,0.4);" onclick="approveAndBuyFromAlert('${it.no}', '${it.name.replace(/'/g, "\\'")}')">🏦 승인 후 1주 모의매수</button>
+                            </div>
+                        `).join('')}
+                    </div>`;
                 return;
             }
 
@@ -8177,6 +8208,8 @@ window.UserActivityTracker = UserActivityTracker;
                 authBtn.style.background = 'linear-gradient(135deg, #d32f2f, #b71c1c)';
                 authBtn.onclick = handleLogout;
                 profileBtn.style.display = user.isReviewer ? 'none' : 'inline-block';
+                const topAlertBtn = document.getElementById('top-local-alerts-btn');
+                if (topAlertBtn) topAlertBtn.style.display = 'inline-flex';
 
                 // 최고관리자이거나, 보안통제실 권한이 부여된 심사용 계정이면 통제실 노출
                 if (user.role === 'admin' || user.canAccessAdminPanel) {
@@ -8201,6 +8234,8 @@ window.UserActivityTracker = UserActivityTracker;
                     }
                 }).catch(() => {});
             } else {
+                const topAlertBtn = document.getElementById('top-local-alerts-btn');
+                if (topAlertBtn) topAlertBtn.style.display = (isLocalBoxHost() || window.location.protocol === 'file:') ? 'inline-flex' : 'none';
                 statusText.innerHTML = '<span style="color:#aaa;">게스트 접속 모드</span>';
                 authBtn.innerHTML = '🔑 로그인 / 회원가입';
                 authBtn.style.background = 'linear-gradient(135deg, #3f51b5, #1a237e)';
