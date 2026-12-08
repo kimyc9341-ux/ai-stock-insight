@@ -117,7 +117,7 @@ const AuthManager = (() => {
                 {
                     id: 'usr-admin',
                     username: 'admin',
-                    password: '1234',
+                    password: '', // 서버 인증 전용 (클라이언트 노출 금지)
                     name: '최고 관리자',
                     birthdate: '1990-01-01',
                     phone: '010-0000-0000',
@@ -144,11 +144,11 @@ const AuthManager = (() => {
             }
         }
 
-        // 심사용 계정 기본 목록 (admin2 / 5678)
+        // 심사용 계정 기본 목록 (서버 인증 전용)
         const defaultReviewAccounts = [
             {
                 username: 'admin2',
-                password: '5678',
+                password: '', // 서버 인증 전용 (클라이언트 노출 금지)
                 name: '심사 담당자',
                 note: '심사용 공식 계정',
                 isActive: true,
