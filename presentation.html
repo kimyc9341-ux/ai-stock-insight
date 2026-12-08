@@ -22,34 +22,21 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, sans-serif; }
         body {
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
+            background: var(--bg); color: var(--text); min-height: 100vh;
+            display: flex; flex-direction: column; overflow-x: hidden;
         }
         .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 22px;
-            background: rgba(11, 15, 25, 0.92);
-            border-bottom: 1px solid var(--border);
-            gap: 10px;
-            flex-wrap: wrap;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 22px; background: rgba(11, 15, 25, 0.92);
+            border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap;
         }
-        body.embed-mode .topbar,
-        body.embed-mode .bottom-controls {
-            display: none !important;
-        }
+        body.embed-mode .topbar, body.embed-mode .bottom-controls { display: none !important; }
         .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
         .pill {
             font-size: 11px; font-weight: 700; color: var(--sky);
             background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
             padding: 3px 10px; border-radius: 999px;
         }
-        .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .btn {
             background: var(--card); color: var(--text); border: 1px solid var(--border);
             padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
@@ -59,26 +46,12 @@
         .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
         .btn-primary:hover { filter: brightness(1.1); color: #fff; }
 
-        .stage {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
+        .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px; }
         .slide {
-            display: none;
-            width: 100%;
-            max-width: 1120px;
-            min-height: 580px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 36px 42px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-            position: relative;
-            overflow: hidden;
-            animation: fadeIn 0.28s ease;
+            display: none; width: 100%; max-width: 1140px; min-height: 590px;
+            background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+            padding: 32px 38px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            position: relative; overflow: hidden; animation: fadeIn 0.28s ease;
         }
         .slide.active { display: flex; flex-direction: column; justify-content: space-between; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -91,61 +64,60 @@
             position: absolute; bottom: -140px; left: -120px; width: 380px; height: 380px;
             border-radius: 50%; background: radial-gradient(circle, rgba(168, 85, 247, 0.14), transparent 70%); pointer-events: none;
         }
-
         .slide-kicker {
             display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px;
             color: var(--sky); background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
             padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
         }
         h1.hero {
-            font-family: 'Do Hyeon', sans-serif;
-            font-size: clamp(36px, 5vw, 56px);
+            font-family: 'Do Hyeon', sans-serif; font-size: clamp(36px, 5vw, 56px);
             background: linear-gradient(135deg, #fff 15%, #38bdf8 55%, #a855f7 95%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            margin: 12px 0;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 12px 0;
         }
-        h2.title { font-size: clamp(22px, 3vw, 30px); font-weight: 800; color: #fff; margin-bottom: 6px; }
-        .subtitle { font-size: 14.5px; color: var(--muted); margin-bottom: 22px; }
+        h2.title { font-size: clamp(22px, 3vw, 29px); font-weight: 800; color: #fff; margin-bottom: 6px; }
+        .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
 
         .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
         .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-        .box {
-            background: var(--sub); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
-        }
+        .box { background: var(--sub); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
         .box h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
-        .box ul { padding-left: 18px; font-size: 14px; color: #cbd5e1; line-height: 1.75; }
-        .box p { font-size: 14px; color: #cbd5e1; line-height: 1.65; }
+        .box ul { padding-left: 18px; font-size: 13.5px; color: #cbd5e1; line-height: 1.7; }
+        .box p { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; }
         .t-red { border-top: 3px solid var(--red); }
         .t-sky { border-top: 3px solid var(--sky); }
         .t-green { border-top: 3px solid var(--green); }
         .t-purple { border-top: 3px solid var(--purple); }
-        .t-amber { border-top: 3px solid var(--amber); }
 
-        /* 시연 쇼케이스 */
-        .showcase-wrap { display: grid; grid-template-columns: 270px 1fr; gap: 18px; align-items: stretch; }
-        @media (max-width: 820px) { .showcase-wrap { grid-template-columns: 1fr; } }
-        .showcase-tabs { display: flex; flex-direction: column; gap: 8px; }
+        /* Before-After 테이블 */
+        .ba-table { width: 100%; border-collapse: collapse; background: var(--sub); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); font-size: 13.5px; }
+        .ba-table th, .ba-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+        .ba-table th { background: rgba(30, 41, 59, 0.9); font-weight: 800; }
+        .ba-table tr:last-child td { border-bottom: none; }
+        .badge-before { background: rgba(239, 68, 68, 0.16); color: #fca5a5; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
+        .badge-after { background: rgba(34, 197, 94, 0.16); color: #86efac; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
+
+        /* 6장면 시연 쇼케이스 */
+        .showcase-wrap { display: grid; grid-template-columns: 290px 1fr; gap: 16px; align-items: stretch; }
+        @media (max-width: 860px) { .showcase-wrap { grid-template-columns: 1fr; } }
+        .showcase-tabs { display: grid; grid-template-columns: 1fr; gap: 6px; }
         .sc-tab {
-            text-align: left; background: var(--sub); border: 1px solid var(--border); border-radius: 12px;
-            padding: 12px 14px; color: var(--muted); cursor: pointer; transition: 0.2s;
+            text-align: left; background: var(--sub); border: 1px solid var(--border); border-radius: 10px;
+            padding: 8px 12px; color: var(--muted); cursor: pointer; transition: 0.2s;
         }
-        .sc-tab strong { display: block; font-size: 13.5px; color: var(--text); margin-bottom: 3px; }
-        .sc-tab span { font-size: 12px; }
-        .sc-tab.active { border-color: var(--sky); background: rgba(56, 189, 248, 0.1); }
+        .sc-tab strong { display: block; font-size: 12.8px; color: var(--text); margin-bottom: 2px; }
+        .sc-tab span { font-size: 11.2px; }
+        .sc-tab.active { border-color: var(--sky); background: rgba(56, 189, 248, 0.12); }
         .sc-tab.active strong { color: var(--sky); }
         .sc-screen {
             background: #070b14; border: 1px solid var(--border); border-radius: 14px; padding: 10px;
             display: flex; flex-direction: column; gap: 8px;
         }
         .sc-screen img {
-            width: 100%; height: 340px; object-fit: cover; object-position: top center;
+            width: 100%; height: 370px; object-fit: contain; background: #0b0f19;
             border-radius: 10px; border: 1px solid #1e293b;
         }
-        .sc-caption {
-            display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #cbd5e1; gap: 8px; flex-wrap: wrap;
-        }
+        .sc-caption { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #cbd5e1; gap: 8px; flex-wrap: wrap; }
 
-        /* 라이브 A2A 테스트 박스 */
         .a2a-live-box {
             margin-top: 12px; background: #070b14; border: 1px solid rgba(56, 189, 248, 0.35);
             border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #cbd5e1;
@@ -154,18 +126,13 @@
             margin-top: 8px; font-family: monospace; font-size: 11.5px; color: #34d399;
             white-space: pre-wrap; max-height: 92px; overflow-y: auto;
         }
-
         .slide-footer {
-            margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border);
+            margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border);
             display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);
         }
-        .bottom-controls {
-            display: flex; justify-content: center; align-items: center; gap: 14px; padding: 0 20px 18px;
-        }
+        .bottom-controls { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 0 20px 18px; }
         .dots { display: flex; gap: 7px; }
-        .dot {
-            width: 9px; height: 9px; border-radius: 50%; background: var(--border); cursor: pointer; border: none;
-        }
+        .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border); cursor: pointer; border: none; }
         .dot.active { background: var(--sky); width: 24px; border-radius: 999px; }
     </style>
 </head>
@@ -187,92 +154,113 @@
             <div>
                 <span class="slide-kicker">AI STOCK INSIGHT · DEMODAY</span>
                 <h1 class="hero">내 계좌 심폐소생술</h1>
-                <p style="font-size:18px; color:#cbd5e1; max-width:660px; margin:0 auto 28px; line-height:1.6;">
+                <p style="font-size:18px; color:#cbd5e1; max-width:680px; margin:0 auto 28px; line-height:1.6;">
                     실시간 시세 · DART 공시 · 자동매매 규칙 · AI 진단을 하나로 묶어<br>
                     <strong>위기의 계좌에 즉시 처방전을 내리는 실전형 AI 주식 응급실</strong>
                 </p>
                 <div class="grid-4" style="max-width:880px; margin:0 auto;">
                     <div class="box t-sky"><h3>📡 4,332종목</h3><p>실시간 스캔 &amp; Top 6</p></div>
-                    <div class="box t-red"><h3>🚨 계좌 응급실</h3><p>물타기 평단가 자동 처방</p></div>
-                    <div class="box t-green"><h3>🤖 자동매매</h3><p>KIS 모의투자 규칙 실행</p></div>
-                    <div class="box t-purple"><h3>🤝 A2A &amp; 보안</h3><p>실제 API · 4중 환각 차단</p></div>
+                    <div class="box t-red"><h3>🚨 계좌 응급실</h3><p>물타기 평단가 처방</p></div>
+                    <div class="box t-green"><h3>🤖 자동매매</h3><p>KIS 모의투자 규칙</p></div>
+                    <div class="box t-purple"><h3>🤝 A2A &amp; 보안</h3><p>실제 API · Before→After</p></div>
                 </div>
             </div>
         </section>
 
-        <!-- SLIDE 2: 문제와 차별점 -->
+        <!-- SLIDE 2: 문제와 Before → After -->
         <section class="slide" data-slide="2">
             <div class="glow-1"></div>
             <div>
-                <span class="slide-kicker">01 · PROBLEM &amp; SOLUTION</span>
-                <h2 class="title">차가운 차트 너머, ‘내 계좌의 주치의’를 만들다</h2>
-                <p class="subtitle">흩어진 주식 앱과 AI 거짓 답변의 한계를 넘는 3가지 핵심 차별점</p>
-                <div class="grid-2">
-                    <div class="box t-red">
-                        <h3>❌ 기존 증권 앱 &amp; 일반 AI의 한계</h3>
-                        <ul>
-                            <li><strong>정보 분산</strong>: 시세·재무·공시가 따로 놀아 초보자가 흐름 파악 불가</li>
-                            <li><strong>대응 부재</strong>: 물렸을 때 얼마를 더 사야 본전인지 직접 계산해야 함</li>
-                            <li><strong>AI 환각</strong>: 일반 챗봇은 최신 주가를 모르거나 거짓 숫자를 생성</li>
-                        </ul>
-                    </div>
-                    <div class="box t-sky">
-                        <h3>✅ 내 계좌 심폐소생술만의 해법</h3>
-                        <ul>
-                            <li><strong>계좌 응급실 처방</strong>: 예수금 기준 물타기 후 예상 평단가 자동 계산</li>
-                            <li><strong>원스톱 통합</strong>: 시세·DART 공시·모의투자·자동매매·AI 한 화면 연결</li>
-                            <li><strong>이중 폴백 엔진</strong>: AI 서버 혼잡 시 자체 Smart 분석 엔진 즉시 전환</li>
-                        </ul>
-                    </div>
-                </div>
+                <span class="slide-kicker">01 · WHY &amp; BEFORE → AFTER</span>
+                <h2 class="title">차별점 &amp; A2A 검증으로 바뀐 Before → After</h2>
+                <p class="subtitle">흩어진 기존 앱의 한계를 해결하고, 다중 AI 교차 검증(투자자 검증단 + Perplexity)으로 완성도를 끌어올렸습니다.</p>
+                <table class="ba-table">
+                    <thead>
+                        <tr>
+                            <th style="width:18%;">점검 영역</th>
+                            <th style="width:41%; color:#fca5a5;">❌ Before (개선 전 · 1라운드 적발)</th>
+                            <th style="width:41%; color:#86efac;">✅ After (개선 후 · 재검증 COMPLETED)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>첫 화면 · 입력</strong></td>
+                            <td><span class="badge-before">무반응</span> 빈 입력 시 멈춤 &amp; 원클릭 체험 버튼 없음</td>
+                            <td><span class="badge-after">방어 완료</span> 한국어 경고 안내 + <strong>삼성전자·SK하이닉스·현대차</strong> 원클릭 버튼</td>
+                        </tr>
+                        <tr>
+                            <td><strong>안정성 · 대기</strong></td>
+                            <td><span class="badge-before">16초 중단</span> 콜드스타트 중 강제 끊김 &amp; 고지 문구 없음</td>
+                            <td><span class="badge-after">45초 대응</span> 대기 시간 일치 + Smart 폴백 + 하단 참고용 고지 배너</td>
+                        </tr>
+                        <tr>
+                            <td><strong>A2A · 퍼블릭</strong></td>
+                            <td><span class="badge-before">404 오류</span> <code>.nojekyll</code> 누락 &amp; 정적 웹 주소(호출 불가)</td>
+                            <td><span class="badge-after">200 OK</span> Render 백엔드 <code>POST /a2a</code> 실전 응답(<code>INPUT_REQUIRED</code>/<code>COMPLETED</code>)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>기존 앱 대비</strong></td>
+                            <td>시세·공시·물타기 계산이 흩어져 있고 AI 환각 위험</td>
+                            <td><strong>계좌 응급실 + KIS 모의투자 + 자동매매</strong> 한 화면 통합</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
             <div class="slide-footer"><span>내 계좌 심폐소생술 (AI Stock Insight)</span><span>2 / 5</span></div>
         </section>
 
-        <!-- SLIDE 3: Playwright 실전 구동 쇼케이스 -->
+        <!-- SLIDE 3: 6장면 풀 스토리 구동 쇼케이스 -->
         <section class="slide" data-slide="3">
             <div>
-                <span class="slide-kicker">02 · LIVE SHOWCASE (PLAYWRIGHT CAPTURE)</span>
-                <h2 class="title">검색에서 응급 처방 · 자동매매 · 보안 관제까지</h2>
-                <p class="subtitle">실제 작동 화면 4장면 (자동 재생 중 · 왼쪽 버튼을 눌러 직접 전환할 수 있습니다)</p>
+                <span class="slide-kicker">02 · LIVE 6-STEP JOURNEY (PLAYWRIGHT)</span>
+                <h2 class="title">홈 방어 → SK하이닉스 진단 → 현대차 응급실 → 모의·자동매매 → 보안관제</h2>
+                <p class="subtitle">실제 작동 화면 6장면 (자동 재생 중 · 왼쪽 단계를 눌러 원하는 장면을 바로 볼 수 있습니다)</p>
                 <div class="showcase-wrap">
                     <div class="showcase-tabs">
                         <button type="button" class="sc-tab active" onclick="selectShowcase(0)">
-                            <strong>① 원클릭 AI 종목 진단</strong>
-                            <span>삼성전자 시세 · 재무 · 뉴스 · AI 리포트</span>
+                            <strong>① 홈 화면 &amp; 빈 입력 방어</strong>
+                            <span>원클릭 체험 3종 + 한국어 경고(After)</span>
                         </button>
                         <button type="button" class="sc-tab" onclick="selectShowcase(1)">
-                            <strong>② 🚨 계좌 응급실 처방</strong>
-                            <span>-5% 손실 종목 물타기 평단가 계산</span>
+                            <strong>② SK하이닉스 AI 진단</strong>
+                            <span>실시간 시세 · 재무 · 뉴스 · AI 3단 리포트</span>
                         </button>
                         <button type="button" class="sc-tab" onclick="selectShowcase(2)">
-                            <strong>③ 🤖 모의투자 자동매매</strong>
-                            <span>하락 매수 · 익절/손절 자동 규칙 설정</span>
+                            <strong>③ 🚨 현대차 계좌 응급실</strong>
+                            <span>손실 종목 물타기 후 예상 평단가 처방</span>
                         </button>
                         <button type="button" class="sc-tab" onclick="selectShowcase(3)">
-                            <strong>④ 🛡️ 보안통제실 관제</strong>
+                            <strong>④ 🏦 KIS 모의투자 &amp; DART</strong>
+                            <span>모의주문 · 잔고 · 전자공시 호재/악재</span>
+                        </button>
+                        <button type="button" class="sc-tab" onclick="selectShowcase(4)">
+                            <strong>⑤ 🤖 모의투자 자동매매</strong>
+                            <span>하락 매수 · 익절/손절 자동 규칙 실행</span>
+                        </button>
+                        <button type="button" class="sc-tab" onclick="selectShowcase(5)">
+                            <strong>⑥ 🛡️ 보안통제실 관제</strong>
                             <span>시스템 자가 점검 &amp; 감사 로그 추적</span>
                         </button>
                     </div>
                     <div class="sc-screen">
-                        <img id="sc-img" src="./assets/demo_home.png" alt="실제 구동 화면">
+                        <img id="sc-img" src="./assets/demo_1_home.png" alt="실제 구동 화면">
                         <div class="sc-caption">
-                            <span id="sc-desc">① 검색창 아래 원클릭 버튼으로 실시간 시세·AI 3단 리포트를 즉시 조회합니다.</span>
+                            <span id="sc-desc">① 빈 입력 시 노란색 한국어 안내가 뜨며, 아래 원클릭 버튼으로 바로 체험할 수 있습니다.</span>
                             <button type="button" class="btn" id="sc-play-btn" onclick="toggleShowcaseAuto()" style="padding:4px 10px; font-size:11.5px;">⏸️ 일시정지</button>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="slide-footer"><span>실제 Playwright 구동 캡처 4종</span><span>3 / 5</span></div>
+            <div class="slide-footer"><span>Playwright 실전 구동 캡처 6단계</span><span>3 / 5</span></div>
         </section>
 
         <!-- SLIDE 4: 환각 방지 & 실제 A2A & 데이터센터 보안 -->
         <section class="slide" data-slide="4">
             <div class="glow-2"></div>
             <div>
-                <span class="slide-kicker">03 · SAFETY &amp; A2A ARCHITECTURE</span>
+                <span class="slide-kicker">03 · SAFETY &amp; LIVE A2A</span>
                 <h2 class="title">거짓말 없는 AI · 데이터센터 보안 · 실제 작동하는 A2A</h2>
-                <p class="subtitle">이종 AI 교차 검증(Gemini + Perplexity)으로 완성한 실전 신뢰성</p>
+                <p class="subtitle">이종 AI 교차 검증(Gemini + 독립 감사관 + Perplexity)으로 완성한 실전 신뢰성</p>
                 <div class="grid-2">
                     <div class="box t-green">
                         <h3>🛡️ 4중 AI 환각 차단 가드레일</h3>
@@ -288,8 +276,8 @@
                         <p>정문 출입증(로그인), CCTV식 감사 로그, 비밀 금고(.env 분리), 상황실(보안통제실)로 AWS와 동일한 보안 구조를 구현했습니다.</p>
                         <div class="a2a-live-box">
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                                <strong>🤝 실제 A2A 서버(`POST /a2a`) 테스트</strong>
-                                <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:11.5px;" onclick="testLiveA2A()">삼성전자 호출</button>
+                                <strong>🤝 실제 A2A 서버(<code>POST /a2a</code>) 테스트</strong>
+                                <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:11.5px;" onclick="testLiveA2A()">SK하이닉스 호출</button>
                             </div>
                             <div id="a2a-out" class="a2a-out">버튼을 누르면 실제 Render 서버(/a2a) 응답이 여기에 표시됩니다.</div>
                         </div>
@@ -305,18 +293,18 @@
             <div>
                 <span class="slide-kicker">04 · WRAP UP</span>
                 <h2 class="title" style="font-size:clamp(28px, 4vw, 40px); margin-bottom:14px;">데이터로 증명하고, AI로 처방하다</h2>
-                <p style="font-size:16px; color:#cbd5e1; max-width:700px; margin:0 auto 24px; line-height:1.7;">
+                <p style="font-size:16px; color:#cbd5e1; max-width:720px; margin:0 auto 24px; line-height:1.7;">
                     혼자 만든 앱에서 멈추지 않고, <strong>투자자 검증단 3인방</strong>과 <strong>이종 AI 모델(Perplexity)</strong> 교차 검증을 거쳐
                     실제 퍼블릭에서 동작하는 A2A 금융 에이전트로 완성했습니다.
                 </p>
                 <div class="grid-2" style="max-width:780px; margin:0 auto 24px; text-align:left;">
                     <div class="box t-sky">
                         <h3>💡 가장 큰 배움</h3>
-                        <p>AI의 화려한 답변보다 <strong>빈 입력 방어, 콜드스타트 안내, 고지 문구</strong> 같은 기본 안전장치가 진짜 완성도를 결정한다는 점을 배웠습니다.</p>
+                        <p>AI의 화려한 답변보다 <strong>빈 입력 방어, Before→After 검증, 고지 문구</strong> 같은 기본 안전장치가 진짜 완성도를 결정한다는 점을 배웠습니다.</p>
                     </div>
                     <div class="box t-green">
                         <h3>🔗 바로 체험해 보기</h3>
-                        <p>상단 <strong>‘실제 서비스 바로 열기’</strong>를 눌러 검색창 아래 <strong>‘삼성전자’</strong> 버튼 1번만 클릭해 보세요!</p>
+                        <p>상단 <strong>‘실제 서비스 바로 열기’</strong>를 눌러 <strong>‘삼성전자’ / ‘SK하이닉스’ / ‘현대차’</strong> 버튼을 바로 눌러보세요!</p>
                     </div>
                 </div>
                 <p style="font-size:18px; font-weight:800; color:var(--sky);">경청해 주셔서 감사합니다! (Q &amp; A)</p>
@@ -332,9 +320,7 @@
 
     <script>
         const params = new URLSearchParams(window.location.search);
-        if (params.get('embed') === '1') {
-            document.body.classList.add('embed-mode');
-        }
+        if (params.get('embed') === '1') document.body.classList.add('embed-mode');
 
         const slides = Array.from(document.querySelectorAll('.slide'));
         const dotsWrap = document.getElementById('dots');
@@ -360,20 +346,17 @@
             if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
             if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
         });
-
-        // 메시지 수신 (presenter.html 동기화용)
         window.addEventListener('message', (e) => {
-            if (e.data && typeof e.data.goSlide === 'number') {
-                goSlide(e.data.goSlide);
-            }
+            if (e.data && typeof e.data.goSlide === 'number') goSlide(e.data.goSlide);
         });
 
-        // 3번 슬라이드 자동 시연 쇼케이스
         const showcaseItems = [
-            { img: './assets/demo_home.png', desc: '① 검색창 아래 원클릭 버튼으로 실시간 시세·AI 3단 리포트를 즉시 조회합니다.' },
-            { img: './assets/demo_er.png', desc: '② 계좌 응급실에서 손실 종목의 물타기 후 예상 평단가를 자동 계산합니다.' },
-            { img: './assets/demo_autotrade.png', desc: '③ KIS 모의투자 기반 자동매매(하락 매수·익절·손절) 규칙을 설정하고 실행합니다.' },
-            { img: './assets/demo_security.png', desc: '④ 보안통제실에서 서버 자가 점검과 모든 사용자 감사 로그를 실시간 관제합니다.' }
+            { img: './assets/demo_1_home.png', desc: '① 빈 입력 시 노란색 한국어 안내가 뜨며, 아래 원클릭 버튼으로 바로 체험할 수 있습니다.' },
+            { img: './assets/demo_2_skhynix.png', desc: '② SK하이닉스 원클릭 조회 → 실시간 시세, 캔들 차트, 재무, AI 3단 진단 리포트가 즉시 열립니다.' },
+            { img: './assets/demo_3_er.png', desc: '③ 현대차(평단 280,000원, 50주) 손실 시 500만 원 물타기 후 예상 평단가를 자동 처방합니다.' },
+            { img: './assets/demo_4_kis_dart.png', desc: '④ 한국투자증권(KIS) 모의투자 계좌·주문과 DART 전자공시 호재/악재를 한 화면에서 확인합니다.' },
+            { img: './assets/demo_5_autotrade.png', desc: '⑤ 하락 매수, 익절·손절 기준을 설정해 모의투자 자동매매 규칙을 실행합니다.' },
+            { img: './assets/demo_6_security.png', desc: '⑥ 보안통제실에서 서버 자가 점검과 모든 사용자 감사 로그를 실시간 관제합니다.' }
         ];
         let scIdx = 0;
         let scPlaying = true;
@@ -388,12 +371,9 @@
             document.getElementById('sc-play-btn').textContent = scPlaying ? '⏸️ 일시정지' : '▶️ 자동재생';
         }
         setInterval(() => {
-            if (scPlaying && currentIdx === 2) {
-                selectShowcase((scIdx + 1) % showcaseItems.length);
-            }
-        }, 3500);
+            if (scPlaying && currentIdx === 2) selectShowcase((scIdx + 1) % showcaseItems.length);
+        }, 3200);
 
-        // 4번 슬라이드 라이브 A2A 테스트
         async function testLiveA2A() {
             const out = document.getElementById('a2a-out');
             out.textContent = '⏳ https://ai-stock-insight-6e94.onrender.com/a2a 호출 중...';
@@ -401,7 +381,7 @@
                 const resp = await fetch('https://ai-stock-insight-6e94.onrender.com/a2a', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ query: '삼성전자' })
+                    body: JSON.stringify({ query: 'SK하이닉스' })
                 });
                 const data = await resp.json();
                 const preview = (data.artifact && data.artifact.analysis ? data.artifact.analysis : '').slice(0, 140);
