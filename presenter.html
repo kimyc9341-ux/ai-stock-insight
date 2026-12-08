@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎙️ 발표자 전용 모드 (2분 30초) | 내 계좌 심폐소생술</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --card: #131b2e;
+            --sub: #0f172a;
+            --border: #26334d;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --sky: #38bdf8;
+            --green: #22c55e;
+            --red: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard Variable', sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            padding: 12px 22px; background: rgba(11, 15, 25, 0.95); border-bottom: 1px solid var(--border);
+        }
+        .timer-box { display: flex; align-items: center; gap: 10px; }
+        .timer-val {
+            font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums;
+            color: var(--green); background: var(--sub); border: 1px solid var(--border);
+            padding: 4px 14px; border-radius: 10px;
+        }
+        .timer-val.warn { color: #f59e0b; border-color: #f59e0b; }
+        .timer-val.over { color: var(--red); border-color: var(--red); }
+        .btn {
+            background: var(--card); color: var(--text); border: 1px solid var(--border);
+            padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+            cursor: pointer; text-decoration: none;
+        }
+        .btn:hover { border-color: var(--sky); color: var(--sky); }
+        .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+
+        .layout {
+            flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; padding: 18px 22px;
+        }
+        @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+        .slide-pane {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 12px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .slide-pane iframe {
+            width: 100%; height: 520px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg);
+        }
+        .slide-nav { display: flex; justify-content: space-between; align-items: center; }
+
+        .script-pane {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+        }
+        .script-badge {
+            display: inline-block; font-size: 12px; font-weight: 800; color: var(--sky);
+            background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+        }
+        .script-title { font-size: 20px; font-weight: 800; margin-bottom: 12px; }
+        .script-body {
+            font-size: 17px; line-height: 1.85; color: #e2e8f0;
+            background: var(--sub); border: 1px solid var(--border); border-left: 4px solid var(--sky);
+            border-radius: 12px; padding: 18px 20px;
+        }
+        .script-body strong { color: #fff; background: rgba(56, 189, 248, 0.16); padding: 1px 5px; border-radius: 4px; }
+        .cue-box {
+            font-size: 13px; color: var(--muted); background: var(--sub); border: 1px dashed var(--border);
+            border-radius: 10px; padding: 10px 14px;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <strong style="font-size:16px;">🎙️ 발표자 전용 뷰 (2분 30초)</strong>
+            <a href="./presentation.html" target="_blank" class="btn">🔗 공유용 슬라이드 새 창</a>
+            <a href="./index.html" class="btn">🏠 앱으로 돌아가기</a>
+        </div>
+        <div class="timer-box">
+            <span id="timer-display" class="timer-val">02:30</span>
+            <button type="button" class="btn btn-primary" id="timer-toggle" onclick="toggleTimer()">▶ 시작</button>
+            <button type="button" class="btn" onclick="resetTimer()">↺ 리셋</button>
+        </div>
+    </header>
+
+    <main class="layout">
+        <section class="slide-pane">
+            <iframe id="slide-frame" src="./presentation.html?embed=1&slide=1" title="슬라이드 미리보기"></iframe>
+            <div class="slide-nav">
+                <button type="button" class="btn" onclick="moveSlide(-1)">← 이전 슬라이드</button>
+                <span id="slide-counter" style="font-size:13px; font-weight:700; color:var(--sky);">1 / 5</span>
+                <button type="button" class="btn btn-primary" onclick="moveSlide(1)">다음 슬라이드 →</button>
+            </div>
+        </section>
+
+        <aside class="script-pane">
+            <div>
+                <span id="sc-time" class="script-badge">SLIDE 1 · 배정 시간 15초</span>
+                <h2 id="sc-title" class="script-title">표지 &amp; 오프닝</h2>
+                <div id="sc-body" class="script-body"></div>
+            </div>
+            <div id="sc-cue" class="cue-box"></div>
+        </aside>
+    </main>
+
+    <script>
+        const scripts = [
+            {
+                time: "SLIDE 1 · 배정 시간 15초",
+                title: "1. 표지 & 오프닝",
+                body: `안녕하세요! 제가 만든 프로젝트는 <strong>‘내 계좌 심폐소생술’</strong>입니다.<br><br>주식을 하다 보면 파랗게 질린 계좌를 보며 <em>‘얼마나 더 사야 본전이 올까?’</em> 막막할 때가 많습니다. 이 문제를 해결하기 위해 만든 AI 주식 응급실을 소개하겠습니다.`,
+                cue: "💡 팁: 밝게 인사 후 바로 다음 슬라이드(→)로 넘기세요."
+            },
+            {
+                time: "SLIDE 2 · 배정 시간 35초",
+                title: "2. 왜 만들었는가? (문제 & 차별점)",
+                body: `기존 증권사 앱은 시세·재무·공시가 흩어져 있어 초보자가 보기 어렵고, 일반 AI 챗봇은 최신 주가를 모르거나 거짓 숫자를 지어내는 한계가 있습니다.<br><br>그래서 저는 <strong>① 계좌 응급실의 물타기 처방전, ② 시세·공시·모의투자·자동매매의 한 화면 통합, ③ AI 서버가 느릴 때 즉시 전환되는 자체 Smart 분석 엔진</strong>이라는 3가지 해법을 만들었습니다.`,
+                cue: "💡 팁: 3가지 해법을 손가락으로 짚으며 또렷하게 전달하세요."
+            },
+            {
+                time: "SLIDE 3 · 배정 시간 45초",
+                title: "3. 실제 구동 모습 (원클릭 · 응급실 · 자동매매 · 보안)",
+                body: `지금 보시는 화면이 실제 작동 모습입니다. 첫째, 검색창 아래 <strong>‘삼성전자’ 버튼 1번</strong>만 누르면 실시간 시세와 AI 3단 진단이 바로 뜹니다.<br><br>둘째, <strong>계좌 응급실</strong>에서 손실 종목의 물타기 후 예상 평단가를 자동 계산하고, 셋째, <strong>모의투자 자동매매</strong>로 하락 매수·익절 규칙을 실행합니다. 마지막으로 <strong>보안통제실</strong>이 서버 상태와 모든 활동 기록을 실시간 감시합니다.`,
+                cue: "💡 팁: 왼쪽 슬라이드 이미지가 자동으로 넘어가며 4장면을 보여줍니다."
+            },
+            {
+                time: "SLIDE 4 · 배정 시간 35초",
+                title: "4. AI 환각 방지 & 데이터센터 보안 · A2A",
+                body: `주식에서 AI의 거짓말을 막기 위해 <strong>방금 수집한 실시간 데이터만 질문에 넣고, 기록이 0건이면 지어내지 않고 대기하며, 주문 전엔 사람이 직접 승인</strong>하게 막았습니다.<br><br>보안 구조도 정문 출입증 검사, CCTV식 감사 로그, 비밀 금고 분리 등 <strong>AWS 데이터센터 보안</strong>과 동일하게 설계했고, 외부 AI가 실제 진단 결과를 받아볼 수 있는 <strong>A2A API(/a2a)</strong>까지 퍼블릭으로 연결했습니다.`,
+                cue: "💡 팁: 여유가 있다면 슬라이드 4의 [삼성전자 호출] 버튼을 눌러 라이브 응답을 보여주세요."
+            },
+            {
+                time: "SLIDE 5 · 배정 시간 20초",
+                title: "5. 배운 점 & 마무리",
+                body: `이번 프로젝트에서 투자자 검증단과 다른 AI 모델(Perplexity)의 교차 검증을 거치며, 화려한 기능보다 <strong>빈 입력 방어와 안내 문구 같은 기본 안전장치</strong>가 진짜 완성도를 만든다는 점을 배웠습니다.<br><br>공유 링크에서 <strong>‘삼성전자’</strong> 버튼 1번만 눌러 체험해 보세요. 감사합니다!`,
+                cue: "💡 팁: 마지막 인사는 여유 있게 마무리!"
+            }
+        ];
+
+        let cur = 0;
+        function renderScript() {
+            const item = scripts[cur];
+            document.getElementById('sc-time').textContent = item.time;
+            document.getElementById('sc-title').textContent = item.title;
+            document.getElementById('sc-body').innerHTML = item.body;
+            document.getElementById('sc-cue').textContent = item.cue;
+            document.getElementById('slide-counter').textContent = `${cur + 1} / ${scripts.length}`;
+            const frame = document.getElementById('slide-frame');
+            if (frame.contentWindow) {
+                frame.contentWindow.postMessage({ goSlide: cur }, '*');
+            }
+        }
+        function moveSlide(delta) {
+            cur = (cur + delta + scripts.length) % scripts.length;
+            renderScript();
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); moveSlide(1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); moveSlide(-1); }
+        });
+
+        // 2분 30초(150초) 타이머
+        let sec = 150;
+        let timerId = null;
+        function updateTimerUI() {
+            const abs = Math.abs(sec);
+            const m = String(Math.floor(abs / 60)).padStart(2, '0');
+            const s = String(abs % 60).padStart(2, '0');
+            const el = document.getElementById('timer-display');
+            el.textContent = (sec < 0 ? '-' : '') + `${m}:${s}`;
+            el.className = 'timer-val' + (sec < 0 ? ' over' : (sec <= 30 ? ' warn' : ''));
+        }
+        function toggleTimer() {
+            const btn = document.getElementById('timer-toggle');
+            if (timerId) {
+                clearInterval(timerId); timerId = null;
+                btn.textContent = '▶ 계속';
+            } else {
+                timerId = setInterval(() => { sec--; updateTimerUI(); }, 1000);
+                btn.textContent = '⏸ 일시정지';
+            }
+        }
+        function resetTimer() {
+            if (timerId) { clearInterval(timerId); timerId = null; }
+            sec = 150;
+            updateTimerUI();
+            document.getElementById('timer-toggle').textContent = '▶ 시작';
+        }
+        renderScript();
+        updateTimerUI();
+    </script>
+</body>
+</html>
