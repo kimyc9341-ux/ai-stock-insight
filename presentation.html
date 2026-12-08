@@ -188,7 +188,8 @@
             <span>🩺 내 계좌 심폐소생술</span>
             <span class="pill">공유용 슬라이드</span>
         </div>
-        <div class="nav-actions">
+        <div class="nav-actions" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn" id="remote-recv-btn" onclick="toggleRemoteReceive()">📡 리모컨 연결 OFF</button>
             <a href="./index.html" class="btn btn-primary">🚀 실제 서비스 바로 열기</a>
         </div>
     </header>
@@ -463,6 +464,34 @@
         window.addEventListener('message', (e) => {
             if (e.data && typeof e.data.goSlide === 'number') goSlide(e.data.goSlide);
         });
+
+        let remoteRecvTimer = null;
+        let lastRemoteUpdatedAt = 0;
+        function toggleRemoteReceive() {
+            const btn = document.getElementById('remote-recv-btn');
+            if (remoteRecvTimer) {
+                clearInterval(remoteRecvTimer);
+                remoteRecvTimer = null;
+                btn.textContent = '📡 리모컨 연결 OFF';
+                btn.style.borderColor = '';
+                btn.style.color = '';
+                return;
+            }
+            btn.textContent = '📡 리모컨 연결 ON';
+            btn.style.borderColor = 'var(--green)';
+            btn.style.color = '#86efac';
+            remoteRecvTimer = setInterval(async () => {
+                try {
+                    const r = await fetch('https://ai-stock-insight-6e94.onrender.com/api/presenter/slide');
+                    if (!r.ok) return;
+                    const data = await r.json();
+                    if (data && typeof data.slide === 'number' && data.updated_at && data.updated_at !== lastRemoteUpdatedAt) {
+                        lastRemoteUpdatedAt = data.updated_at;
+                        goSlide(data.slide);
+                    }
+                } catch (_) {}
+            }, 1000);
+        }
 
         const showcaseItems = [
             { img: './assets/demo_1_home.png?v=3', desc: '① 빈 입력 시 노란색 한국어 안내가 뜨며, 아래 원클릭 버튼으로 바로 체험할 수 있습니다.' },

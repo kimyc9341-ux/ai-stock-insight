@@ -1235,3 +1235,22 @@ def handle_a2a_task(req: A2ATaskReq) -> Dict[str, Any]:
     }
 
 
+_PRESENTER_SYNC_STATE = {"slide": 0, "updated_at": 0.0}
+
+
+class PresenterSlideReq(BaseModel):
+    slide: int
+
+
+@app.get("/api/presenter/slide")
+def get_presenter_slide() -> Dict[str, Any]:
+    return _PRESENTER_SYNC_STATE
+
+
+@app.post("/api/presenter/slide")
+def set_presenter_slide(req: PresenterSlideReq) -> Dict[str, Any]:
+    _PRESENTER_SYNC_STATE["slide"] = max(0, min(10, int(req.slide)))
+    _PRESENTER_SYNC_STATE["updated_at"] = time.time()
+    return {"success": True, **_PRESENTER_SYNC_STATE}
+
+

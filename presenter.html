@@ -21,29 +21,29 @@
         body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
         .topbar {
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-            padding: 12px 22px; background: rgba(11, 15, 25, 0.95); border-bottom: 1px solid var(--border);
+            padding: 12px 18px; background: rgba(11, 15, 25, 0.95); border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 20;
         }
-        .timer-box { display: flex; align-items: center; gap: 10px; }
+        .timer-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .timer-val {
-            font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums;
+            font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums;
             color: var(--green); background: var(--sub); border: 1px solid var(--border);
-            padding: 4px 14px; border-radius: 10px;
+            padding: 4px 12px; border-radius: 10px;
         }
         .timer-val.warn { color: #f59e0b; border-color: #f59e0b; }
         .timer-val.over { color: var(--red); border-color: var(--red); }
         .btn {
             background: var(--card); color: var(--text); border: 1px solid var(--border);
-            padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+            padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
             cursor: pointer; text-decoration: none;
         }
         .btn:hover { border-color: var(--sky); color: var(--sky); }
         .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+        .btn-remote-on { background: rgba(34, 197, 94, 0.16); border-color: var(--green); color: #86efac; }
 
         .layout {
-            flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; padding: 18px 22px;
+            flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; padding: 18px 20px;
         }
-        @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
-
         .slide-pane {
             background: var(--card); border: 1px solid var(--border); border-radius: 16px;
             padding: 12px; display: flex; flex-direction: column; gap: 10px;
@@ -55,46 +55,66 @@
 
         .script-pane {
             background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+            padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
         }
         .script-badge {
             display: inline-block; font-size: 12px; font-weight: 800; color: var(--sky);
             background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
             padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
         }
-        .script-title { font-size: 20px; font-weight: 800; margin-bottom: 12px; }
+        .script-title { font-size: 19px; font-weight: 800; margin-bottom: 12px; }
         .script-body {
             font-size: 17px; line-height: 1.85; color: #e2e8f0;
             background: var(--sub); border: 1px solid var(--border); border-left: 4px solid var(--sky);
-            border-radius: 12px; padding: 18px 20px;
+            border-radius: 12px; padding: 18px 18px;
         }
         .script-body strong { color: #fff; background: rgba(56, 189, 248, 0.16); padding: 1px 5px; border-radius: 4px; }
         .cue-box {
             font-size: 13px; color: var(--muted); background: var(--sub); border: 1px dashed var(--border);
             border-radius: 10px; padding: 10px 14px;
         }
+
+        /* 모바일 하단 고정 리모컨 바 */
+        .mobile-remote-bar { display: none; }
+        @media (max-width: 980px) {
+            body { padding-bottom: 78px; }
+            .layout { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
+            .slide-pane { display: none; }
+            .slide-pane.show-mobile { display: flex; }
+            .slide-pane.show-mobile iframe { height: 260px; }
+            .script-body { font-size: 16.5px; padding: 16px; }
+            .mobile-remote-bar {
+                display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+                background: rgba(11, 15, 25, 0.96); border-top: 1px solid var(--border);
+                padding: 10px 14px; gap: 10px; align-items: center; justify-content: space-between;
+                backdrop-filter: blur(10px);
+            }
+            .mobile-remote-bar .btn { flex: 1; padding: 12px 10px; font-size: 15px; font-weight: 800; text-align: center; }
+        }
     </style>
 </head>
 <body>
     <header class="topbar">
-        <div style="display:flex; align-items:center; gap:10px;">
-            <strong style="font-size:16px;">🎙️ 발표자 전용 뷰</strong>
-            <a href="./presentation.html" target="_blank" class="btn">🔗 공유용 슬라이드 새 창</a>
-            <a href="./index.html" class="btn">🏠 앱으로 돌아가기</a>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:15px;">🎙️ 발표자 전용 뷰</strong>
+            <button type="button" class="btn btn-remote-on" id="remote-sync-btn" onclick="toggleRemoteSync()">📡 PC 원격 제어 ON</button>
+            <button type="button" class="btn" id="toggle-preview-btn" onclick="toggleMobilePreview()">🖼️ 슬라이드 보기</button>
+            <a href="./presentation.html" target="_blank" class="btn">🔗 공유용</a>
+            <a href="./index.html" class="btn">🏠 앱</a>
         </div>
         <div class="timer-box">
             <span id="timer-display" class="timer-val">02:30</span>
             <button type="button" class="btn btn-primary" id="timer-toggle" onclick="toggleTimer()">▶ 시작</button>
-            <button type="button" class="btn" onclick="resetTimer()">↺ 리셋</button>
+            <button type="button" class="btn" onclick="resetTimer()">↺</button>
         </div>
     </header>
 
     <main class="layout">
-        <section class="slide-pane">
+        <section class="slide-pane" id="slide-pane">
             <iframe id="slide-frame" src="./presentation.html?embed=1&slide=1" title="슬라이드 미리보기"></iframe>
             <div class="slide-nav">
                 <button type="button" class="btn" onclick="moveSlide(-1)">← 이전 슬라이드</button>
-                <span id="slide-counter" style="font-size:13px; font-weight:700; color:var(--sky);">1 / 5</span>
+                <span id="slide-counter" style="font-size:13px; font-weight:700; color:var(--sky);">1 / 6</span>
                 <button type="button" class="btn btn-primary" onclick="moveSlide(1)">다음 슬라이드 →</button>
             </div>
         </section>
@@ -109,13 +129,23 @@
         </aside>
     </main>
 
+    <!-- 핸드폰 화면 하단 고정 엄지손가락용 리모컨 -->
+    <div class="mobile-remote-bar">
+        <button type="button" class="btn" onclick="moveSlide(-1)">← 이전</button>
+        <span id="mobile-counter" style="font-size:14px; font-weight:800; color:var(--sky); min-width:46px; text-align:center;">1 / 6</span>
+        <button type="button" class="btn btn-primary" onclick="moveSlide(1)">다음 →</button>
+    </div>
+
     <script>
+        const API_BASE = 'https://ai-stock-insight-6e94.onrender.com';
+        let remoteSyncEnabled = true;
+
         const scripts = [
             {
                 time: "SLIDE 1 · 배정 시간 15초",
                 title: "1. 표지 & 오프닝",
                 body: `안녕하세요! AWS DCO과정 <strong>김용찬</strong>입니다. 제가 만든 프로젝트는 <strong>‘내 계좌 심폐소생술’</strong>입니다.<br><br>주식을 하다 보면 파랗게 질린 계좌를 보며 <em>‘얼마나 더 사야 본전이 올까?’</em>, <em>‘방금 뜬 뉴스가 호재일까 악재일까?’</em> 막막할 때가 많습니다. 이 고민을 해결해 주는 실전형 AI 주식 응급실을 소개하겠습니다.`,
-                cue: "💡 팁: 밝게 인사 후 바로 다음 슬라이드(→)로 넘기세요."
+                cue: "💡 팁: 밝게 인사 후 바로 다음(→) 버튼을 누르세요."
             },
             {
                 time: "SLIDE 2 · 배정 시간 30초",
@@ -133,13 +163,13 @@
                 time: "SLIDE 4 · 배정 시간 35초",
                 title: "4. 실제 구동 6단계 (홈 · SK하이닉스 · 현대차 · 모의 · 자동매매 · 보안)",
                 body: `실제 작동 흐름을 6단계로 보여드리겠습니다. ① 홈에서는 빈 입력을 방어하고 원클릭 버튼으로 바로 체험할 수 있으며, ② <strong>SK하이닉스</strong>를 누르면 실시간 차트와 재무·AI 리포트가 즉시 열립니다.<br><br>③ <strong>현대차</strong> 손실 시에는 계좌 응급실에서 물타기 후 예상 평단가를 계산해 주고, ④ <strong>KIS 모의투자·DART 공시</strong> 확인과 ⑤ <strong>자동매매 규칙</strong> 실행까지 한 번에 이어집니다. 마지막으로 ⑥ <strong>보안통제실</strong>이 서버 상태와 사용자 활동 기록을 실시간으로 감시합니다.`,
-                cue: "💡 팁: 왼쪽 슬라이드 이미지가 자동으로 넘어가며 6장면을 보여줍니다."
+                cue: "💡 팁: 슬라이드 이미지가 자동으로 넘어가며 6장면을 보여줍니다."
             },
             {
                 time: "SLIDE 5 · 배정 시간 30초",
-                title: "5. AI 환각 방지 & 데이터센터 보안 · A2A",
-                body: `돈과 직결된 주식에서 AI의 거짓말을 막기 위해 <strong>4중 안전장치</strong>를 두었습니다. 방금 가져온 실시간 시세와 뉴스만 질문에 넣어 그 안에서만 답하게 제한하고, 기록이 0건이면 지어내지 않고 대기하며, 주문 전엔 사람이 직접 저장 승인을 눌러야만 반영됩니다.<br><br>보안 구조도 정문 출입증(로그인), <strong>CCTV식 감시·활동 기록</strong>, 비밀 금고(.env 분리), 상황실(보안통제실)처럼 <strong>AWS 데이터센터 보안</strong>과 동일하게 설계했고, 다른 AI가 실제로 일을 맡기면 정상 응답을 돌려주는 <strong>A2A 협업 창구</strong>까지 퍼블릭으로 연결했습니다.`,
-                cue: "💡 팁: 시간 여유가 있으면 슬라이드 5의 [SK하이닉스 호출] 버튼을 눌러 라이브 응답을 보여주세요."
+                title: "5. AI 환각 방지 & 데이터센터 보안 · A2A 라이브 테스트",
+                body: `돈과 직결된 주식에서 AI의 거짓말을 막기 위해 <strong>4중 안전장치</strong>를 두었습니다. 방금 가져온 실시간 시세와 뉴스만 질문에 넣어 그 안에서만 답하게 제한하고, 기록이 0건이면 지어내지 않고 대기하며, 주문 전엔 사람이 직접 저장 승인을 눌러야만 반영됩니다.<br><br>보안 구조도 <strong>CCTV식 감시·활동 기록</strong>과 비밀 금고 분리처럼 <strong>AWS 데이터센터 보안</strong>과 동일하게 설계했고, 보시는 것처럼 말로만 만든 명함이 아니라 실제로 외부 AI가 요청을 보내면 <strong>2초 만에 실시간 시세와 분석 결과를 정상(COMPLETED)으로 돌려주는 살아있는 A2A 창구</strong>까지 완성했습니다.`,
+                cue: "💡 팁: 발표 PC에서 [SK하이닉스 호출] 버튼을 눌러 2초대 라이브 응답을 직접 보여주세요!"
             },
             {
                 time: "SLIDE 6 · 배정 시간 20초",
@@ -150,6 +180,26 @@
         ];
 
         let cur = 0;
+        function pushRemoteSlide(idx) {
+            if (!remoteSyncEnabled) return;
+            fetch(`${API_BASE}/api/presenter/slide`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ slide: idx })
+            }).catch(() => {});
+        }
+        function toggleRemoteSync() {
+            remoteSyncEnabled = !remoteSyncEnabled;
+            const btn = document.getElementById('remote-sync-btn');
+            btn.textContent = remoteSyncEnabled ? '📡 PC 원격 제어 ON' : '📡 PC 원격 제어 OFF';
+            btn.classList.toggle('btn-remote-on', remoteSyncEnabled);
+            if (remoteSyncEnabled) pushRemoteSlide(cur);
+        }
+        function toggleMobilePreview() {
+            const pane = document.getElementById('slide-pane');
+            pane.classList.toggle('show-mobile');
+            document.getElementById('toggle-preview-btn').textContent = pane.classList.contains('show-mobile') ? '🖼️ 슬라이드 닫기' : '🖼️ 슬라이드 보기';
+        }
         function renderScript() {
             const item = scripts[cur];
             document.getElementById('sc-time').textContent = item.time;
@@ -157,6 +207,7 @@
             document.getElementById('sc-body').innerHTML = item.body;
             document.getElementById('sc-cue').textContent = item.cue;
             document.getElementById('slide-counter').textContent = `${cur + 1} / ${scripts.length}`;
+            document.getElementById('mobile-counter').textContent = `${cur + 1} / ${scripts.length}`;
             const frame = document.getElementById('slide-frame');
             if (frame.contentWindow) {
                 frame.contentWindow.postMessage({ goSlide: cur }, '*');
@@ -165,13 +216,13 @@
         function moveSlide(delta) {
             cur = (cur + delta + scripts.length) % scripts.length;
             renderScript();
+            pushRemoteSlide(cur);
         }
         document.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); moveSlide(1); }
             if (e.key === 'ArrowLeft') { e.preventDefault(); moveSlide(-1); }
         });
 
-        // 2분 30초(150초) 타이머
         let sec = 150;
         let timerId = null;
         function updateTimerUI() {
