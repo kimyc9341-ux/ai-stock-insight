@@ -8791,6 +8791,14 @@ window.UserActivityTracker = UserActivityTracker;
 
             if (session && session.user) {
                 const user = session.user;
+                if (user.username && currentUser !== user.username) {
+                    currentUser = user.username;
+                    localStorage.setItem('stock_agent_current_user', currentUser);
+                    favorites = loadUserFavorites(currentUser);
+                    if (typeof updateFavCount === 'function') updateFavCount();
+                    if (typeof renderKisDartView === 'function') renderKisDartView();
+                    if (typeof renderAccountManagementView === 'function') renderAccountManagementView();
+                }
                 const roleBadge = user.role === 'admin' ? '🛡️ 최고관리자' : (user.isReviewer ? '🎓 심사평가자' : '👤 승인정회원');
                 const displayName = user.name ? `${user.name}(${user.username})` : user.username;
                 statusText.innerHTML = `<span style="color:#00e676; font-weight:bold;">${displayName}</span> <span style="font-size:11px; opacity:0.8;">[${roleBadge}]</span>`;
@@ -8837,6 +8845,12 @@ window.UserActivityTracker = UserActivityTracker;
                 const presenterBtn = document.getElementById('presenter-mode-btn');
                 if (presenterBtn) presenterBtn.style.display = 'none';
                 profileBtn.style.display = 'none';
+                if (currentUser !== '기본 사용자') {
+                    currentUser = '기본 사용자';
+                    localStorage.setItem('stock_agent_current_user', currentUser);
+                    favorites = loadUserFavorites(currentUser);
+                    if (typeof updateFavCount === 'function') updateFavCount();
+                }
             }
         }
 
