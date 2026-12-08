@@ -3130,6 +3130,13 @@ window.UserActivityTracker = UserActivityTracker;
                     <button type="button" id="search-btn" class="search-btn">종목 조회</button>
                     <button type="button" class="search-btn" onclick="switchTab('er')" style="background:#dc2626; white-space:nowrap;">🚨 내 계좌 진단</button>
                 </div>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; font-size:12px; color:#94a3b8;">
+                    <span>💡 클릭 1번 체험:</span>
+                    <button type="button" class="user-small-btn" onclick="quickSampleSearch('삼성전자')">삼성전자</button>
+                    <button type="button" class="user-small-btn" onclick="quickSampleSearch('SK하이닉스')">SK하이닉스</button>
+                    <button type="button" class="user-small-btn" onclick="quickSampleSearch('현대차')">현대차</button>
+                </div>
+                <div id="search-feedback" role="status" aria-live="polite" style="display:none; margin-top:8px; font-size:12.5px; color:#fbbf24; font-weight:600;"></div>
             </div>
 
             <!-- 3. 루틴 1: 전 종목(4,332개) AI 자동 선별 Top 6 + 우측 실시간 시장 뉴스 -->
@@ -7604,11 +7611,11 @@ window.UserActivityTracker = UserActivityTracker;
             if (!aiTextEl) return;
 
             const prevText = aiTextEl.innerText;
-            aiTextEl.innerText = '🤖 Render 서버에서 실시간 시세·재무·공시를 분석하는 중입니다... (최대 15초 소요)';
+            aiTextEl.innerText = '🤖 무료 서버(Render)를 깨우며 실시간 시세·재무·공시를 AI로 분석 중입니다... (첫 접속 시 최대 30~40초 소요)';
             try {
                 const base = (window.AuthManager && AuthManager.getApiBaseUrl()) || '';
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 16000);
+                const timer = setTimeout(() => controller.abort(), 45000);
                 const resp = await fetch(`${base}/api/external/gemini-analyze`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -7628,7 +7635,7 @@ window.UserActivityTracker = UserActivityTracker;
                     alert('Render 서버 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.');
                 }
             } catch (_) {
-                aiTextEl.innerText = `${prevText}\n\n※ 서버 응답이 15초를 초과해 기존 실시간 분석 리포트를 유지합니다.`;
+                aiTextEl.innerText = `${prevText}\n\n※ 서버 응답 대기 시간(45초)을 초과해 기존 실시간 분석 리포트를 유지합니다.`;
             }
         }
 
@@ -7967,9 +7974,30 @@ window.UserActivityTracker = UserActivityTracker;
             return cleaned;
         }
 
+        function quickSampleSearch(stockName) {
+            const input = document.getElementById('search-input');
+            const btn = document.getElementById('search-btn');
+            if (!input || !btn) return;
+            input.value = stockName;
+            btn.click();
+        }
+
         document.getElementById('search-btn').addEventListener('click', async () => {
-            const rawQuery = document.getElementById('search-input').value.trim();
-            if (!rawQuery) return;
+            const inputEl = document.getElementById('search-input');
+            const feedbackEl = document.getElementById('search-feedback');
+            const rawQuery = inputEl.value.trim();
+            if (!rawQuery) {
+                if (feedbackEl) {
+                    feedbackEl.textContent = '⚠️ 종목명 또는 6자리 종목코드를 입력해 주세요. (예: 삼성전자, 005930)';
+                    feedbackEl.style.display = 'block';
+                }
+                inputEl.focus();
+                return;
+            }
+            if (feedbackEl) {
+                feedbackEl.textContent = '';
+                feedbackEl.style.display = 'none';
+            }
             const query = resolveStockAlias(rawQuery);
 
             // 📡 종목 검색창 입력 시 즉시 동기식 감사 로그 기록 및 통제실 실시간 반영
@@ -10097,5 +10125,8 @@ window.UserActivityTracker = UserActivityTracker;
             </div>
         </div>
     </div>
+    <footer id="app-disclaimer-footer" style="max-width:1640px; margin:28px auto 18px; padding:14px 20px; border-top:1px solid rgba(148,163,184,0.2); text-align:center; font-size:12px; color:#94a3b8; line-height:1.6;">
+        ※ 안내: 본 서비스의 <strong>AI 생성 분석 리포트</strong> 및 <strong>KIS 모의투자 데이터</strong>는 학습·투자 참고용이며, 최종 투자 판단과 책임은 사용자 본인에게 있습니다.
+    </footer>
 </body>
 </html>

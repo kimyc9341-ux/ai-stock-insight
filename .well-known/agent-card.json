@@ -1,0 +1,29 @@
+{
+  "name": "내 계좌 심폐소생술 (AI Stock Insight)",
+  "description": "실시간 시세·재무제표·DART 공시·Google Gemini AI·KIS 모의투자를 결합해 종목 진단과 계좌 응급실 물타기 처방을 제공하는 실전형 AI 주식 에이전트",
+  "url": "https://kimyc9341-ux.github.io/ai-stock-insight/",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text"],
+  "skills": [
+    {
+      "id": "stock-diagnosis",
+      "name": "종목 실시간 진단 리포트",
+      "description": "국내 상장 4,332개 종목의 실시간 시세·재무제표·최신 뉴스를 결합해 3단계 AI 분석 리포트를 생성합니다."
+    },
+    {
+      "id": "account-emergency-room",
+      "name": "계좌 응급실 물타기 처방",
+      "description": "손실 종목의 현재가와 보유 예수금을 바탕으로 추가 매수 시 예상 평균 단가와 대응 전략을 계산합니다."
+    },
+    {
+      "id": "dart-disclosure-check",
+      "name": "DART 전자공시 판독",
+      "description": "최신 DART 공시 내역을 조회해 호재·악재 포인트를 쉽게 요약합니다."
+    }
+  ]
+}
