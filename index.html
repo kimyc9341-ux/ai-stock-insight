@@ -6463,7 +6463,7 @@ window.UserActivityTracker = UserActivityTracker;
 
         function resetKisPaperAccount() {
             if (!confirm(`[${currentUser}]님의 KIS 모의투자 계좌를 초기 상태(예수금 5,000만원)로 초기화할까요?`)) return;
-            localStorage.removeItem(getKisPaperAccountKey());
+            saveKisPaperAccount({ cash: 50000000, holdings: {} });
             renderKisDartView();
         }
 
