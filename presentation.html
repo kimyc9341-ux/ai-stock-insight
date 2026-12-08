@@ -207,16 +207,21 @@
                     <strong>위기의 계좌에 즉시 처방전을 내리는 실전형 AI 주식 응급실</strong>
                 </p>
                 <div class="grid-4" style="max-width:880px; margin:0 auto;">
-                    <div class="box t-sky"><h3>📡 4,332종목</h3><p>실시간 스캔 &amp; Top 6</p></div>
+                    <div class="box t-sky"><h3>📡 4,329종목</h3><p>실시간 스캔 &amp; Top 6</p></div>
                     <div class="box t-red"><h3>🚨 계좌 응급실</h3><p>물타기 평단가 처방</p></div>
                     <div class="box t-green"><h3>🤖 자동매매</h3><p>KIS 모의투자 규칙</p></div>
                     <div class="box t-purple"><h3>🤝 A2A &amp; 보안</h3><p>실제 API · 개선 전후</p></div>
                 </div>
             </div>
-            <div class="presenter-badge">
-                <div>AWS DCO과정</div>
-                <div>2621370044</div>
-                <strong>김 용 찬</strong>
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+                <div style="font-size:12.5px; color:var(--muted);">
+                    🌐 공개 주소: <a href="https://kimyc9341-ux.github.io/ai-stock-insight/" target="_blank" style="color:var(--sky); text-decoration:none; font-weight:600;">https://kimyc9341-ux.github.io/ai-stock-insight/</a>
+                </div>
+                <div class="presenter-badge">
+                    <div>AWS DCO과정</div>
+                    <div>2621370044</div>
+                    <strong>김 용 찬</strong>
+                </div>
             </div>
         </section>
 
@@ -268,11 +273,11 @@
             <div>
                 <span class="slide-kicker">02 · 시스템 작동 방식</span>
                 <h2 class="title">데이터가 처방전이 되기까지: 병원 응급실 3인방 아키텍처</h2>
-                <p class="subtitle">접수처 화면 · 중앙 관제실 · AI 의사가 손발을 맞춰 0.2초 만에 실시간 진단서를 완성합니다.</p>
+                <p class="subtitle">접수처 화면 · 중앙 관제실 · AI 의사가 손발을 맞춰 실시간으로 진단서를 완성합니다.</p>
                 <div class="grid-3">
                     <div class="box t-sky">
                         <h3>🏢 접수처 화면 (프론트엔드)</h3>
-                        <p><strong>GitHub Pages (index.html)</strong><br>4,332개 종목 번호 백과사전을 들고 있어,<br>검색 즉시 종목 코드를 찾아 요청을 보냅니다.</p>
+                        <p><strong>GitHub Pages (index.html)</strong><br>4,329개 종목 번호 백과사전을 들고 있어,<br>검색 즉시 종목 코드를 찾아 요청을 보냅니다.</p>
                     </div>
                     <div class="box t-green">
                         <h3>⚡ 중앙 관제실 (백엔드 서버)</h3>
@@ -287,7 +292,7 @@
                     <div class="flow-card">
                         <span class="flow-num">1</span>
                         <h4>종목 코드 조회</h4>
-                        <p>검색창 입력이나 원클릭 버튼으로<br>4,332개 종목 장부에서 코드를 찾습니다.</p>
+                        <p>검색창 입력이나 원클릭 버튼으로<br>4,329개 종목 장부에서 코드를 찾습니다.</p>
                     </div>
                     <div class="flow-card">
                         <span class="flow-num">2</span>
@@ -373,7 +378,7 @@
                     </div>
                     <div class="box t-purple">
                         <h3>☁️ 데이터센터 보안 &amp; 라이브 A2A</h3>
-                        <p>정문 출입증(로그인), CCTV식 감시·활동 기록, 비밀 금고(.env 분리), 상황실(보안통제실)로 AWS와 동일한 보안 구조를 구현했습니다.</p>
+                        <p>정문 출입증(로그인), CCTV식 감시·활동 기록, 비밀 금고(.env 분리), 상황실(보안통제실) 등 데이터센터 보안 개념을 적용해 구현했습니다.</p>
                         <div class="a2a-live-box">
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                                 <strong>🤝 실제 A2A 서버(<code>POST /a2a</code>) 테스트</strong>
@@ -508,7 +513,7 @@
             { img: './assets/demo_3_er.png?v=3', desc: '③ 현대차(평단 280,000원, 50주) 손실 시 500만 원 물타기 후 예상 평단가를 자동 처방합니다.' },
             { img: './assets/demo_4_kis_dart.png?v=3', desc: '④ 한국투자증권(KIS) 모의투자 계좌·주문과 DART 전자공시 호재/악재를 한 화면에서 확인합니다.' },
             { img: './assets/demo_5_autotrade.png?v=3', desc: '⑤ 하락 매수, 익절·손절 기준을 설정해 모의투자 자동매매 규칙을 실행합니다.' },
-            { img: './assets/demo_6_security.png?v=3', desc: '⑥ 보안통제실에서 서버 자가 점검과 모든 사용자 감시 로그를 실시간 관제합니다.' }
+            { img: './assets/demo_6_security.png?v=4', desc: '⑥ 보안통제실에서 서버 자가 점검과 모든 사용자 감시 로그를 실시간 관제합니다.' }
         ];
         let scIdx = 0;
         let scPlaying = true;
