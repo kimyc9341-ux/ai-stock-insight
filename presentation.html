@@ -449,10 +449,19 @@
             dotsWrap.appendChild(d);
         });
 
+        let a2aAutoTimer = null;
+        let lastA2AAutoAt = 0;
         function goSlide(idx) {
             currentIdx = (idx + slides.length) % slides.length;
             slides.forEach((s, i) => s.classList.toggle('active', i === currentIdx));
             Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === currentIdx));
+            if (a2aAutoTimer) { clearTimeout(a2aAutoTimer); a2aAutoTimer = null; }
+            if (currentIdx === 4 && params.get('embed') !== '1' && Date.now() - lastA2AAutoAt > 5000) {
+                a2aAutoTimer = setTimeout(() => {
+                    lastA2AAutoAt = Date.now();
+                    testLiveA2A();
+                }, 1500);
+            }
         }
         function nextSlide() { goSlide(currentIdx + 1); }
         function prevSlide() { goSlide(currentIdx - 1); }
