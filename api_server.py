@@ -1168,3 +1168,69 @@ def api_toggle_mcp_server(req: McpToggleReq, request: Request) -> Dict[str, Any]
     _save_mcp_config(data)
     return {"success": True, "servers": _list_mcp_servers()}
 
+
+# ==========================================
+# 🤝 A2A (Agent-to-Agent) 공개 명함 & 실행 엔드포인트
+# ==========================================
+@app.get("/.well-known/agent-card.json")
+def get_a2a_agent_card() -> Dict[str, Any]:
+    card_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".well-known", "agent-card.json")
+    if os.path.exists(card_path):
+        with open(card_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {
+        "name": "내 계좌 심폐소생술 (AI Stock Insight)",
+        "url": "https://ai-stock-insight-6e94.onrender.com/a2a",
+        "version": "1.0.0",
+    }
+
+
+class A2ATaskReq(BaseModel):
+    task_id: Optional[str] = None
+    skill: Optional[str] = "stock-diagnosis"
+    query: Optional[str] = ""
+    stock: Optional[str] = ""
+    text: Optional[str] = ""
+
+
+@app.post("/a2a")
+def handle_a2a_task(req: A2ATaskReq) -> Dict[str, Any]:
+    """외부 AI 에이전트로부터 작업 요청을 받아 실시간 종목 진단 또는 DART 공시를 반환합니다."""
+    task_id = (req.task_id or f"a2a-{uuid.uuid4().hex[:8]}").strip()
+    target = (req.query or req.stock or req.text or "").strip()
+    if not target:
+        return {
+            "task_id": task_id,
+            "status": "INPUT_REQUIRED",
+            "message": "분석할 종목명(예: 삼성전자) 또는 6자리 종목코드를 입력해 주세요.",
+        }
+
+    skill = (req.skill or "stock-diagnosis").strip()
+    if skill == "dart-disclosure-check":
+        items = stock_service.get_dart_disclosures(target, page_count=5) or []
+        return {
+            "task_id": task_id,
+            "status": "COMPLETED",
+            "skill": skill,
+            "artifact": {
+                "query": target,
+                "items": items,
+                "disclaimer": "참고용 정보이며 투자 권유가 아닙니다.",
+            },
+        }
+
+    analysis_res = api_external_gemini_analyze(GeminiAnalyzeReq(name=target))
+    return {
+        "task_id": task_id,
+        "status": "COMPLETED",
+        "skill": "stock-diagnosis",
+        "artifact": {
+            "name": analysis_res.get("name", target),
+            "code": analysis_res.get("code", ""),
+            "source": analysis_res.get("source", ""),
+            "analysis": analysis_res.get("analysis", ""),
+            "disclaimer": "참고용 정보이며 투자 권유가 아닙니다.",
+        },
+    }
+
+
