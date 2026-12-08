@@ -237,23 +237,23 @@
                     <tbody>
                         <tr>
                             <td><strong>첫 화면 · 입력</strong></td>
-                            <td><span class="badge-before">무반응</span> 빈 입력 시 멈춤 &amp; 원클릭 체험 버튼 없음</td>
-                            <td><span class="badge-after">방어 완료</span> 한국어 경고 안내 + <strong>삼성전자·SK하이닉스·현대차</strong> 원클릭 버튼</td>
+                            <td><span class="badge-before">무반응</span><br>빈 입력 시 멈춤 &amp; 원클릭 체험 버튼 없음</td>
+                            <td><span class="badge-after">방어 완료</span><br>한국어 경고 안내 + <strong>삼성전자·SK하이닉스·현대차</strong> 원클릭 버튼</td>
                         </tr>
                         <tr>
                             <td><strong>안정성 · 대기</strong></td>
-                            <td><span class="badge-before">16초 중단</span> 콜드스타트 중 강제 끊김 &amp; 고지 문구 없음</td>
-                            <td><span class="badge-after">45초 대응</span> 대기 시간 일치 + Smart 폴백 + 하단 참고용 고지 배너</td>
+                            <td><span class="badge-before">16초 중단</span><br>콜드스타트 중 강제 끊김 &amp; 고지 문구 없음</td>
+                            <td><span class="badge-after">45초 대응</span><br>대기 시간 일치 + Smart 폴백 + 하단 참고용 고지 배너</td>
                         </tr>
                         <tr>
                             <td><strong>A2A · 퍼블릭</strong></td>
-                            <td><span class="badge-before">404 오류</span> <code>.nojekyll</code> 누락 &amp; 정적 웹 주소(호출 불가)</td>
-                            <td><span class="badge-after">200 OK</span> Render 백엔드 <code>POST /a2a</code> 실전 응답(<code>INPUT_REQUIRED</code>/<code>COMPLETED</code>)</td>
+                            <td><span class="badge-before">404 오류</span><br><code>.nojekyll</code> 누락 &amp; 정적 웹 주소(호출 불가)</td>
+                            <td><span class="badge-after">200 OK</span><br>Render 백엔드 <code>POST /a2a</code> 실전 응답 (<code>INPUT_REQUIRED</code> · <code>COMPLETED</code>)</td>
                         </tr>
                         <tr>
                             <td><strong>기존 앱 대비</strong></td>
-                            <td>시세·공시·물타기 계산이 흩어져 있고 AI 환각 위험</td>
-                            <td><strong>계좌 응급실 + KIS 모의투자 + 자동매매</strong> 한 화면 통합</td>
+                            <td>시세·공시·물타기 계산이 흩어져 있고<br>일반 AI 환각 위험</td>
+                            <td><strong>계좌 응급실 + KIS 모의투자 + 자동매매</strong><br>한 화면 원스톱 통합</td>
                         </tr>
                     </tbody>
                 </table>
@@ -271,15 +271,15 @@
                 <div class="grid-3">
                     <div class="box t-sky">
                         <h3>🏢 접수처 화면 (프론트엔드)</h3>
-                        <p><strong>GitHub Pages (index.html)</strong><br>4,332개 종목 번호가 담긴 백과사전을 들고 있어, 검색 즉시 종목 코드를 찾아 요청을 보냅니다.</p>
+                        <p><strong>GitHub Pages (index.html)</strong><br>4,332개 종목 번호 백과사전을 들고 있어,<br>검색 즉시 종목 코드를 찾아 요청을 보냅니다.</p>
                     </div>
                     <div class="box t-green">
                         <h3>⚡ 중앙 관제실 (백엔드 서버)</h3>
-                        <p><strong>Render FastAPI (api_server.py)</strong><br>네이버 금융(시세), DART(공시), KIS(모의투자)에서 실시간 데이터를 동시에 수집해 옵니다.</p>
+                        <p><strong>Render FastAPI (api_server.py)</strong><br>네이버 금융(시세), DART(공시), KIS(모의투자)에서<br>실시간 데이터를 동시에 수집해 옵니다.</p>
                     </div>
                     <div class="box t-purple">
                         <h3>👨‍⚕️ AI 의사 &amp; 차트 보관함</h3>
-                        <p><strong>Gemini AI &amp; Supabase DB</strong><br>모아온 실제 데이터로 3단 리포트를 작성하고, 회원·계좌·감사 로그를 안전하게 저장합니다.</p>
+                        <p><strong>Gemini AI &amp; Supabase DB</strong><br>모아온 실제 데이터로 3단 리포트를 작성하고,<br>회원·계좌·감사 로그를 안전하게 저장합니다.</p>
                     </div>
                 </div>
                 <div class="flow-row">
@@ -393,24 +393,27 @@
                 <span class="slide-kicker">05 · 배운 점 및 마무리</span>
                 <h2 class="title">데이터로 증명하고, AI로 처방하다</h2>
                 <p class="subtitle">혼자 만든 앱에서 출발해 투자자 검증단과 이종 AI(Perplexity) 교차 검증을 거쳐 실전형 금융 에이전트로 완성했습니다.</p>
-                <div class="grid-2">
-                    <div class="box t-sky">
-                        <h3>💡 가장 큰 배움</h3>
-                        <p>복잡한 문법보다 <strong>‘어떤 문제를 풀 것인가’</strong>를 먼저 고민하고, <strong>규칙(Skill)·도구(MCP)·다른 AI(A2A)로 검증</strong>하며 클라우드 배포부터 자동매매·보안 관제까지 직접 완성해 <strong>AI 시대의 ‘만드는 힘’</strong>을 체득했습니다.</p>
+                <div class="grid-2" style="align-items:stretch;">
+                    <div class="box t-sky" style="display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <h3>💡 가장 큰 배움</h3>
+                            <p>복잡한 문법보다 <strong>‘어떤 문제를 풀 것인가’</strong>를 먼저 고민하고,<br><strong>규칙(Skill)·도구(MCP)·다른 AI(A2A)로 검증</strong>하며<br>클라우드 배포부터 자동매매·보안 관제까지 직접 완성해<br><strong>AI 시대의 ‘만드는 힘’</strong>을 체득했습니다.</p>
+                        </div>
                     </div>
-                    <div class="box t-green">
-                        <h3>🔗 바로 체험해 보기</h3>
-                        <p>
-                            상단 <strong>‘실제 서비스 바로 열기’</strong>를 눌러<br>
-                            <strong>‘삼성전자’ / ‘SK하이닉스’ / ‘현대차’</strong><br>
-                            버튼을 바로 눌러보세요!
-                        </p>
+                    <div class="box t-green" style="display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <h3>🔗 바로 체험해 보기</h3>
+                            <p>상단 <strong>‘실제 서비스 바로 열기’</strong>를 눌러<br><strong>‘삼성전자’ / ‘SK하이닉스’ / ‘현대차’</strong><br>버튼을 바로 눌러보세요!</p>
+                        </div>
+                        <div style="margin-top:12px; font-size:12.5px; color:var(--muted); border-top:1px dashed var(--border); padding-top:10px;">
+                            ※ 로그인 없이도 클릭 1번으로 실시간 시세와 AI 리포트를 즉시 체험할 수 있습니다.
+                        </div>
                     </div>
                 </div>
                 <div class="closing-banner">
                     <div>
-                        <strong style="font-size:16px; color:#fff;">경청해 주셔서 감사합니다!</strong>
-                        <div style="font-size:13px; color:#cbd5e1; margin-top:2px;">질의응답(Q&amp;A) 및 실시간 화면 시연으로 이어가겠습니다.</div>
+                        <strong style="font-size:16.5px; color:#fff;">경청해 주셔서 감사합니다!</strong>
+                        <div style="font-size:13.5px; color:#cbd5e1; margin-top:3px;">파란불 계좌에 산소호흡기가 필요할 땐, 언제든 <strong>‘내 계좌 심폐소생술’</strong>을 찾아주세요! 🩺</div>
                     </div>
                     <a href="./index.html" class="btn btn-primary">🚀 실제 서비스 바로 열기</a>
                 </div>
