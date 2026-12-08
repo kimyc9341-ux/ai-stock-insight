@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>내 계좌 심폐소생술 | 2분 30초 데모데이 발표자료</title>
+    <title>내 계좌 심폐소생술 | 공유용 슬라이드</title>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
     <style>
@@ -140,7 +140,7 @@
     <header class="topbar">
         <div class="brand">
             <span>🩺 내 계좌 심폐소생술</span>
-            <span class="pill">데모데이 공유용 슬라이드 (2분 30초)</span>
+            <span class="pill">공유용 슬라이드</span>
         </div>
         <div class="nav-actions">
             <a href="./index.html" class="btn btn-primary">🚀 실제 서비스 바로 열기</a>
@@ -243,7 +243,7 @@
                         </button>
                     </div>
                     <div class="sc-screen">
-                        <img id="sc-img" src="./assets/demo_1_home.png" alt="실제 구동 화면">
+                        <img id="sc-img" src="./assets/demo_1_home.png?v=2" alt="실제 구동 화면">
                         <div class="sc-caption">
                             <span id="sc-desc">① 빈 입력 시 노란색 한국어 안내가 뜨며, 아래 원클릭 버튼으로 바로 체험할 수 있습니다.</span>
                             <button type="button" class="btn" id="sc-play-btn" onclick="toggleShowcaseAuto()" style="padding:4px 10px; font-size:11.5px;">⏸️ 일시정지</button>
@@ -351,12 +351,12 @@
         });
 
         const showcaseItems = [
-            { img: './assets/demo_1_home.png', desc: '① 빈 입력 시 노란색 한국어 안내가 뜨며, 아래 원클릭 버튼으로 바로 체험할 수 있습니다.' },
-            { img: './assets/demo_2_skhynix.png', desc: '② SK하이닉스 원클릭 조회 → 실시간 시세, 캔들 차트, 재무, AI 3단 진단 리포트가 즉시 열립니다.' },
-            { img: './assets/demo_3_er.png', desc: '③ 현대차(평단 280,000원, 50주) 손실 시 500만 원 물타기 후 예상 평단가를 자동 처방합니다.' },
-            { img: './assets/demo_4_kis_dart.png', desc: '④ 한국투자증권(KIS) 모의투자 계좌·주문과 DART 전자공시 호재/악재를 한 화면에서 확인합니다.' },
-            { img: './assets/demo_5_autotrade.png', desc: '⑤ 하락 매수, 익절·손절 기준을 설정해 모의투자 자동매매 규칙을 실행합니다.' },
-            { img: './assets/demo_6_security.png', desc: '⑥ 보안통제실에서 서버 자가 점검과 모든 사용자 감사 로그를 실시간 관제합니다.' }
+            { img: './assets/demo_1_home.png?v=2', desc: '① 빈 입력 시 노란색 한국어 안내가 뜨며, 아래 원클릭 버튼으로 바로 체험할 수 있습니다.' },
+            { img: './assets/demo_2_skhynix.png?v=2', desc: '② SK하이닉스 원클릭 조회 → 실시간 시세, 캔들 차트, 재무, AI 3단 진단 리포트가 즉시 열립니다.' },
+            { img: './assets/demo_3_er.png?v=2', desc: '③ 현대차(평단 280,000원, 50주) 손실 시 500만 원 물타기 후 예상 평단가를 자동 처방합니다.' },
+            { img: './assets/demo_4_kis_dart.png?v=2', desc: '④ 한국투자증권(KIS) 모의투자 계좌·주문과 DART 전자공시 호재/악재를 한 화면에서 확인합니다.' },
+            { img: './assets/demo_5_autotrade.png?v=2', desc: '⑤ 하락 매수, 익절·손절 기준을 설정해 모의투자 자동매매 규칙을 실행합니다.' },
+            { img: './assets/demo_6_security.png?v=2', desc: '⑥ 보안통제실에서 서버 자가 점검과 모든 사용자 감사 로그를 실시간 관제합니다.' }
         ];
         let scIdx = 0;
         let scPlaying = true;
