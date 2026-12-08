@@ -24,18 +24,19 @@
             padding: 12px 18px; background: rgba(11, 15, 25, 0.95); border-bottom: 1px solid var(--border);
             position: sticky; top: 0; z-index: 20;
         }
-        .timer-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .desktop-only-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .timer-box { display: flex; align-items: center; gap: 8px; }
         .timer-val {
-            font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums;
+            font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums;
             color: var(--green); background: var(--sub); border: 1px solid var(--border);
-            padding: 4px 12px; border-radius: 10px;
+            padding: 4px 10px; border-radius: 8px;
         }
         .timer-val.warn { color: #f59e0b; border-color: #f59e0b; }
         .timer-val.over { color: var(--red); border-color: var(--red); }
         .btn {
             background: var(--card); color: var(--text); border: 1px solid var(--border);
             padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
-            cursor: pointer; text-decoration: none;
+            cursor: pointer; text-decoration: none; white-space: nowrap;
         }
         .btn:hover { border-color: var(--sky); color: var(--sky); }
         .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
@@ -58,49 +59,58 @@
             padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
         }
         .script-badge {
-            display: inline-block; font-size: 12px; font-weight: 800; color: var(--sky);
+            display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--sky);
             background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
-            padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+            padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
         }
-        .script-title { font-size: 19px; font-weight: 800; margin-bottom: 12px; }
+        .script-title { font-size: 19px; font-weight: 800; margin-bottom: 10px; }
         .script-body {
-            font-size: 17px; line-height: 1.85; color: #e2e8f0;
+            font-size: 17px; line-height: 1.8; color: #e2e8f0;
             background: var(--sub); border: 1px solid var(--border); border-left: 4px solid var(--sky);
-            border-radius: 12px; padding: 18px 18px;
+            border-radius: 12px; padding: 16px 18px;
         }
         .script-body strong { color: #fff; background: rgba(56, 189, 248, 0.16); padding: 1px 5px; border-radius: 4px; }
         .cue-box {
-            font-size: 13px; color: var(--muted); background: var(--sub); border: 1px dashed var(--border);
-            border-radius: 10px; padding: 10px 14px;
+            font-size: 12.5px; color: var(--muted); background: var(--sub); border: 1px dashed var(--border);
+            border-radius: 10px; padding: 9px 12px;
         }
 
-        /* 모바일 하단 고정 리모컨 바 */
+        /* 모바일(아이폰 15 등) 1화면 초슬림 최적화 */
         .mobile-remote-bar { display: none; }
         @media (max-width: 980px) {
-            body { padding-bottom: 78px; }
-            .layout { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
+            body { padding-bottom: 66px; }
+            .topbar {
+                padding: 8px 12px;
+                gap: 6px;
+                flex-wrap: nowrap;
+            }
+            .desktop-only-links .hide-mobile { display: none !important; }
+            .topbar .btn { padding: 6px 9px; font-size: 12px; }
+            .timer-val { font-size: 16px; padding: 4px 8px; }
+            .layout { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
             .slide-pane { display: none; }
-            .slide-pane.show-mobile { display: flex; }
-            .slide-pane.show-mobile iframe { height: 260px; }
-            .script-body { font-size: 16.5px; padding: 16px; }
+            .script-pane { padding: 14px; gap: 10px; border-radius: 14px; }
+            .script-badge { font-size: 11px; margin-bottom: 6px; }
+            .script-title { font-size: 16.5px; margin-bottom: 8px; }
+            .script-body { font-size: 15px; line-height: 1.65; padding: 13px 14px; }
+            .cue-box { font-size: 11.5px; padding: 7px 10px; }
             .mobile-remote-bar {
                 display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
                 background: rgba(11, 15, 25, 0.96); border-top: 1px solid var(--border);
-                padding: 10px 14px; gap: 10px; align-items: center; justify-content: space-between;
+                padding: 8px 12px; gap: 10px; align-items: center; justify-content: space-between;
                 backdrop-filter: blur(10px);
             }
-            .mobile-remote-bar .btn { flex: 1; padding: 12px 10px; font-size: 15px; font-weight: 800; text-align: center; }
+            .mobile-remote-bar .btn { flex: 1; padding: 11px 10px; font-size: 15px; font-weight: 800; text-align: center; }
         }
     </style>
 </head>
 <body>
     <header class="topbar">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong style="font-size:15px;">🎙️ 발표자 전용 뷰</strong>
-            <button type="button" class="btn btn-remote-on" id="remote-sync-btn" onclick="toggleRemoteSync()">📡 PC 원격 제어 ON</button>
-            <button type="button" class="btn" id="toggle-preview-btn" onclick="toggleMobilePreview()">🖼️ 슬라이드 보기</button>
-            <a href="./presentation.html" target="_blank" class="btn">🔗 공유용</a>
-            <a href="./index.html" class="btn">🏠 앱</a>
+        <div class="desktop-only-links">
+            <strong class="hide-mobile" style="font-size:15px;">🎙️ 발표자 전용 뷰</strong>
+            <button type="button" class="btn btn-remote-on" id="remote-sync-btn" onclick="toggleRemoteSync()">📡 원격 ON</button>
+            <a href="./presentation.html" target="_blank" class="btn hide-mobile">🔗 공유용</a>
+            <a href="./index.html" class="btn hide-mobile">🏠 앱</a>
         </div>
         <div class="timer-box">
             <span id="timer-display" class="timer-val">02:30</span>
@@ -150,14 +160,14 @@
             {
                 time: "SLIDE 2 · 배정 시간 30초",
                 title: "2. 차별점 & Before → After 개선",
-                body: `기존 증권사 앱은 시세·재무·공시가 따로 놀아 초보자가 흐름을 읽기 어렵고, 일반 AI 챗봇은 최신 주가를 모르거나 없는 숫자를 지어내는 한계가 있습니다.<br><br>그래서 저는 <strong>계좌 응급실의 물타기 처방, 시세·공시·모의투자·자동매매의 한 화면 통합, 그리고 AI가 느릴 때 즉시 전환되는 자체 Smart 분석 엔진</strong>을 구현했습니다.<br><br>여기에 투자자 검증단과 다른 AI(Perplexity)의 교차 검증을 거치며, 빈 입력 무반응을 한국어 안내로 고치고, 16초 타임아웃을 45초로 늘렸으며, 막혀 있던 외부 AI 협업 창구도 정상 응답을 돌려주도록 완성했습니다.`,
-                cue: "💡 팁: 표의 빨간색(Before)과 초록색(After) 대비를 짚으며 설명하세요."
+                body: `솔직히 말씀드리면 저도 주식을 안 합니다. 그래서 오히려 의문이 들었습니다. <em>왜 기존 주식 앱은 이렇게 복잡할까? 왜 똑똑하다는 상용 AI는 정작 지금 가격도 모를까?</em><br><br>그래서 복잡함은 덜어내고 <strong>계좌 응급실·모의투자·자동매매를 한 화면에 모았으며</strong>, AI가 멈추지 않는 자체 Smart 엔진과 교차 검증(빈 입력 안내·45초 대기·A2A 창구)으로 완성도를 높였습니다.`,
+                cue: "💡 팁: 솔직한 질문으로 공감을 끌어낸 뒤 표의 개선점을 짚어주세요."
             },
             {
                 time: "SLIDE 3 · 배정 시간 25초",
                 title: "3. 시스템 작동 방식 (병원 응급실 3인방)",
                 body: `작동 방식은 <strong>병원 응급실 팀워크</strong>와 같습니다. 사용자가 보는 <strong>접수처 화면(GitHub Pages)</strong>이 4,332개 종목 번호 장부에서 코드를 찾으면, 뒤에서 뛰는 <strong>중앙 관제실(Render 서버)</strong>이 네이버 금융·DART 공시·모의투자 기관에서 실시간 자료를 동시에 수집합니다.<br><br>이 자료를 <strong>AI 의사(Gemini)</strong>가 진단해 3단 리포트를 만들고, <strong>차트 보관함(Supabase)</strong>이 계좌와 기록을 안전하게 저장해 0.2초 만에 화면에 띄워줍니다.`,
-                cue: "💡 팁: 아래 1~4단계 카드를 순서대로 짚으며 가볍게 넘어가세요."
+                cue: "💡 팁: 1~4단계 카드를 순서대로 짚으며 가볍게 넘어가세요."
             },
             {
                 time: "SLIDE 4 · 배정 시간 35초",
@@ -168,8 +178,8 @@
             {
                 time: "SLIDE 5 · 배정 시간 30초",
                 title: "5. AI 환각 방지 & 데이터센터 보안 · A2A 라이브 테스트",
-                body: `돈과 직결된 주식에서 AI의 거짓말을 막기 위해 <strong>4중 안전장치</strong>를 두었습니다. 방금 가져온 실시간 시세와 뉴스만 질문에 넣어 그 안에서만 답하게 제한하고, 기록이 0건이면 지어내지 않고 대기하며, 주문 전엔 사람이 직접 저장 승인을 눌러야만 반영됩니다.<br><br>보안 구조도 <strong>CCTV식 감시·활동 기록</strong>과 비밀 금고 분리처럼 <strong>AWS 데이터센터 보안</strong>과 동일하게 설계했고, 보시는 것처럼 말로만 만든 명함이 아니라 실제로 외부 AI가 요청을 보내면 <strong>2초 만에 실시간 시세와 분석 결과를 정상(COMPLETED)으로 돌려주는 살아있는 A2A 창구</strong>까지 완성했습니다.`,
-                cue: "💡 팁: 발표 PC에서 [SK하이닉스 호출] 버튼을 눌러 2초대 라이브 응답을 직접 보여주세요!"
+                body: `주식에서 AI의 거짓말을 막기 위해 <strong>방금 가져온 실시간 시세·뉴스만 질문에 넣고, 기록이 0건이면 대기하며, 주문 전엔 사람이 직접 승인</strong>하게 막았습니다.<br><br>보안 구조도 <strong>CCTV식 감시·활동 기록</strong>과 비밀 금고 분리처럼 <strong>AWS 데이터센터 보안</strong>과 동일하게 설계했고, 보시는 것처럼 말로만 만든 명함이 아니라 외부 AI가 요청하면 <strong>2초 만에 실시간 분석을 정상(COMPLETED)으로 돌려주는 살아있는 A2A 창구</strong>까지 완성했습니다.`,
+                cue: "💡 팁: 발표 PC에서 [SK하이닉스 호출] 버튼을 눌러 2초대 라이브 응답을 보여주세요!"
             },
             {
                 time: "SLIDE 6 · 배정 시간 20초",
@@ -191,14 +201,9 @@
         function toggleRemoteSync() {
             remoteSyncEnabled = !remoteSyncEnabled;
             const btn = document.getElementById('remote-sync-btn');
-            btn.textContent = remoteSyncEnabled ? '📡 PC 원격 제어 ON' : '📡 PC 원격 제어 OFF';
+            btn.textContent = remoteSyncEnabled ? '📡 원격 ON' : '📡 원격 OFF';
             btn.classList.toggle('btn-remote-on', remoteSyncEnabled);
             if (remoteSyncEnabled) pushRemoteSlide(cur);
-        }
-        function toggleMobilePreview() {
-            const pane = document.getElementById('slide-pane');
-            pane.classList.toggle('show-mobile');
-            document.getElementById('toggle-preview-btn').textContent = pane.classList.contains('show-mobile') ? '🖼️ 슬라이드 닫기' : '🖼️ 슬라이드 보기';
         }
         function renderScript() {
             const item = scripts[cur];
